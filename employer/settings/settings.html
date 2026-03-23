@@ -1,0 +1,3525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Company Settings | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Company Settings component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  style="width: 300px !important;"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="employer-dashboard" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="companySettings"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
+                  Company Settings
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        href="../dashboard/dashboard.html"
+                      >
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Company Settings
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Alert Messages -->
+              <div x-show="alert.message" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+                    'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+                    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+                  }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                          'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                          'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                          'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+                        }"
+                      ></i>
+                      <span
+                        x-text="alert.message"
+                        class="text-sm font-medium"
+                      ></span>
+                    </div>
+                    <button
+                      @click="alert.message = ''"
+                      class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                    >
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Company Overview Cards -->
+              <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <!-- Company Status -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Company Status
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="company.status || 'Active'"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-green-100 p-3 dark:bg-green-900/30"
+                    >
+                      <i
+                        class="bi-building text-xl text-green-600 dark:text-green-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Total Employees -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Employees
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="company.employee_count || '0'"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30"
+                    >
+                      <i
+                        class="bi-people text-xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Compliance Status -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Compliance Status
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="company.compliance_status || 'Compliant'"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30"
+                    >
+                      <i
+                        class="bi-shield-check text-xl text-purple-600 dark:text-purple-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Next Payroll -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Next Payroll
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="formatDate(company.next_payroll_date)"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-yellow-100 p-3 dark:bg-yellow-900/30"
+                    >
+                      <i
+                        class="bi-calendar-check text-xl text-yellow-600 dark:text-yellow-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabs Navigation -->
+              <div class="mb-6">
+                <div class="border-b border-gray-200 dark:border-gray-700">
+                  <nav class="-mb-px flex space-x-8 overflow-x-auto">
+                    <button
+                      @click="activeTab = 'general'"
+                      :class="activeTab === 'general' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-building mr-2"></i>
+                      General
+                    </button>
+
+                    <button
+                      @click="activeTab = 'tax'"
+                      :class="activeTab === 'tax' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-calculator mr-2"></i>
+                      Tax & SARS
+                    </button>
+
+                    <button
+                      @click="activeTab = 'banking'"
+                      :class="activeTab === 'banking' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-bank mr-2"></i>
+                      Banking
+                    </button>
+
+                    <button
+                      @click="activeTab = 'registration'"
+                      :class="activeTab === 'registration' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-file-earmark-text mr-2"></i>
+                      Registration
+                    </button>
+
+                    <button
+                      @click="activeTab = 'benefits'"
+                      :class="activeTab === 'benefits' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-heart mr-2"></i>
+                      Benefits
+                    </button>
+
+                    <button
+                      @click="activeTab = 'payroll'"
+                      :class="activeTab === 'payroll' 
+                        ? 'border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
+                      class="group inline-flex items-center whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium transition-colors"
+                    >
+                      <i class="bi-cash-stack mr-2"></i>
+                      Payroll
+                    </button>
+                  </nav>
+                </div>
+              </div>
+
+              <!-- General Tab -->
+              <div x-show="activeTab === 'general'" x-transition>
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  <!-- Company Logo & Basic Info -->
+                  <div class="lg:col-span-2">
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          Company Profile
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Update your company information and logo
+                        </p>
+                      </div>
+
+                      <!-- Logo Upload -->
+                      <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Company Logo
+                        </label>
+                        <div class="mt-4 flex items-center gap-6">
+                          <div class="relative">
+                            <div class="h-32 w-32 overflow-hidden rounded-lg border border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
+                              <template x-if="company.logo">
+                                <img :src="company.logo" alt="Company Logo" class="h-full w-full object-cover">
+                              </template>
+                              <template x-if="!company.logo">
+                                <div class="flex h-full w-full items-center justify-center">
+                                  <i class="bi-building text-4xl text-gray-400"></i>
+                                </div>
+                              </template>
+                            </div>
+                            <button
+                              @click="document.getElementById('logoUpload').click()"
+                              class="absolute -bottom-2 -right-2 rounded-full bg-blue-600 p-2 text-white hover:bg-blue-700"
+                            >
+                              <i class="bi-camera"></i>
+                            </button>
+                            <input
+                              type="file"
+                              id="logoUpload"
+                              accept="image/*"
+                              @change="uploadLogo($event)"
+                              class="hidden"
+                            />
+                          </div>
+                          <div class="flex-1">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                              Upload your company logo. Recommended size: 500x500px. Max file size: 5MB.
+                            </p>
+                            <button
+                              @click="removeLogo()"
+                              x-show="company.logo"
+                              class="mt-2 text-sm text-red-600 hover:text-red-700 dark:text-red-400"
+                            >
+                              Remove Logo
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Company Details Form -->
+                      <div class="space-y-6">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Company Name *
+                            </label>
+                            <input
+                              type="text"
+                              x-model="company.name"
+                              required
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="Enter company name"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Trading Name
+                            </label>
+                            <input
+                              type="text"
+                              x-model="company.trading_name"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="Enter trading name"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Industry *
+                            </label>
+                            <select
+                              x-model="company.industry"
+                              required
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            >
+                              <option value="">Select Industry</option>
+                              <option value="it">Information Technology</option>
+                              <option value="finance">Finance & Banking</option>
+                              <option value="healthcare">Healthcare</option>
+                              <option value="retail">Retail</option>
+                              <option value="manufacturing">Manufacturing</option>
+                              <option value="construction">Construction</option>
+                              <option value="education">Education</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Company Size
+                            </label>
+                            <select
+                              x-model="company.size"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            >
+                              <option value="">Select Size</option>
+                              <option value="1-10">1-10 Employees</option>
+                              <option value="11-50">11-50 Employees</option>
+                              <option value="51-200">51-200 Employees</option>
+                              <option value="201-500">201-500 Employees</option>
+                              <option value="501-1000">501-1000 Employees</option>
+                              <option value="1000+">1000+ Employees</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Company Description
+                          </label>
+                          <textarea
+                            x-model="company.description"
+                            rows="3"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="Brief description of your company"
+                          ></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Website
+                            </label>
+                            <input
+                              type="url"
+                              x-model="company.website"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="https://example.com"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Email Address *
+                            </label>
+                            <input
+                              type="email"
+                              x-model="company.email"
+                              required
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="company@example.com"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Phone Number *
+                            </label>
+                            <input
+                              type="tel"
+                              x-model="company.phone"
+                              required
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="+27 11 123 4567"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Fax Number
+                            </label>
+                            <input
+                              type="tel"
+                              x-model="company.fax"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="+27 11 123 4568"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="saveCompanyDetails()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save Company Details
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Address Information -->
+                  <div>
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          Address Information
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Company physical and postal addresses
+                        </p>
+                      </div>
+
+                      <div class="space-y-6">
+                        <div>
+                          <h4 class="mb-3 font-medium text-gray-800 dark:text-white/90">
+                            Physical Address
+                          </h4>
+                          <div class="space-y-4">
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Street Address *
+                              </label>
+                              <input
+                                type="text"
+                                x-model="company.address.street"
+                                required
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                placeholder="123 Main Street"
+                              />
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                              <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Suburb
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="company.address.suburb"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="Suburb"
+                                />
+                              </div>
+
+                              <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  City *
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="company.address.city"
+                                  required
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="Johannesburg"
+                                />
+                              </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                              <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Province *
+                                </label>
+                                <select
+                                  x-model="company.address.province"
+                                  required
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                >
+                                  <option value="">Select Province</option>
+                                  <option value="GP">Gauteng</option>
+                                  <option value="WC">Western Cape</option>
+                                  <option value="KZN">KwaZulu-Natal</option>
+                                  <option value="EC">Eastern Cape</option>
+                                  <option value="FS">Free State</option>
+                                  <option value="MP">Mpumalanga</option>
+                                  <option value="NW">North West</option>
+                                  <option value="LP">Limpopo</option>
+                                  <option value="NC">Northern Cape</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Postal Code *
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="company.address.postal_code"
+                                  required
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="2000"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div class="mb-4 flex items-center">
+                            <input
+                              type="checkbox"
+                              id="sameAsPhysical"
+                              x-model="company.address.same_as_physical"
+                              class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                            />
+                            <label for="sameAsPhysical" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                              Postal address same as physical address
+                            </label>
+                          </div>
+
+                          <div x-show="!company.address.same_as_physical">
+                            <h4 class="mb-3 font-medium text-gray-800 dark:text-white/90">
+                              Postal Address
+                            </h4>
+                            <div class="space-y-4">
+                              <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  PO Box / Street Address
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="company.address.postal_street"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="PO Box 123"
+                                />
+                              </div>
+
+                              <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    City
+                                  </label>
+                                  <input
+                                    type="text"
+                                    x-model="company.address.postal_city"
+                                    class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                    placeholder="Johannesburg"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Postal Code
+                                  </label>
+                                  <input
+                                    type="text"
+                                    x-model="company.address.postal_code_2"
+                                    class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                    placeholder="2001"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="saveAddress()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save Address
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tax & SARS Tab -->
+              <div x-show="activeTab === 'tax'" x-transition>
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <!-- SARS Registration Details -->
+                  <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mb-6">
+                      <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                        SARS Registration Details
+                      </h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        South African Revenue Service registration information
+                      </p>
+                    </div>
+
+                    <div class="space-y-6">
+                      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Income Tax Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.income_tax_number"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., 987654321"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            PAYE Reference Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.paye_reference"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., PAYE/987654321"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            VAT Number (if registered)
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.vat_number"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., 4560123456"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            UIF Reference Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.uif_reference"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., UIF/1234567"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            SDL Reference Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.sdl_reference"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., SDL/1234567"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            ETI Reference Number
+                          </label>
+                          <input
+                            type="text"
+                            x-model="sars.eti_reference"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., ETI/1234567"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          SARS Branch Code
+                        </label>
+                        <input
+                          type="text"
+                          x-model="sars.branch_code"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          placeholder="e.g., 1234"
+                        />
+                      </div>
+
+                      <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+                        <div class="flex">
+                          <div class="flex-shrink-0">
+                            <i class="bi-info-circle text-xl text-blue-600 dark:text-blue-400"></i>
+                          </div>
+                          <div class="ml-3">
+                            <h4 class="text-sm font-medium text-blue-800 dark:text-blue-300">
+                              Important SARS Information
+                            </h4>
+                            <p class="mt-1 text-sm text-blue-700 dark:text-blue-400">
+                              Ensure all SARS references are kept up to date. Late submissions or incorrect information may result in penalties.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                      <button
+                        @click="saveSARSDetails()"
+                        class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                      >
+                        <i class="bi-check-lg mr-2"></i>
+                        Save SARS Details
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Tax Rates & Settings -->
+                  <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mb-6">
+                      <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Tax Rates & Settings
+                      </h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Configure tax rates and calculation methods
+                      </p>
+                    </div>
+
+                    <div class="space-y-6">
+                      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            PAYE Tax Year *
+                          </label>
+                          <select
+                            x-model="taxSettings.tax_year"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="2024">2024/2025</option>
+                            <option value="2023">2023/2024</option>
+                            <option value="2022">2022/2023</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Tax Table Type *
+                          </label>
+                          <select
+                            x-model="taxSettings.tax_table_type"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="annual">Annual</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="daily">Daily</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <!-- Statutory Contributions -->
+                      <div>
+                        <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                          Statutory Contribution Rates
+                        </h4>
+                        <div class="space-y-4">
+                          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">UIF Employee Rate</div>
+                              <div class="mt-1 flex items-center">
+                                <input
+                                  type="number"
+                                  x-model="taxSettings.uif_employee_rate"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                />
+                                <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                              </div>
+                              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Standard: 1% of gross salary</div>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">UIF Employer Rate</div>
+                              <div class="mt-1 flex items-center">
+                                <input
+                                  type="number"
+                                  x-model="taxSettings.uif_employer_rate"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                />
+                                <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                              </div>
+                              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Standard: 1% of gross salary</div>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">SDL Levy Rate</div>
+                              <div class="mt-1 flex items-center">
+                                <input
+                                  type="number"
+                                  x-model="taxSettings.sdl_rate"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                />
+                                <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                              </div>
+                              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Standard: 1% of total remuneration</div>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">SDL Minimum Amount</div>
+                              <div class="mt-1 flex items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                                <input
+                                  type="number"
+                                  x-model="taxSettings.sdl_min_amount"
+                                  min="0"
+                                  step="0.01"
+                                  class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                />
+                              </div>
+                              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Minimum SDL contribution</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Tax Certificates -->
+                      <div>
+                        <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                          Tax Certificate Settings
+                        </h4>
+                        <div class="space-y-4">
+                          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div class="flex items-center justify-between">
+                              <div>
+                                <div class="text-sm font-medium text-gray-700 dark:text-gray-300">IRP5/IT3(a) Certificates</div>
+                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Generate employee tax certificates</div>
+                              </div>
+                              <label class="relative inline-flex cursor-pointer items-center">
+                                <input type="checkbox" x-model="taxSettings.generate_irp5" class="sr-only" />
+                                <div
+                                  class="h-6 w-11 rounded-full"
+                                  :class="taxSettings.generate_irp5 ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                                ></div>
+                                <div
+                                  class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                  :class="{ 'translate-x-5': taxSettings.generate_irp5 }"
+                                ></div>
+                              </label>
+                            </div>
+                          </div>
+
+                          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div class="flex items-center justify-between">
+                              <div>
+                                <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-submit to SARS</div>
+                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Automatically submit EMP501 returns</div>
+                              </div>
+                              <label class="relative inline-flex cursor-pointer items-center">
+                                <input type="checkbox" x-model="taxSettings.auto_submit_sars" class="sr-only" />
+                                <div
+                                  class="h-6 w-11 rounded-full"
+                                  :class="taxSettings.auto_submit_sars ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                                ></div>
+                                <div
+                                  class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                  :class="{ 'translate-x-5': taxSettings.auto_submit_sars }"
+                                ></div>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Tax Thresholds -->
+                      <div>
+                        <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                          Tax Thresholds
+                        </h4>
+                        <div class="space-y-3">
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Primary Rebate
+                            </label>
+                            <div class="mt-1 flex items-center">
+                              <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                              <input
+                                type="number"
+                                x-model="taxSettings.primary_rebate"
+                                min="0"
+                                class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Secondary Rebate (65+ years)
+                            </label>
+                            <div class="mt-1 flex items-center">
+                              <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                              <input
+                                type="number"
+                                x-model="taxSettings.secondary_rebate"
+                                min="0"
+                                class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Tertiary Rebate (75+ years)
+                            </label>
+                            <div class="mt-1 flex items-center">
+                              <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                              <input
+                                type="number"
+                                x-model="taxSettings.tertiary_rebate"
+                                min="0"
+                                class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                      <button
+                        @click="saveTaxSettings()"
+                        class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                      >
+                        <i class="bi-check-lg mr-2"></i>
+                        Save Tax Settings
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Banking Tab -->
+              <div x-show="activeTab === 'banking'" x-transition>
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <!-- Payroll Banking Details -->
+                  <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mb-6">
+                      <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Payroll Banking Details
+                      </h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Company bank account for payroll processing
+                      </p>
+                    </div>
+
+                    <div class="space-y-6">
+                      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Bank Name *
+                          </label>
+                          <select
+                            x-model="banking.bank_name"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Bank</option>
+                            <option value="absa">ABSA</option>
+                            <option value="fnb">First National Bank (FNB)</option>
+                            <option value="standard">Standard Bank</option>
+                            <option value="nedbank">Nedbank</option>
+                            <option value="capitec">Capitec Bank</option>
+                            <option value="bidvest">Bidvest Bank</option>
+                            <option value="investec">Investec</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+
+                        <div x-show="banking.bank_name === 'other'">
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Other Bank Name
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.other_bank_name"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="Enter bank name"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Account Holder Name *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.account_holder"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="Company Name"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Account Type *
+                          </label>
+                          <select
+                            x-model="banking.account_type"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Account Type</option>
+                            <option value="cheque">Cheque Account</option>
+                            <option value="savings">Savings Account</option>
+                            <option value="transmission">Transmission Account</option>
+                            <option value="business">Business Account</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Account Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.account_number"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="123456789"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Branch Code *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.branch_code"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., 632005"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Swift Code (International)
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.swift_code"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="FIRNZAJJ"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            IBAN (International)
+                          </label>
+                          <input
+                            type="text"
+                            x-model="banking.iban"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="ZA12345678901234567890"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-800 dark:bg-yellow-900/20">
+                        <div class="flex">
+                          <div class="flex-shrink-0">
+                            <i class="bi-exclamation-triangle text-xl text-yellow-600 dark:text-yellow-400"></i>
+                          </div>
+                          <div class="ml-3">
+                            <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-300">
+                              Security Notice
+                            </h4>
+                            <p class="mt-1 text-sm text-yellow-700 dark:text-yellow-400">
+                              Bank account information is encrypted and securely stored. Only authorized personnel can view or modify these details.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-end">
+                      <button
+                        @click="saveBankingDetails()"
+                        class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                      >
+                        <i class="bi-check-lg mr-2"></i>
+                        Save Banking Details
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Payment Processing -->
+                  <div class="space-y-6">
+                    <!-- Payment Gateway Settings -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          Payment Gateway Settings
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Configure payroll payment processing
+                        </p>
+                      </div>
+
+                      <div class="space-y-6">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Primary Payment Gateway *
+                          </label>
+                          <select
+                            x-model="banking.payment_gateway"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Gateway</option>
+                            <option value="paygate">PayGate</option>
+                            <option value="paysharp">PaySharp</option>
+                            <option value="peach">Peach Payments</option>
+                            <option value="yoco">Yoco</option>
+                            <option value="ozow">Ozow</option>
+                            <option value="sureswipe">SureSwipe</option>
+                          </select>
+                        </div>
+
+                        <!-- Gateway Specific Settings -->
+                        <div x-show="banking.payment_gateway">
+                          <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                            Gateway Configuration
+                          </h4>
+                          <div class="space-y-4">
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Merchant ID
+                              </label>
+                              <input
+                                type="text"
+                                x-model="banking.merchant_id"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                placeholder="Enter merchant ID"
+                              />
+                            </div>
+
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                API Key
+                              </label>
+                              <input
+                                type="password"
+                                x-model="banking.api_key"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                placeholder="Enter API key"
+                              />
+                            </div>
+
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Secret Key
+                              </label>
+                              <input
+                                type="password"
+                                x-model="banking.secret_key"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                placeholder="Enter secret key"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Payment Settings -->
+                        <div>
+                          <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                            Payment Settings
+                          </h4>
+                          <div class="space-y-4">
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="flex items-center justify-between">
+                                <div>
+                                  <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-process Payments</div>
+                                  <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Automatically process payroll payments</div>
+                                </div>
+                                <label class="relative inline-flex cursor-pointer items-center">
+                                  <input type="checkbox" x-model="banking.auto_process_payments" class="sr-only" />
+                                  <div
+                                    class="h-6 w-11 rounded-full"
+                                    :class="banking.auto_process_payments ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                                  ></div>
+                                  <div
+                                    class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                    :class="{ 'translate-x-5': banking.auto_process_payments }"
+                                  ></div>
+                                </label>
+                              </div>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="flex items-center justify-between">
+                                <div>
+                                  <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Send Payment Notifications</div>
+                                  <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Notify employees when payments are processed</div>
+                                </div>
+                                <label class="relative inline-flex cursor-pointer items-center">
+                                  <input type="checkbox" x-model="banking.send_notifications" class="sr-only" />
+                                  <div
+                                    class="h-6 w-11 rounded-full"
+                                    :class="banking.send_notifications ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                                  ></div>
+                                  <div
+                                    class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                    :class="{ 'translate-x-5': banking.send_notifications }"
+                                  ></div>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Batch Payment Settings -->
+                        <div>
+                          <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                            Batch Payment Settings
+                          </h4>
+                          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Batch Size Limit
+                              </label>
+                              <input
+                                type="number"
+                                x-model="banking.batch_size_limit"
+                                min="1"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                placeholder="e.g., 100"
+                              />
+                              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Maximum payments per batch</p>
+                            </div>
+
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Cut-off Time
+                              </label>
+                              <input
+                                type="time"
+                                x-model="banking.cutoff_time"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              />
+                              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Daily payment processing cut-off</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="savePaymentSettings()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save Payment Settings
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Bank Account Verification -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          Bank Account Verification
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Verify your bank account details
+                        </p>
+                      </div>
+
+                      <div class="space-y-6">
+                        <div class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-900/20">
+                          <div class="flex">
+                            <div class="flex-shrink-0">
+                              <i class="bi-check-circle text-xl text-green-600 dark:text-green-400"></i>
+                            </div>
+                            <div class="ml-3">
+                              <h4 class="text-sm font-medium text-green-800 dark:text-green-300">
+                                Account Verified
+                              </h4>
+                              <p class="mt-1 text-sm text-green-700 dark:text-green-400">
+                                Your bank account was verified on <span x-text="formatDate(banking.verified_date)"></span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                            Verification Methods
+                          </h4>
+                          <div class="space-y-3">
+                            <div class="flex items-center">
+                              <input
+                                type="radio"
+                                id="instantVerification"
+                                name="verificationMethod"
+                                x-model="banking.verification_method"
+                                value="instant"
+                                class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                              />
+                              <label for="instantVerification" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                Instant Verification (Recommended)
+                              </label>
+                            </div>
+
+                            <div class="flex items-center">
+                              <input
+                                type="radio"
+                                id="microDeposit"
+                                name="verificationMethod"
+                                x-model="banking.verification_method"
+                                value="micro_deposit"
+                                class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                              />
+                              <label for="microDeposit" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                Micro-deposit Verification (2-3 business days)
+                              </label>
+                            </div>
+
+                            <div class="flex items-center">
+                              <input
+                                type="radio"
+                                id="manualVerification"
+                                name="verificationMethod"
+                                x-model="banking.verification_method"
+                                value="manual"
+                                class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                              />
+                              <label for="manualVerification" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                Manual Verification (Upload bank statement)
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div x-show="banking.verification_method === 'manual'">
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Upload Bank Statement
+                          </label>
+                          <div class="mt-2 flex items-center gap-4">
+                            <input
+                              type="file"
+                              accept=".pdf,.jpg,.png"
+                              @change="uploadBankStatement($event)"
+                              class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            />
+                            <button
+                              @click="verifyBankAccount()"
+                              class="whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                            >
+                              Verify
+                            </button>
+                          </div>
+                          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Upload a recent bank statement (PDF, JPG, PNG) showing company name and account details
+                          </p>
+                        </div>
+
+                        <div class="flex justify-end">
+                          <button
+                            @click="initiateVerification()"
+                            class="rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white hover:bg-green-700"
+                          >
+                            <i class="bi-shield-check mr-2"></i>
+                            Start Verification
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Registration Tab -->
+              <div x-show="activeTab === 'registration'" x-transition>
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <!-- Company Registration -->
+                  <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="mb-6">
+                      <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Company Registration
+                      </h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Official company registration documents
+                      </p>
+                    </div>
+
+                    <div class="space-y-6">
+                      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Company Registration Number *
+                          </label>
+                          <input
+                            type="text"
+                            x-model="registration.company_number"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., 2010/123456/07"
+                          />
+                          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">CIPC Registration Number</p>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Company Type *
+                          </label>
+                          <select
+                            x-model="registration.company_type"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Type</option>
+                            <option value="pty_ltd">Private Company (Pty) Ltd</option>
+                            <option value="public">Public Company</option>
+                            <option value="close_corp">Close Corporation</option>
+                            <option value="sole_proprietor">Sole Proprietor</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="trust">Trust</option>
+                            <option value="non_profit">Non-Profit Organization</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Registration Date *
+                          </label>
+                          <input
+                            type="date"
+                            x-model="registration.registration_date"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Financial Year End *
+                          </label>
+                          <input
+                            type="date"
+                            x-model="registration.financial_year_end"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                        </div>
+                      </div>
+
+                      <!-- CIPC Documents -->
+                      <div>
+                        <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                          CIPC Documents
+                        </h4>
+                        <div class="space-y-4">
+                          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div class="flex items-center justify-between">
+                              <div>
+                                <div class="text-sm font-medium text-gray-700 dark:text-gray-300">CM1/CM29 Certificate</div>
+                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Company Registration Certificate</div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                <button
+                                  @click="viewDocument('cm1')"
+                                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                                >
+                                  View
+                                </button>
+                                <button
+                                  @click="uploadDocument('cm1')"
+                                  class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                                >
+                                  Upload
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div class="flex items-center justify-between">
+                              <div>
+                                <div class="text-sm font-medium text-gray-700 dark:text-gray-300">CM22 Certificate</div>
+                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Certificate to Commence Business</div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                <button
+                                  @click="viewDocument('cm22')"
+                                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                                >
+                                  View
+                                </button>
+                                <button
+                                  @click="uploadDocument('cm22')"
+                                  class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                                >
+                                  Upload
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                            <div class="flex items-center justify-between">
+                              <div>
+                                <div class="text-sm font-medium text-gray-700 dark:text-gray-300">CM27 Certificate</div>
+                                <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Certificate of Incorporation</div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                <button
+                                  @click="viewDocument('cm27')"
+                                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                                >
+                                  View
+                                </button>
+                                <button
+                                  @click="uploadDocument('cm27')"
+                                  class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                                >
+                                  Upload
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Directors Information -->
+                      <div>
+                        <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                          Directors Information
+                        </h4>
+                        <div class="space-y-4">
+                          <template x-for="(director, index) in registration.directors" :key="index">
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                              <div class="mb-3 flex items-center justify-between">
+                                <h5 class="font-medium text-gray-800 dark:text-white/90" x-text="'Director ' + (index + 1)"></h5>
+                                <button
+                                  @click="removeDirector(index)"
+                                  class="text-red-600 hover:text-red-700 dark:text-red-400"
+                                >
+                                  <i class="bi-trash"></i>
+                                </button>
+                              </div>
+                              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                <div>
+                                  <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                    Full Name *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    x-model="director.name"
+                                    required
+                                    class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                    placeholder="John Doe"
+                                  />
+                                </div>
+                                <div>
+                                  <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                    ID Number *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    x-model="director.id_number"
+                                    required
+                                    class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                    placeholder="8801015000089"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </template>
+                          <button
+                            @click="addDirector()"
+                            class="w-full rounded-lg border-2 border-dashed border-gray-300 bg-white py-3 text-sm font-medium text-gray-700 hover:border-gray-400 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                          >
+                            <i class="bi-plus-lg mr-2"></i>
+                            Add Director
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="saveRegistrationDetails()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save Registration Details
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Additional Registrations -->
+                  <div class="space-y-6">
+                    <!-- B-BBEE Certificate -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          B-BBEE Certificate
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Broad-Based Black Economic Empowerment certification
+                        </p>
+                      </div>
+
+                      <div class="space-y-6">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              B-BBEE Level *
+                            </label>
+                            <select
+                              x-model="registration.bee_level"
+                              required
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            >
+                              <option value="">Select Level</option>
+                              <option value="1">Level 1</option>
+                              <option value="2">Level 2</option>
+                              <option value="3">Level 3</option>
+                              <option value="4">Level 4</option>
+                              <option value="5">Level 5</option>
+                              <option value="6">Level 6</option>
+                              <option value="7">Level 7</option>
+                              <option value="8">Level 8</option>
+                              <option value="non-compliant">Non-Compliant</option>
+                              <option value="exempt">Exempt</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Certificate Number
+                            </label>
+                            <input
+                              type="text"
+                              x-model="registration.bee_certificate_number"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              placeholder="BEE-2024-12345"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Issued Date
+                            </label>
+                            <input
+                              type="date"
+                              x-model="registration.bee_issued_date"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            />
+                          </div>
+
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Expiry Date
+                            </label>
+                            <input
+                              type="date"
+                              x-model="registration.bee_expiry_date"
+                              class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- B-BBEE Certificate Upload -->
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            B-BBEE Certificate Upload
+                          </label>
+                          <div class="mt-2">
+                            <div class="flex items-center gap-4">
+                              <input
+                                type="file"
+                                accept=".pdf,.jpg,.png"
+                                @change="uploadBEECertificate($event)"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              />
+                              <button
+                                @click="viewBEECertificate()"
+                                x-show="registration.bee_certificate_url"
+                                class="whitespace-nowrap rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                              >
+                                View
+                              </button>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                              Upload scanned copy of B-BBEE certificate (PDF, JPG, PNG)
+                            </p>
+                          </div>
+                        </div>
+
+                        <!-- B-BBEE Contributor Status -->
+                        <div>
+                          <h4 class="mb-4 font-medium text-gray-800 dark:text-white/90">
+                            Contributor Status
+                          </h4>
+                          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Annual Turnover
+                              </label>
+                              <div class="mt-1 flex items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                                <input
+                                  type="number"
+                                  x-model="registration.annual_turnover"
+                                  min="0"
+                                  class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Sector
+                              </label>
+                              <select
+                                x-model="registration.sector"
+                                class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                              >
+                                <option value="">Select Sector</option>
+                                <option value="generic">Generic</option>
+                                <option value="qse">Qualifying Small Enterprise (QSE)</option>
+                                <option value="eme">Exempt Micro Enterprise (EME)</option>
+                                <option value="startup">Start-up</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="saveBEEDetails()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save B-BBEE Details
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Other Registrations -->
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                      <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                          Other Registrations & Licenses
+                        </h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Additional business registrations and licenses
+                        </p>
+                      </div>
+
+                      <div class="space-y-6">
+                        <!-- COIDA Registration -->
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">COIDA Registration</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Compensation for Occupational Injuries & Diseases Act</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span
+                                class="rounded-full px-2.5 py-1 text-xs font-medium"
+                                :class="registration.coida_registered ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'"
+                                x-text="registration.coida_registered ? 'Registered' : 'Not Registered'"
+                              ></span>
+                              <button
+                                @click="toggleCOIDA()"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                              >
+                                <span x-text="registration.coida_registered ? 'De-register' : 'Register'"></span>
+                              </button>
+                            </div>
+                          </div>
+                          <div x-show="registration.coida_registered" class="mt-4">
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  COIDA Number
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="registration.coida_number"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="COIDA-123456"
+                                />
+                              </div>
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  Assessment Rate
+                                </label>
+                                <div class="mt-1 flex items-center">
+                                  <input
+                                    type="number"
+                                    x-model="registration.coida_rate"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  />
+                                  <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- SETA Registration -->
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">SETA Registration</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sector Education and Training Authority</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span
+                                class="rounded-full px-2.5 py-1 text-xs font-medium"
+                                :class="registration.seta_registered ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'"
+                                x-text="registration.seta_registered ? 'Registered' : 'Not Registered'"
+                              ></span>
+                              <button
+                                @click="toggleSETA()"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                              >
+                                <span x-text="registration.seta_registered ? 'De-register' : 'Register'"></span>
+                              </button>
+                            </div>
+                          </div>
+                          <div x-show="registration.seta_registered" class="mt-4">
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  SETA Name
+                                </label>
+                                <select
+                                  x-model="registration.seta_name"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                >
+                                  <option value="">Select SETA</option>
+                                  <option value="bank">BankSETA</option>
+                                  <option value="ceta">CETA (Construction)</option>
+                                  <option value="fasset">FASSET (Finance)</option>
+                                  <option value="mict">MICT (Media)</option>
+                                  <option value="services">ServicesSETA</option>
+                                  <option value="wrseta">W&RSETA (Wholesale & Retail)</option>
+                                  <option value="other">Other</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  SETA Accreditation Number
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="registration.seta_number"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="SETA-123456"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- NHIF Registration (For Kenya/East Africa) -->
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">NHIF Registration</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">National Hospital Insurance Fund (Optional)</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span
+                                class="rounded-full px-2.5 py-1 text-xs font-medium"
+                                :class="registration.nhif_registered ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'"
+                                x-text="registration.nhif_registered ? 'Registered' : 'Not Registered'"
+                              ></span>
+                              <button
+                                @click="toggleNHIF()"
+                                class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                              >
+                                <span x-text="registration.nhif_registered ? 'De-register' : 'Register'"></span>
+                              </button>
+                            </div>
+                          </div>
+                          <div x-show="registration.nhif_registered" class="mt-4">
+                            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  NHIF Number
+                                </label>
+                                <input
+                                  type="text"
+                                  x-model="registration.nhif_number"
+                                  class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  placeholder="NHIF-123456"
+                                />
+                              </div>
+                              <div>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300">
+                                  Employer Contribution Rate
+                                </label>
+                                <div class="mt-1 flex items-center">
+                                  <input
+                                    type="number"
+                                    x-model="registration.nhif_rate"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                                  />
+                                  <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-8 flex justify-end">
+                        <button
+                          @click="saveOtherRegistrations()"
+                          class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-check-lg mr-2"></i>
+                          Save Other Registrations
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Benefits Tab -->
+              <div x-show="activeTab === 'benefits'" x-transition>
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Employee Benefits Settings
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Configure company-wide employee benefits
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <!-- Statutory Benefits -->
+                    <div>
+                      <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Statutory Benefits (South Africa)
+                      </h4>
+                      <div class="space-y-4">
+                        <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+                          <div class="mb-3 flex items-center justify-between">
+                            <h5 class="font-semibold text-blue-800 dark:text-blue-300">UIF Contributions</h5>
+                            <span class="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 dark:bg-blue-800 dark:text-blue-300">
+                              Required
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-blue-700 dark:text-blue-400">
+                            Unemployment Insurance Fund
+                          </p>
+                          <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                              <div class="text-blue-600 dark:text-blue-400">Employee</div>
+                              <div class="font-medium text-blue-800 dark:text-blue-300" x-text="benefits.uif.employee_rate + '%'"></div>
+                            </div>
+                            <div>
+                              <div class="text-blue-600 dark:text-blue-400">Employer</div>
+                              <div class="font-medium text-blue-800 dark:text-blue-300" x-text="benefits.uif.employer_rate + '%'"></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-900/20">
+                          <div class="mb-3 flex items-center justify-between">
+                            <h5 class="font-semibold text-green-800 dark:text-green-300">SDL Levy</h5>
+                            <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-800 dark:text-green-300">
+                              Required
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-green-700 dark:text-green-400">
+                            Skills Development Levy
+                          </p>
+                          <div class="text-sm">
+                            <div class="text-green-600 dark:text-green-400">Employer Contribution</div>
+                            <div class="font-medium text-green-800 dark:text-green-300" x-text="benefits.sdl.rate + '%'"></div>
+                            <div class="mt-1 text-xs text-green-600 dark:text-green-400">
+                              Min: R <span x-text="benefits.sdl.min_amount"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Optional Benefits -->
+                    <div>
+                      <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Optional Benefits
+                      </h4>
+                      <div class="space-y-4">
+                        <template x-for="benefit in optionalBenefits" :key="benefit.id">
+                          <div
+                            @click="toggleOptionalBenefit(benefit.id)"
+                            :class="{ 'ring-2 ring-blue-500': benefit.enabled }"
+                            class="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 transition-all hover:border-blue-300 dark:border-gray-700 dark:bg-gray-800"
+                          >
+                            <div class="mb-3 flex items-center justify-between">
+                              <h5 class="font-semibold text-gray-800 dark:text-white/90" x-text="benefit.name"></h5>
+                              <label class="relative inline-flex cursor-pointer items-center">
+                                <input type="checkbox" x-model="benefit.enabled" class="sr-only" />
+                                <div
+                                  class="h-6 w-11 rounded-full"
+                                  :class="benefit.enabled ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                                ></div>
+                                <div
+                                  class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                  :class="{ 'translate-x-5': benefit.enabled }"
+                                ></div>
+                              </label>
+                            </div>
+                            <p class="mb-3 text-sm text-gray-600 dark:text-gray-400" x-text="benefit.description"></p>
+                            <div class="text-sm">
+                              <div class="text-gray-500 dark:text-gray-400">
+                                <span x-text="benefit.type === 'percentage' ? 'Rate' : 'Amount'"></span>
+                              </div>
+                              <div class="font-medium text-gray-800 dark:text-white/90">
+                                <span x-show="benefit.type === 'percentage'" x-text="benefit.rate + '%'"></span>
+                                <span x-show="benefit.type === 'fixed'">
+                                  R <span x-text="formatNumber(benefit.amount)"></span>
+                                </span>
+                              </div>
+                              <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                <span x-text="benefit.who_pays === 'employee' ? 'Employee pays' : benefit.who_pays === 'employer' ? 'Employer pays' : 'Shared'"></span>
+                              </div>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Benefit Settings -->
+                  <div class="mt-8">
+                    <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Benefit Settings
+                    </h4>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Medical Aid Contribution (%)
+                        </label>
+                        <input
+                          type="number"
+                          x-model="benefits.medical_aid.rate"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        />
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of salary for medical aid
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Pension Fund Contribution (%)
+                        </label>
+                        <input
+                          type="number"
+                          x-model="benefits.pension.rate"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        />
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of salary for pension
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Annual Bonus %
+                        </label>
+                        <input
+                          type="number"
+                          x-model="benefits.annual_bonus.rate"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        />
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of annual salary for bonus
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Leave Days per Year
+                        </label>
+                        <input
+                          type="number"
+                          x-model="benefits.leave_days"
+                          min="0"
+                          max="365"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        />
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Annual leave entitlement
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-8 flex justify-end">
+                    <button
+                      @click="saveBenefits()"
+                      class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                      <i class="bi-check-lg mr-2"></i>
+                      Save Benefits Settings
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payroll Tab -->
+              <div x-show="activeTab === 'payroll'" x-transition>
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Payroll Settings
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Configure payroll processing and payment settings
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <!-- Payroll Schedule -->
+                    <div>
+                      <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Payroll Schedule
+                      </h4>
+                      <div class="space-y-6">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Payroll Frequency *
+                          </label>
+                          <select
+                            x-model="payrollSettings.frequency"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Frequency</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="biweekly">Bi-weekly</option>
+                            <option value="semimonthly">Semi-monthly (15th & last day)</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="4weekly">4-Weekly</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Payment Day *
+                          </label>
+                          <select
+                            x-model="payrollSettings.payment_day"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          >
+                            <option value="">Select Day</option>
+                            <option value="1">1st of month</option>
+                            <option value="7">7th of month</option>
+                            <option value="15">15th of month</option>
+                            <option value="25">25th of month</option>
+                            <option value="last">Last day of month</option>
+                            <option value="friday">Every Friday</option>
+                            <option value="monday">Every Monday</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Cut-off Date
+                          </label>
+                          <input
+                            type="number"
+                            x-model="payrollSettings.cutoff_day"
+                            min="1"
+                            max="31"
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                            placeholder="e.g., 25"
+                          />
+                          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Day of month for payroll cut-off (changes after this date go to next payroll)
+                          </p>
+                        </div>
+
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Next Payroll Date
+                          </label>
+                          <input
+                            type="date"
+                            x-model="payrollSettings.next_payroll_date"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Payroll Processing -->
+                    <div>
+                      <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                        Payroll Processing
+                      </h4>
+                      <div class="space-y-6">
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-run Payroll</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Automatically process payroll on scheduled date</div>
+                            </div>
+                            <label class="relative inline-flex cursor-pointer items-center">
+                              <input type="checkbox" x-model="payrollSettings.auto_run" class="sr-only" />
+                              <div
+                                class="h-6 w-11 rounded-full"
+                                :class="payrollSettings.auto_run ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                              ></div>
+                              <div
+                                class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                :class="{ 'translate-x-5': payrollSettings.auto_run }"
+                              ></div>
+                            </label>
+                          </div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-approve Payroll</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Automatically approve processed payroll</div>
+                            </div>
+                            <label class="relative inline-flex cursor-pointer items-center">
+                              <input type="checkbox" x-model="payrollSettings.auto_approve" class="sr-only" />
+                              <div
+                                class="h-6 w-11 rounded-full"
+                                :class="payrollSettings.auto_approve ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                              ></div>
+                              <div
+                                class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                :class="{ 'translate-x-5': payrollSettings.auto_approve }"
+                              ></div>
+                            </label>
+                          </div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Send Payslips Automatically</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Email payslips to employees after payroll run</div>
+                            </div>
+                            <label class="relative inline-flex cursor-pointer items-center">
+                              <input type="checkbox" x-model="payrollSettings.auto_send_payslips" class="sr-only" />
+                              <div
+                                class="h-6 w-11 rounded-full"
+                                :class="payrollSettings.auto_send_payslips ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                              ></div>
+                              <div
+                                class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                :class="{ 'translate-x-5': payrollSettings.auto_send_payslips }"
+                              ></div>
+                            </label>
+                          </div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                          <div class="flex items-center justify-between">
+                            <div>
+                              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Require Approval</div>
+                              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">Require manager approval before payroll processing</div>
+                            </div>
+                            <label class="relative inline-flex cursor-pointer items-center">
+                              <input type="checkbox" x-model="payrollSettings.require_approval" class="sr-only" />
+                              <div
+                                class="h-6 w-11 rounded-full"
+                                :class="payrollSettings.require_approval ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"
+                              ></div>
+                              <div
+                                class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                                :class="{ 'translate-x-5': payrollSettings.require_approval }"
+                              ></div>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Overtime & Allowances -->
+                  <div class="mt-8">
+                    <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Overtime & Allowances
+                    </h4>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Normal Overtime Rate
+                        </label>
+                        <div class="mt-1 flex items-center">
+                          <input
+                            type="number"
+                            x-model="payrollSettings.overtime_normal_rate"
+                            min="0"
+                            max="300"
+                            step="0.1"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                          <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of normal rate for overtime
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Weekend Overtime Rate
+                        </label>
+                        <div class="mt-1 flex items-center">
+                          <input
+                            type="number"
+                            x-model="payrollSettings.overtime_weekend_rate"
+                            min="0"
+                            max="300"
+                            step="0.1"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                          <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of normal rate for weekend work
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Public Holiday Rate
+                        </label>
+                        <div class="mt-1 flex items-center">
+                          <input
+                            type="number"
+                            x-model="payrollSettings.overtime_holiday_rate"
+                            min="0"
+                            max="300"
+                            step="0.1"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                          <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">%</span>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Percentage of normal rate for public holidays
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Payroll Compliance -->
+                  <div class="mt-8">
+                    <h4 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Payroll Compliance
+                    </h4>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Minimum Wage Category
+                        </label>
+                        <select
+                          x-model="payrollSettings.minimum_wage_category"
+                          class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        >
+                          <option value="">Select Category</option>
+                          <option value="general">General Workers</option>
+                          <option value="domestic">Domestic Workers</option>
+                          <option value="farm">Farm Workers</option>
+                          <option value="hospitality">Hospitality</option>
+                          <option value="retail">Retail</option>
+                          <option value="security">Security</option>
+                          <option value="wholesale">Wholesale & Retail</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Select applicable minimum wage sector
+                        </p>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Minimum Wage Amount
+                        </label>
+                        <div class="mt-1 flex items-center">
+                          <span class="text-sm text-gray-500 dark:text-gray-400">R</span>
+                          <input
+                            type="number"
+                            x-model="payrollSettings.minimum_wage_amount"
+                            min="0"
+                            step="0.01"
+                            class="ml-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                          />
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          Current minimum wage rate
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-8 flex justify-end">
+                    <button
+                      @click="savePayrollSettings()"
+                      class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                      <i class="bi-check-lg mr-2"></i>
+                      Save Payroll Settings
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div
+                class="mt-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+              >
+                <div
+                  class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Quick Actions
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Common company settings tasks
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button
+                      @click="exportCompanyData()"
+                      class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                    >
+                      <i class="bi-download"></i>
+                      Export Company Data
+                    </button>
+
+                    <button
+                      @click="runComplianceCheck()"
+                      class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700"
+                    >
+                      <i class="bi-shield-check"></i>
+                      Run Compliance Check
+                    </button>
+
+                    <button
+                      @click="showBackupModal = true"
+                      class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                    >
+                      <i class="bi-cloud-arrow-up"></i>
+                      Backup Settings
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== Main Content End ===== -->
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+
+    <script src="settings.js"></script>
+    <script src="../Js/auth.js"></script>
+    <script defer src="../../bundle.js"></script>
+    <script src="../Js/search.js"></script>
+    <script src="../Js/notification.js"></script>
+    <script src="../Js/logout.js"></script>
+      <script src="../notifications.js"></script>
+  </body>
+</html>

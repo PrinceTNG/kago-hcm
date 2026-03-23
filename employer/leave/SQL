@@ -1,0 +1,472 @@
+-- Enhanced Employees table with comprehensive South African employment and POPIA compliance
+CREATE TABLE IF NOT EXISTS employees (
+  -- ===== IDENTIFICATION =====
+  employee_id INT AUTO_INCREMENT PRIMARY KEY,
+  employee_code VARCHAR(20) UNIQUE NOT NULL COMMENT 'Company employee ID (e.g., EMP001)',
+  full_name VARCHAR(150) NOT NULL,
+  known_as VARCHAR(100) COMMENT 'Preferred name/nickname',
+  title ENUM('Mr','Mrs','Ms','Miss','Dr','Prof','Adv') DEFAULT 'Mr',
+  
+  -- ===== CONTACT INFORMATION =====
+  email VARCHAR(150) NOT NULL UNIQUE,
+  work_email VARCHAR(150) COMMENT 'Company email',
+  personal_email VARCHAR(150) COMMENT 'Personal email for urgent matters',
+  phone VARCHAR(20),
+  work_phone VARCHAR(20),
+  mobile_phone VARCHAR(20),
+  whatsapp_number VARCHAR(20),
+  
+  -- ===== SOUTH AFRICAN LEGAL IDENTIFICATION =====
+  id_number VARCHAR(13) UNIQUE NOT NULL COMMENT 'South African ID number (13 digits)',
+  passport_number VARCHAR(50) COMMENT 'For non-SA citizens',
+  work_permit_number VARCHAR(50) COMMENT 'Work permit/visa number',
+  work_permit_expiry DATE,
+  
+  -- ===== DEMOGRAPHIC INFORMATION =====
+  date_of_birth DATE NOT NULL,
+  place_of_birth VARCHAR(100),
+  gender ENUM('male','female','other','prefer_not_to_say') DEFAULT 'prefer_not_to_say',
+  marital_status ENUM('single','married','divorced','widowed','separated','cohabiting') DEFAULT 'single',
+  
+  -- ===== NATIONALITY & CITIZENSHIP =====
+  nationality VARCHAR(50) DEFAULT 'South African',
+  citizenship_status ENUM('citizen','permanent_resident','work_visa','temporary_resident','asylum_seeker') DEFAULT 'citizen',
+  country_of_birth VARCHAR(50) DEFAULT 'South Africa',
+  home_language VARCHAR(50) DEFAULT 'English',
+  other_languages VARCHAR(500) COMMENT 'Other languages spoken (comma-separated)',
+  race_demographic ENUM('african','coloured','indian','white','other','prefer_not_to_say') DEFAULT 'prefer_not_to_say' COMMENT 'EEA reporting',
+  
+  -- ===== EMPLOYMENT DETAILS =====
+  position VARCHAR(100) NOT NULL,
+  job_title VARCHAR(100) COMMENT 'Official job title',
+  department VARCHAR(100) NOT NULL,
+  sub_department VARCHAR(100),
+  team VARCHAR(100),
+  employment_type ENUM('full-time','part-time','contract','intern','probation','temporary','casual') DEFAULT 'full-time',
+  employment_status ENUM('active','inactive','on_leave','terminated','suspended','probation','notice_period','retired') DEFAULT 'active',
+  
+  -- ===== EMPLOYMENT DATES =====
+  start_date DATE NOT NULL COMMENT 'Employment start date',
+  probation_end_date DATE,
+  confirmation_date DATE COMMENT 'Date employment confirmed after probation',
+  end_date DATE COMMENT 'Employment termination date',
+  termination_reason ENUM('resignation','dismissal','retrenchment','retirement','end_of_contract','mutual_agreement','other') COMMENT 'If terminated',
+  notice_period_days INT DEFAULT 30 COMMENT 'Contractual notice period',
+  last_working_date DATE COMMENT 'Last physical working day',
+  
+  -- ===== WORK ARRANGEMENTS =====
+  work_location VARCHAR(200) COMMENT 'Office/remote location',
+  work_location_type ENUM('office','remote','hybrid','field','client_site') DEFAULT 'office',
+  normal_working_hours VARCHAR(50) DEFAULT '08:00-17:00',
+  weekly_hours DECIMAL(5,2) DEFAULT 40.00,
+  shift_worker BOOLEAN DEFAULT FALSE,
+  shift_details VARCHAR(200),
+  
+  -- ===== REPORTING STRUCTURE =====
+  reporting_manager INT COMMENT 'Direct line manager employee_id',
+  second_line_manager INT COMMENT 'Department head',
+  dotted_line_manager INT COMMENT 'Matrix reporting',
+  hr_business_partner VARCHAR(100),
+  
+  -- ===== SOUTH AFRICAN TAX & FINANCIAL =====
+  tax_number VARCHAR(50) COMMENT 'SARS tax number',
+  tax_status ENUM('registered','non_registered','exempt','pending') DEFAULT 'pending',
+  tax_certificate_date DATE COMMENT 'Date of latest tax certificate',
+  uif_number VARCHAR(50) COMMENT 'UIF registration number',
+  sdl_number VARCHAR(50) COMMENT 'Skills Development Levy number',
+  pension_fund_number VARCHAR(50),
+  medical_aid_number VARCHAR(50),
+  medical_aid_scheme VARCHAR(100),
+  provident_fund_number VARCHAR(50),
+  union_membership VARCHAR(100) COMMENT 'Trade union membership',
+  union_number VARCHAR(50),
+  
+  -- ===== BANKING DETAILS =====
+  bank_name VARCHAR(100),
+  bank_account_number VARCHAR(50),
+  account_holder_name VARCHAR(150),
+  branch_code VARCHAR(20),
+  branch_name VARCHAR(100),
+  account_type ENUM('savings','cheque','transmission','current','fixed_deposit') DEFAULT 'cheque',
+  bank_verification_date DATE,
+  
+  -- ===== EDUCATION & QUALIFICATIONS =====
+  highest_qualification VARCHAR(100) COMMENT 'e.g., Matric, Diploma, Degree, Masters, PhD',
+  qualification_field VARCHAR(200) COMMENT 'Field of study',
+  institution_name VARCHAR(200),
+  year_completed YEAR,
+  additional_qualifications TEXT COMMENT 'JSON or comma-separated list',
+  professional_memberships TEXT COMMENT 'e.g., SAICA, ECSA, HPCSA',
+  skills TEXT COMMENT 'Key skills and competencies',
+  
+  -- ===== ADDRESS DETAILS =====
+  residential_address TEXT,
+  residential_suburb VARCHAR(100),
+  residential_city VARCHAR(100),
+  residential_province ENUM('Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','North West','Northern Cape','Western Cape') DEFAULT 'Gauteng',
+  residential_postal_code VARCHAR(10),
+  
+  postal_address TEXT,
+  postal_suburb VARCHAR(100),
+  postal_city VARCHAR(100),
+  postal_province ENUM('Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','North West','Northern Cape','Western Cape') DEFAULT 'Gauteng',
+  postal_postal_code VARCHAR(10),
+  same_as_residential BOOLEAN DEFAULT TRUE,
+  
+  -- ===== EMERGENCY CONTACTS =====
+  emergency_contact_name VARCHAR(150),
+  emergency_contact_relationship VARCHAR(50),
+  emergency_contact_phone VARCHAR(20),
+  emergency_contact_phone2 VARCHAR(20),
+  emergency_contact_email VARCHAR(150),
+  emergency_contact_address TEXT,
+  
+  emergency_contact2_name VARCHAR(150),
+  emergency_contact2_relationship VARCHAR(50),
+  emergency_contact2_phone VARCHAR(20),
+  emergency_contact2_email VARCHAR(150),
+  
+  -- ===== NEXT OF KIN (SA Legal Requirement) =====
+  next_of_kin_name VARCHAR(150),
+  next_of_kin_relationship VARCHAR(50),
+  next_of_kin_phone VARCHAR(20),
+  next_of_kin_id_number VARCHAR(13),
+  next_of_kin_address TEXT,
+  
+  -- ===== HEALTH & SAFETY =====
+  blood_type ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-','unknown') DEFAULT 'unknown',
+  allergies TEXT,
+  chronic_conditions TEXT,
+  dietary_restrictions TEXT,
+  doctor_name VARCHAR(150),
+  doctor_phone VARCHAR(20),
+  medical_aid_name VARCHAR(100),
+  medical_aid_membership_number VARCHAR(50),
+  medical_aid_dependant_code VARCHAR(20),
+  
+  -- ===== PAYROLL & REMUNERATION =====
+  salary_grade VARCHAR(20),
+  salary_band VARCHAR(50),
+  basic_salary DECIMAL(12,2),
+  housing_allowance DECIMAL(10,2) DEFAULT 0.00,
+  transport_allowance DECIMAL(10,2) DEFAULT 0.00,
+  communication_allowance DECIMAL(10,2) DEFAULT 0.00,
+  other_allowances DECIMAL(10,2) DEFAULT 0.00,
+  total_guaranteed_package DECIMAL(12,2),
+  payment_frequency ENUM('monthly','weekly','biweekly','fortnightly') DEFAULT 'monthly',
+  payment_method ENUM('bank_transfer','cash','cheque') DEFAULT 'bank_transfer',
+  
+  -- ===== PERFORMANCE & DEVELOPMENT =====
+  last_performance_review DATE,
+  next_performance_review DATE,
+  performance_rating VARCHAR(20),
+  career_aspirations TEXT,
+  training_needs TEXT,
+  development_plan TEXT,
+  
+  -- ===== DOCUMENTS & CERTIFICATES =====
+  id_document_verified BOOLEAN DEFAULT FALSE,
+  id_document_verified_by INT,
+  id_document_verified_date DATE,
+  qualifications_verified BOOLEAN DEFAULT FALSE,
+  criminal_record_verified BOOLEAN DEFAULT FALSE,
+  criminal_record_expiry DATE,
+  driver_license_number VARCHAR(50),
+  driver_license_category VARCHAR(50),
+  driver_license_expiry DATE,
+  passport_expiry DATE,
+  
+  -- ===== SOCIAL MEDIA & PROFESSIONAL =====
+  linkedin_url VARCHAR(255),
+  twitter_url VARCHAR(255),
+  facebook_url VARCHAR(255),
+  github_url VARCHAR(255),
+  portfolio_url VARCHAR(255),
+  bio TEXT,
+  
+  -- ===== PHOTOS & MEDIA =====
+  profile_picture VARCHAR(500) COMMENT 'Profile image URL',
+  id_document_front VARCHAR(500),
+  id_document_back VARCHAR(500),
+  proof_of_address VARCHAR(500),
+  qualification_certificates TEXT COMMENT 'JSON array of certificate URLs',
+  
+  -- ===== POPIA COMPLIANCE & CONSENTS =====
+  popia_consent_date DATE COMMENT 'Date POPIA consent given',
+  popia_consent_method ENUM('electronic','paper','verbal') COMMENT 'How consent was obtained',
+  data_sharing_consent BOOLEAN DEFAULT FALSE,
+  data_sharing_consent_date DATE,
+  marketing_consent BOOLEAN DEFAULT FALSE,
+  third_party_sharing_consent BOOLEAN DEFAULT FALSE,
+  biometric_data_consent BOOLEAN DEFAULT FALSE COMMENT 'Consent for fingerprint/facial recognition',
+  special_personal_info_consent BOOLEAN DEFAULT FALSE COMMENT 'Consent for processing special personal information',
+  terms_accepted BOOLEAN DEFAULT FALSE,
+  terms_accepted_date DATE,
+  privacy_policy_version VARCHAR(20),
+  
+  -- ===== SECURITY & ACCESS =====
+  password_hash VARCHAR(255) NOT NULL,
+  password_changed_date DATE,
+  password_expiry_date DATE,
+  last_login DATETIME,
+  last_password_reset DATETIME,
+  failed_login_attempts INT DEFAULT 0,
+  account_locked_until DATETIME NULL,
+  password_reset_token VARCHAR(100) NULL,
+  password_reset_expires DATETIME NULL,
+  two_factor_enabled BOOLEAN DEFAULT FALSE,
+  two_factor_method ENUM('sms','email','authenticator','none') DEFAULT 'none',
+  access_level ENUM('employee','manager','admin','super_admin') DEFAULT 'employee',
+  system_access_roles TEXT COMMENT 'JSON array of system roles/permissions',
+  
+  -- ===== AUDIT & SYSTEM FIELDS =====
+  created_by INT COMMENT 'Admin who created this record',
+  updated_by INT COMMENT 'Admin who last updated',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  version INT DEFAULT 1 COMMENT 'Record version for optimistic locking',
+  archive_reason VARCHAR(500) COMMENT 'Reason for archiving if applicable',
+  archived_at DATETIME,
+  archived_by INT,
+  
+  -- ===== FOREIGN KEYS =====
+  FOREIGN KEY (reporting_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (second_line_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (dotted_line_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (updated_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (id_document_verified_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (archived_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  
+  -- ===== INDEXES FOR PERFORMANCE =====
+  INDEX idx_email (email),
+  INDEX idx_employee_code (employee_code),
+  INDEX idx_id_number (id_number),
+  INDEX idx_status (employment_status),
+  INDEX idx_department (department),
+  INDEX idx_position (position),
+  INDEX idx_start_date (start_date),
+  INDEX idx_reporting_manager (reporting_manager),
+  INDEX idx_employment_type (employment_type),
+  INDEX idx_created_at (created_at),
+  INDEX idx_last_login (last_login),
+  INDEX idx_password_reset_token (password_reset_token),
+  INDEX idx_nationality (nationality),
+  INDEX idx_tax_number (tax_number),
+  INDEX idx_bank_account (bank_account_number),
+  INDEX idx_mobile_phone (mobile_phone),
+  INDEX idx_date_of_birth (date_of_birth),
+  INDEX idx_province_res (residential_province),
+  INDEX idx_province_post (postal_province),
+  INDEX idx_salary_grade (salary_grade),
+  INDEX idx_work_location_type (work_location_type),
+  
+  -- ===== CONSTRAINTS =====
+  CONSTRAINT chk_id_number_length CHECK (LENGTH(id_number) = 13 OR id_number IS NULL),
+  CONSTRAINT chk_birth_date CHECK (date_of_birth <= CURDATE()),
+  CONSTRAINT chk_start_date CHECK (start_date <= CURDATE()),
+  CONSTRAINT chk_email_format CHECK (email REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
+  CONSTRAINT chk_salary CHECK (basic_salary >= 0),
+  CONSTRAINT chk_age CHECK (TIMESTAMPDIFF(YEAR, date_of_birth, CURDATE()) >= 16)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Comprehensive employee master data with South African employment requirements and POPIA compliance';
+
+
+-- ============================================
+-- LEAVE MANAGEMENT TABLES
+-- ============================================
+
+-- Leave types table
+CREATE TABLE IF NOT EXISTS leave_types (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL COMMENT 'e.g., Annual Leave, Sick Leave, Family Responsibility Leave',
+    code VARCHAR(20) UNIQUE NOT NULL COMMENT 'e.g., ANNUAL, SICK, FAMILY',
+    requires_balance BOOLEAN DEFAULT TRUE COMMENT 'Whether this leave type tracks a balance',
+    max_days_per_year INT DEFAULT 0 COMMENT 'Maximum days allowed per year (0 = unlimited)',
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Insert common South African leave types
+INSERT INTO leave_types (name, code, requires_balance, max_days_per_year, description) VALUES
+('Annual Leave', 'ANNUAL', TRUE, 15, 'Paid annual vacation leave'),
+('Sick Leave', 'SICK', TRUE, 30, 'Paid sick leave as per BCEA'),
+('Family Responsibility Leave', 'FAMILY', TRUE, 3, 'Family responsibility leave (BCEA)'),
+('Maternity Leave', 'MATERNITY', FALSE, 120, 'Unpaid maternity leave (4 months)'),
+('Paternity Leave', 'PATERNITY', FALSE, 10, 'Paternity leave'),
+('Study Leave', 'STUDY', TRUE, 10, 'Leave for studies/exams'),
+('Unpaid Leave', 'UNPAID', FALSE, 0, 'Leave without pay'),
+('Compulsory Leave', 'COMPULSORY', TRUE, 5, 'Mandatory annual leave during shutdown');
+
+-- Leave balances table
+CREATE TABLE IF NOT EXISTS leave_balances (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT NOT NULL,
+    leave_type_id INT NOT NULL,
+    balance_days DECIMAL(5,2) DEFAULT 0.00 COMMENT 'Current leave balance',
+    cycle_start DATE NOT NULL COMMENT 'Start date of the balance cycle',
+    cycle_end DATE NOT NULL COMMENT 'End date of the balance cycle',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_employee_leave_cycle (employee_id, leave_type_id, cycle_start, cycle_end),
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+    FOREIGN KEY (leave_type_id) REFERENCES leave_types(id) ON DELETE CASCADE,
+    INDEX idx_employee (employee_id),
+    INDEX idx_cycle_dates (cycle_start, cycle_end)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Leave requests table
+CREATE TABLE IF NOT EXISTS leave_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT NOT NULL,
+    leave_type_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    days_requested DECIMAL(5,2) NOT NULL COMMENT 'Number of working days requested',
+    reason TEXT COMMENT 'Reason for leave',
+    status ENUM('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED', 'IN_PROGRESS') DEFAULT 'PENDING',
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+    FOREIGN KEY (leave_type_id) REFERENCES leave_types(id) ON DELETE CASCADE,
+    INDEX idx_status (status),
+    INDEX idx_employee_status (employee_id, status),
+    INDEX idx_dates (start_date, end_date),
+    CONSTRAINT chk_end_date CHECK (end_date >= start_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Leave approvals table
+CREATE TABLE IF NOT EXISTS leave_approvals (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    leave_request_id INT NOT NULL,
+    approver_id INT NOT NULL COMMENT 'Employee ID of the approver',
+    decision ENUM('APPROVED', 'REJECTED', 'PENDING') DEFAULT 'PENDING',
+    comment TEXT COMMENT 'Approver comments',
+    decision_date DATETIME,
+    approval_level INT DEFAULT 1 COMMENT 'Level in approval chain (1=line manager, 2=HR, etc.)',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (leave_request_id) REFERENCES leave_requests(id) ON DELETE CASCADE,
+    FOREIGN KEY (approver_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_request_approver_level (leave_request_id, approver_id, approval_level),
+    INDEX idx_decision (decision),
+    INDEX idx_approver (approver_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Leave notifications table
+CREATE TABLE IF NOT EXISTS leave_notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL COMMENT 'Employee ID who receives the notification',
+    leave_request_id INT NULL COMMENT 'Related leave request if applicable',
+    type ENUM('NEW_REQUEST', 'APPROVAL_DECISION', 'REMINDER', 'BALANCE_UPDATE', 'SYSTEM_ALERT') NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+    FOREIGN KEY (leave_request_id) REFERENCES leave_requests(id) ON DELETE SET NULL,
+    INDEX idx_user_unread (user_id, is_read),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Leave calendar table (for tracking and reporting)
+CREATE TABLE IF NOT EXISTS leave_calendar (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    leave_request_id INT NOT NULL,
+    employee_id INT NOT NULL,
+    leave_date DATE NOT NULL,
+    leave_type_id INT NOT NULL,
+    is_half_day BOOLEAN DEFAULT FALSE,
+    half_day_period ENUM('MORNING', 'AFTERNOON') NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (leave_request_id) REFERENCES leave_requests(id) ON DELETE CASCADE,
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+    FOREIGN KEY (leave_type_id) REFERENCES leave_types(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_employee_date (employee_id, leave_date),
+    INDEX idx_date_range (leave_date),
+    INDEX idx_employee_date (employee_id, leave_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+leave_types
+------------
+id (PK)
+name
+code (ANNUAL, SICK, FAMILY, etc)
+requires_balance (BOOLEAN)
+max_days_per_year
+description
+
+
+
+
+leave_balances
+---------------
+id (PK)
+employee_id (FK)
+leave_type_id (FK)
+balance_days
+cycle_start
+cycle_end
+
+
+
+
+leave_requests
+---------------
+id (PK)
+employee_id (FK)
+leave_type_id (FK)
+start_date
+end_date
+days_requested
+reason
+status (PENDING, APPROVED, REJECTED, CANCELLED)
+submitted_at
+
+
+
+
+leave_approvals
+---------------
+id (PK)
+leave_request_id (FK)
+approver_id (FK → employees.id)
+decision (APPROVED, REJECTED)
+comment
+decision_date
+
+
+
+
+
+Leave_notifications
+--------------
+id (PK)
+user_id (FK → employees.id)
+type
+message
+is_read
+created_at
+
+
+
+
+[Employee]
+   |
+   |-- Submit Leave Request
+   |-- View Leave Status
+   |-- View Leave Balance
+
+[Manager]
+   |
+   |-- View Leave Requests
+   |-- Approve Leave
+   |-- Reject Leave
+
+[System]
+   |
+   |-- Validate Leave Balance
+   |-- Send Notifications
+   |-- Update Records

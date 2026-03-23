@@ -1,0 +1,2096 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Employee Profile Management | Kago HC - TNG Solutions Admin System
+    </title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../../images/favicon.ico" />
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="employee-profile.css">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../../Css/responsive.css">
+    <style>
+      [x-cloak] { display: none !important; }
+      /* Tab switching */
+      .tab-pane { display: none; }
+      .tab-pane.active { display: block; }
+      .tab-button { border-bottom: 2px solid transparent; }
+      .tab-button.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: 600; }
+      .dark .tab-button.active { border-bottom-color: #60a5fa; color: #60a5fa; }
+      /* Print-friendly styles for profile download */
+      @media print {
+        body.printing-profile .sidebar,
+        body.printing-profile header,
+        body.printing-profile .employee-selector,
+        body.printing-profile .tab-button,
+        body.printing-profile nav[aria-label="Tabs"],
+        body.printing-profile button,
+        body.printing-profile a[href],
+        body.printing-profile .bi-pencil,
+        body.printing-profile .bi-three-dots,
+        body.printing-profile [x-data="{ dropdownOpen: false }"] {
+          display: none !important;
+        }
+        body.printing-profile .tab-pane { display: block !important; }
+        body.printing-profile .tab-content { border: none !important; }
+        body.printing-profile { background: white !important; }
+        body.printing-profile main { padding: 0 !important; }
+        body.printing-profile .profile-section { border: 1px solid #e5e7eb !important; }
+      }
+    </style>
+    <!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content="Administrative employee profile management for Kago HC powered by TNG Solutions. Manage staff profiles, update employment records, and administer employee information from the admin dashboard."
+    />
+    <meta
+      name="keywords"
+      content="Kago HC, TNG Solutions, Employee Profile Management, Admin Employee Profiles, Staff Administration, HR Management, Employee Records, Profile Administration, Admin Dashboard"
+    />
+    <meta name="author" content="TNG Solutions" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Employee Profile Management | Kago HC Admin"
+    />
+    <meta
+      property="og:description"
+      content="Administrative interface for managing employee profiles, records, and information in Kago HC's management system by TNG Solutions."
+    />
+    <meta
+      property="og:url"
+      content="https://hc.kago.digital/admin/employee-profiles"
+    />
+    <meta
+      property="og:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <meta property="og:site_name" content="Kago HC" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Employee Profile Management | Kago HC Admin"
+    />
+    <meta
+      name="twitter:description"
+      content="Administrative employee profile management portal for Kago HC powered by TNG Solutions."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../Css/employee-profile.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js if not already included -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Employee profile component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader , Sidebar  ===== -->
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-blue-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- SIDEBAR REMOVED -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+        x-data="employeeProfileState()"
+        x-init="init()"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb Start -->
+              <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
+                  Employee Profile Management
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                         href="index.html">
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Employee Profile
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+              <!-- Breadcrumb End -->
+
+              <!-- Alert Messages -->
+              <div x-show="alert.show" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+                    'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+                    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+                  }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                          'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                          'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                          'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+                        }"
+                      ></i>
+                      <span
+                        x-text="alert.message"
+                        class="text-sm font-medium"
+                      ></span>
+                    </div>
+                    <button
+                      @click="alert.show = false"
+                      class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                    >
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Selector Section -->
+              <div class="employee-selector mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div class="flex-1">
+                    <h3 class="mb-3 text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Select Employee Profile
+                    </h3>
+
+                    <!-- Employee Select Dropdown -->
+                    <div class="relative">
+                      <select
+                        x-model="selectedEmployeeId"
+                        @change="selectedEmployeeId && switchEmployee(selectedEmployeeId)"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                      >
+                        <option value="">Select Employee</option>
+                        <template x-for="employee in allEmployees" :key="employee.id">
+                          <option :value="employee.id" :selected="employee.id == selectedEmployeeId" x-text="(employee.fullName || '') + ' - ' + (employee.department || '')"></option>
+                        </template>
+                      </select>
+                    </div>
+                    <p x-show="allEmployees.length === 0 && !employeesLoadError" class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading employees...</p>
+                    <p x-show="employeesLoadError" class="mt-2 text-sm text-red-600 dark:text-red-400" x-text="employeesLoadError"></p>
+                  </div>
+
+                  <div class="flex items-center gap-3 lg:mt-8">
+                    <button
+                      @click="window.location.href = 'employee-profile.html'"
+                      class="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    >
+                      <i class="bi-arrow-clockwise"></i>
+                      Refresh
+                    </button>
+
+                    <a href="../manage-employees/manage-employees.html"
+                       class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
+                      <i class="bi-plus"></i>
+                      Add New
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Loading Overlay -->
+              <div x-show="isLoading" class="mb-6 text-center py-8">
+                <div class="flex items-center justify-center">
+                  <div
+                    class="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-600"
+                  ></div>
+                  <span
+                    class="ml-2 text-sm text-gray-600 dark:text-gray-400"
+                    >Loading employee profile...</span
+                  >
+                </div>
+              </div>
+
+              <!-- Main Profile Content -->
+              <div x-show="!isLoading && employee.id && !isProfileInfoModal" class="space-y-6">
+                <div class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                  <div class="p-5">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Employee Profile
+                    </h3>
+
+                    <!-- Profile Header -->
+                    <div class="profile-section mt-4 mb-6 rounded-xl border border-gray-200 p-5 dark:border-gray-700">
+                      <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+                        <div class="flex w-full flex-col items-center gap-6 xl:flex-row">
+                          <!-- Profile Picture/Initials (same source as employee profile: employees.profile_picture) -->
+                          <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                            <img
+                              x-show="employee.profilePicture"
+                              :src="getProfileImageUrl(employee.profilePicture)"
+                              :alt="employee.fullName + ' photo'"
+                              class="h-full w-full object-cover"
+                            />
+                            <span
+                              x-show="!employee.profilePicture"
+                              class="text-2xl font-bold text-gray-700 dark:text-gray-300"
+                              x-text="getInitials(employee.fullName)"
+                            ></span>
+                          </div>
+
+                          <!-- Profile Info -->
+                          <div class="order-3 xl:order-2">
+                            <div class="mb-2 flex items-center gap-2">
+                              <h4 class="text-center text-xl font-semibold text-gray-800 xl:text-left dark:text-white/90"
+                                  x-text="employee.fullName"></h4>
+                              <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+                                    :class="{
+                                      'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': employee.status === 'active',
+                                      'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400': employee.status === 'inactive',
+                                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': employee.status === 'on_leave',
+                                      'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300': employee.status === 'terminated'
+                                    }"
+                                    x-text="formatStatus(employee.status)"></span>
+                            </div>
+                            <div class="flex flex-col items-center gap-1 text-center xl:flex-row xl:gap-3 xl:text-left">
+                              <p class="text-sm text-gray-500 dark:text-gray-400"
+                                 x-text="employee.position"></p>
+                              <div class="hidden h-3.5 w-px bg-gray-300 xl:block dark:bg-gray-700"></div>
+                              <p class="text-sm text-gray-500 dark:text-gray-400"
+                                 x-text="employee.department"></p>
+                              <div class="hidden h-3.5 w-px bg-gray-300 xl:block dark:bg-gray-700"></div>
+                              <p class="text-sm text-gray-500 dark:text-gray-400">
+                                Employee ID: <span class="font-medium" x-text="employee.id"></span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <!-- Pending banking update request (approve/decline) -->
+                          <div x-show="pendingBankingRequest" class="w-full rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/20" x-transition>
+                            <p class="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+                              <i class="bi bi-bank mr-2"></i>This employee requested to update their banking details.
+                            </p>
+                            <div class="flex gap-2">
+                              <button @click="approveBankingRequest()" type="button" class="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700">Approve</button>
+                              <button @click="declineBankingRequest()" type="button" class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Decline</button>
+                            </div>
+                          </div>
+
+                          <!-- Social Media Links -->
+                          <div class="order-2 flex grow items-center gap-2 xl:order-3 xl:justify-end">
+                            <a :href="employee.linkedin || '#'" 
+                               class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-blue-400">
+                              <i class="bi-linkedin text-lg"></i>
+                            </a>
+                            <a :href="employee.twitter || '#'"
+                               class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-blue-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-blue-400">
+                              <i class="bi-twitter-x text-lg"></i>
+                            </a>
+                            <a :href="employee.facebook || '#'"
+                               class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-blue-50 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-blue-400">
+                              <i class="bi-facebook text-lg"></i>
+                            </a>
+                            <a :href="employee.instagram || '#'"
+                               class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-700 hover:bg-pink-50 hover:text-pink-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600 dark:hover:text-pink-400">
+                              <i class="bi-instagram text-lg"></i>
+                            </a>
+                          </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+                          <button @click="openEditModal('info')"
+                                  class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                            <i class="bi-pencil"></i>
+                            Edit Profile
+                          </button>
+                          <div class="relative" x-data="{ dropdownOpen: false }">
+                            <button @click="dropdownOpen = !dropdownOpen"
+                                    class="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                              <i class="bi-three-dots"></i>
+                              Actions
+                            </button>
+                            <div x-show="dropdownOpen" @click.outside="dropdownOpen = false"
+                                 class="absolute right-0 top-full z-10 mt-2 w-48 rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                              <button @click="downloadEmployeeProfile()"
+                                      class="flex w-full items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
+                                <i class="bi-download"></i> Download Profile
+                              </button>
+                              <button @click="sendEmailToEmployee()"
+                                      class="flex w-full items-center gap-2 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
+                                <i class="bi-envelope"></i> Send Email
+                              </button>
+                              <div class="border-t border-gray-200 dark:border-gray-700"></div>
+                              <button @click="changeEmployeeStatus('active')"
+                                      class="flex w-full items-center gap-2 px-4 py-3 text-sm text-green-600 hover:bg-gray-50 dark:text-green-400 dark:hover:bg-gray-700">
+                                <i class="bi-check-circle"></i> Activate
+                              </button>
+                              <button @click="changeEmployeeStatus('suspended')"
+                                      class="flex w-full items-center gap-2 px-4 py-3 text-sm text-yellow-600 hover:bg-gray-50 dark:text-yellow-400 dark:hover:bg-gray-700">
+                                <i class="bi-pause-circle"></i> Suspend
+                              </button>
+                              <button @click="terminateEmployee()"
+                                      class="flex w-full items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-gray-50 dark:text-red-400 dark:hover:bg-gray-700">
+                                <i class="bi-x-circle"></i> Terminate
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Employee Information Tabs -->
+                    <div class="mb-6">
+                      <div class="border-b border-gray-200 dark:border-gray-700">
+                        <nav class="flex space-x-2" aria-label="Tabs">
+                          <button @click="showTab('personal-info')"
+                                  class="tab-button active rounded-t-lg px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                                  data-tab="personal-info">
+                            Personal Info
+                          </button>
+                          <button @click="showTab('employment-info')"
+                                  class="tab-button rounded-t-lg px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                                  data-tab="employment-info">
+                            Employment
+                          </button>
+                          <button @click="showTab('contact-info')"
+                                  class="tab-button rounded-t-lg px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                                  data-tab="contact-info">
+                            Contact & Address
+                          </button>
+                          <button @click="showTab('financial-info')"
+                                  class="tab-button rounded-t-lg px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                                  data-tab="financial-info">
+                            Financial & Banking
+                          </button>
+                        </nav>
+                      </div>
+
+                      <!-- Tab Content -->
+                      <div class="tab-content">
+                        <!-- Personal Information Tab -->
+                        <div id="personal-info-tab" class="tab-pane active">
+                          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Basic Information</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Full Name</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.fullName"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Email</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.email"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Phone</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.phone"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Date of Birth</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="formatDate(employee.dateOfBirth)"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Gender</label>
+                                    <p class="mt-1 text-sm font-medium capitalize text-gray-800 dark:text-white/90"
+                                       x-text="employee.gender || 'Not specified'"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Nationality</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.nationality || 'Not specified'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Identification</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">South African ID</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="formatIDNumber(employee.idNumber)"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Tax Number</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.taxNumber || 'Not provided'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Bio Section -->
+                          <div class="mt-8">
+                            <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Bio & Description</h4>
+                            <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+                              <p class="text-sm text-gray-600 dark:text-gray-300"
+                                 x-text="employee.bio || 'No bio provided'"></p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Employment Information Tab -->
+                        <div id="employment-info-tab" class="tab-pane">
+                          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Employment Details</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Employee ID</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.id"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Position</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.position"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Department</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.department"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Employment Type</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="formatEmploymentType(employee.employmentType)"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Status</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="formatStatus(employee.status)"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Dates & Location</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Start Date</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="formatDate(employee.startDate)"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Work Location</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.workLocation"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Contact & Address Tab -->
+                        <div id="contact-info-tab" class="tab-pane">
+                          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Contact Information</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Email</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.email"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Phone</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.phone || 'Not provided'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Address</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Street</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.streetName || 'Not provided'"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Suburb / City</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="(employee.suburb ? employee.suburb + ', ' : '') + (employee.city || 'Not provided')"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Postal Code</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.postalCode || 'Not provided'"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Work Location</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.workLocation || 'Not provided'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Financial & Banking Tab -->
+                        <div id="financial-info-tab" class="tab-pane">
+                          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Tax Information</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Tax Number</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.taxNumber || 'Not provided'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="space-y-6">
+                              <div>
+                                <h4 class="mb-4 text-lg font-medium text-gray-800 dark:text-white/90">Banking Details</h4>
+                                <div class="space-y-4">
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Bank Name</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.bankName || 'Not provided'"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Account Number</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.bankAccountNumber ? '****' + employee.bankAccountNumber.slice(-4) : 'Not provided'"></p>
+                                  </div>
+                                  <div>
+                                    <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">Branch Code</label>
+                                    <p class="mt-1 text-sm font-medium text-gray-800 dark:text-white/90"
+                                       x-text="employee.branchCode || 'Not provided'"></p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty State -->
+              <div x-show="!isLoading && !employee.id" class="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+                <div class="mx-auto max-w-md">
+                  <div class="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                    <i class="bi-person text-3xl text-gray-400 dark:text-gray-500"></i>
+                  </div>
+                  <h3 class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">No Employee Selected</h3>
+                  <p class="mb-6 text-gray-500 dark:text-gray-400">
+                    Select an employee from the dropdown above to view their profile details.
+                  </p>
+                  <a href="../manage-employees/manage-employees.html"
+                     class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
+                    <i class="bi-plus"></i>
+                    Add New Employee
+                  </a>
+                </div>
+              </div>
+            </div>
+
+              <!-- ===== INLINE Edit Profile Form (replaces profile view, keeps sidebar/header) ===== -->
+              <div x-show="!isLoading && employee.id && isProfileInfoModal" x-cloak class="space-y-6">
+                <div class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                  <div class="border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 rounded-t-xl dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h3 class="text-lg font-semibold text-white">Edit Employee Profile</h3>
+                        <p class="text-sm text-blue-100" x-text="employee.fullName"></p>
+                      </div>
+                      <button @click="isProfileInfoModal = false"
+                        class="rounded-lg bg-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/30">
+                        <i class="bi-arrow-left mr-1"></i> Back to Profile
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="p-6">
+                    <form @submit.prevent="saveProfile">
+
+                      <!-- Personal Information Section -->
+                      <div class="mb-8">
+                        <h4 class="mb-4 flex items-center gap-2 border-b border-gray-200 pb-2 text-base font-semibold text-gray-800 dark:border-gray-700 dark:text-white/90">
+                          <i class="bi-person-circle text-blue-600"></i> Personal Information
+                        </h4>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name *</label>
+                            <input type="text" x-model="editForm.fullName" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Email *</label>
+                            <input type="email" x-model="editForm.email" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Phone</label>
+                            <input type="tel" x-model="editForm.phone" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">ID Number</label>
+                            <input type="text" x-model="editForm.idNumber" maxlength="13" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Date of Birth</label>
+                            <input type="date" x-model="editForm.dateOfBirth" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Gender</label>
+                            <select x-model="editForm.gender" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90">
+                              <option value="">Select</option>
+                              <option value="male">Male</option>
+                              <option value="female">Female</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+                          <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Nationality</label>
+                            <input type="text" x-model="editForm.nationality" placeholder="e.g. South African" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Employment Information Section -->
+                      <div class="mb-8">
+                        <h4 class="mb-4 flex items-center gap-2 border-b border-gray-200 pb-2 text-base font-semibold text-gray-800 dark:border-gray-700 dark:text-white/90">
+                          <i class="bi-briefcase text-blue-600"></i> Employment Information
+                        </h4>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Position</label>
+                            <input type="text" x-model="editForm.position" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Department</label>
+                            <input type="text" x-model="editForm.department" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Employment Type</label>
+                            <select x-model="editForm.employmentType" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90">
+                              <option value="full-time">Full Time</option>
+                              <option value="part-time">Part Time</option>
+                              <option value="contract">Contract</option>
+                              <option value="intern">Intern</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date</label>
+                            <input type="date" x-model="editForm.startDate" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div class="sm:col-span-2">
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Work Location</label>
+                            <input type="text" x-model="editForm.workLocation" placeholder="e.g. Johannesburg Office" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Financial & Banking Section -->
+                      <div class="mb-8">
+                        <h4 class="mb-4 flex items-center gap-2 border-b border-gray-200 pb-2 text-base font-semibold text-gray-800 dark:border-gray-700 dark:text-white/90">
+                          <i class="bi-bank text-blue-600"></i> Financial & Banking
+                        </h4>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Tax Number</label>
+                            <input type="text" x-model="editForm.taxNumber" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Bank Name</label>
+                            <input type="text" x-model="editForm.bankName" placeholder="e.g. FNB, Standard Bank" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Account Number</label>
+                            <input type="text" x-model="editForm.bankAccountNumber" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                          <div>
+                            <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">Branch Code</label>
+                            <input type="text" x-model="editForm.branchCode" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Bio Section -->
+                      <div class="mb-8">
+                        <h4 class="mb-4 flex items-center gap-2 border-b border-gray-200 pb-2 text-base font-semibold text-gray-800 dark:border-gray-700 dark:text-white/90">
+                          <i class="bi-chat-text text-blue-600"></i> Bio & Description
+                        </h4>
+                        <textarea x-model="editForm.bio" rows="4" placeholder="Brief description about the employee..."
+                          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"></textarea>
+                      </div>
+
+                      <!-- Action Buttons -->
+                      <div class="flex items-center justify-between border-t border-gray-200 pt-5 dark:border-gray-700">
+                        <button type="button" @click="isProfileInfoModal = false"
+                          class="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                          <i class="bi-x-lg"></i> Cancel
+                        </button>
+                        <button type="submit" :disabled="isSaving"
+                          class="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60">
+                          <template x-if="!isSaving"><span><i class="bi-check-lg"></i> Save Changes</span></template>
+                          <template x-if="isSaving">
+                            <span class="flex items-center gap-2">
+                              <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                              Saving...
+                            </span>
+                          </template>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <!-- ===== End Inline Edit Profile Form ===== -->
+
+          </main>
+
+        <!-- ===== Main Content End ===== -->
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+      // Auth guard loaded via auth-guard.js
+
+      // Employee Profile Alpine.js Component
+      function employeeProfileState() {
+        return {
+          employee: {},
+          allEmployees: [],
+          selectedEmployeeId: '',
+          employeesLoadError: '',
+          pendingBankingRequest: null,
+          isLoading: false,
+          isSaving: false,
+          alert: { show: false, type: 'info', message: '' },
+          activeTab: 'personal-info',
+          isProfileInfoModal: false,
+          editForm: {
+            fullName: '', email: '', phone: '', position: '', department: '',
+            bio: '', dateOfBirth: '', gender: '', nationality: '',
+            employmentType: '', startDate: '', workLocation: '',
+            taxNumber: '', bankName: '', bankAccountNumber: '', branchCode: '', idNumber: ''
+          },
+
+          init() {
+            this.loadAllEmployees();
+            // Check URL params for ?id= and ?mode=edit
+            const urlParams = new URLSearchParams(window.location.search);
+            const employeeId = urlParams.get('id');
+            const mode = urlParams.get('mode');
+            if (employeeId) {
+              this.loadEmployeeProfile(employeeId, mode === 'edit');
+            }
+          },
+
+          async loadAllEmployees() {
+            this.employeesLoadError = '';
+            try {
+              const response = await fetch('../../Php/employee-profile/get_all_employees.php', { credentials: 'include' });
+              const text = await response.text();
+              let data;
+              try {
+                data = JSON.parse(text);
+              } catch (e) {
+                this.employeesLoadError = 'Could not load employee list. Open the page via http://localhost/build12/... and ensure PHP/MySQL are running.';
+                console.error('Invalid JSON from get_all_employees:', text.slice(0, 200));
+                return;
+              }
+              if (data.status === 'success' && Array.isArray(data.data)) {
+                this.allEmployees = data.data.map(emp => ({
+                  id: String(emp.employee_id ?? emp.id ?? emp.employee_code ?? ''),
+                  code: emp.employee_code || emp.id,
+                  fullName: emp.full_name || emp.fullName || '',
+                  department: emp.department || ''
+                }));
+              } else {
+                this.employeesLoadError = data.message || 'No employees found.';
+              }
+            } catch (error) {
+              console.error('Error loading employees:', error);
+              this.employeesLoadError = 'Failed to load employees. Check console and use http://localhost/... to run the page.';
+            }
+          },
+
+          async loadEmployeeProfile(employeeId, openEdit = false) {
+            this.isLoading = true;
+            try {
+              const response = await fetch(`../../Php/employee-profile/get_employee_profile.php?id=${employeeId}`);
+              const data = await response.json();
+              if (data.status === 'success' && data.data) {
+                const d = data.data;
+                this.employee = {
+                  id: d.id || d.employee_code,
+                  employeeId: d.employee_id,
+                  fullName: d.fullName || d.full_name,
+                  email: d.email,
+                  phone: d.phone || d.cell_number || '',
+                  dateOfBirth: d.dateOfBirth || d.date_of_birth || '',
+                  idNumber: d.idNumber || d.id_number || '',
+                  gender: d.gender || '',
+                  nationality: d.nationality || '',
+                  taxNumber: d.taxNumber || d.tax_number || '',
+                  bio: d.bio || '',
+                  position: d.position || '',
+                  department: d.department || '',
+                  employmentType: d.employmentType || d.employment_type || '',
+                  status: d.status || 'active',
+                  startDate: d.startDate || d.start_date || '',
+                  workLocation: d.workLocation || d.work_location || '',
+                  bankName: d.bank_name || '',
+                  bankAccountNumber: d.bank_account_number || '',
+                  branchCode: d.branch_code || '',
+                  linkedin: d.linkedin || d.linkedin_url || '',
+                  twitter: d.twitter || d.twitter_url || '',
+                  facebook: d.facebook || d.facebook_url || '',
+                  instagram: d.instagram || d.instagram_url || '',
+                  profilePicture: d.profile_picture || d.profilePicture || null
+                };
+                this.selectedEmployeeId = String(this.employee.employeeId ?? this.employee.id ?? '');
+                if (openEdit) {
+                  this.$nextTick(() => this.openEditModal('info'));
+                }
+                this.loadPendingBankingRequest(employeeId);
+              } else {
+                this.showAlert(data.message || 'Employee not found', 'error');
+              }
+            } catch (error) {
+              console.error('Error loading employee:', error);
+              this.showAlert('Failed to load employee profile', 'error');
+            } finally {
+              this.isLoading = false;
+            }
+          },
+
+          async loadPendingBankingRequest(employeeId) {
+            if (!employeeId) { this.pendingBankingRequest = null; return; }
+            try {
+              const r = await fetch(`../../Php/Profile/employee_profile.php?action=get_pending_banking_requests&employee_id=${employeeId}`, { credentials: 'include' });
+              const d = await r.json();
+              this.pendingBankingRequest = (d.status === 'success' && d.data && d.data.length) ? d.data[0] : null;
+            } catch (e) { this.pendingBankingRequest = null; }
+          },
+
+          async approveBankingRequest() {
+            if (!this.pendingBankingRequest) return;
+            try {
+              const r = await fetch('../../Php/Profile/employee_profile.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ action: 'approve_banking_request', request_id: this.pendingBankingRequest.id })
+              });
+              const d = await r.json();
+              if (d.status === 'success') {
+                this.showAlert(d.message || 'Approved. Employee can now edit banking details.', 'success');
+                this.pendingBankingRequest = null;
+                this.loadEmployeeProfile(this.selectedEmployeeId);
+              } else this.showAlert(d.message || 'Failed', 'error');
+            } catch (e) { this.showAlert('Request failed', 'error'); }
+          },
+
+          async declineBankingRequest() {
+            if (!this.pendingBankingRequest) return;
+            try {
+              const r = await fetch('../../Php/Profile/employee_profile.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ action: 'decline_banking_request', request_id: this.pendingBankingRequest.id })
+              });
+              const d = await r.json();
+              if (d.status === 'success') {
+                this.showAlert(d.message || 'Request declined.', 'success');
+                this.pendingBankingRequest = null;
+              } else this.showAlert(d.message || 'Failed', 'error');
+            } catch (e) { this.showAlert('Request failed', 'error'); }
+          },
+
+          async switchEmployee(employeeId) {
+            if (!employeeId) return;
+            this.loadEmployeeProfile(employeeId);
+          },
+
+          showTab(tabName) {
+            this.activeTab = tabName;
+            document.querySelectorAll('.tab-button').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+              pane.classList.toggle('active', pane.id === `${tabName}-tab`);
+            });
+          },
+
+          openEditModal(type) {
+            if (type === 'info') {
+              this.editForm = {
+                fullName: this.employee.fullName || '',
+                email: this.employee.email || '',
+                phone: this.employee.phone || '',
+                position: this.employee.position || '',
+                department: this.employee.department || '',
+                bio: this.employee.bio || '',
+                dateOfBirth: this.employee.dateOfBirth || '',
+                gender: this.employee.gender || '',
+                nationality: this.employee.nationality || '',
+                employmentType: this.employee.employmentType || '',
+                startDate: this.employee.startDate || '',
+                workLocation: this.employee.workLocation || '',
+                taxNumber: this.employee.taxNumber || '',
+                bankName: this.employee.bankName || '',
+                bankAccountNumber: this.employee.bankAccountNumber || '',
+                branchCode: this.employee.branchCode || '',
+                idNumber: this.employee.idNumber || ''
+              };
+              this.isProfileInfoModal = true;
+            }
+          },
+
+          async saveProfile() {
+            this.isSaving = true;
+            try {
+              const payload = {
+                id: this.employee.id,
+                fullName: this.editForm.fullName,
+                email: this.editForm.email,
+                phone: this.editForm.phone,
+                position: this.editForm.position,
+                department: this.editForm.department,
+                bio: this.editForm.bio,
+                dateOfBirth: this.editForm.dateOfBirth,
+                gender: this.editForm.gender,
+                nationality: this.editForm.nationality,
+                employmentType: this.editForm.employmentType,
+                startDate: this.editForm.startDate,
+                workLocation: this.editForm.workLocation,
+                taxNumber: this.editForm.taxNumber,
+                bankName: this.editForm.bankName,
+                bankAccountNumber: this.editForm.bankAccountNumber,
+                branchCode: this.editForm.branchCode,
+                idNumber: this.editForm.idNumber
+              };
+
+              const response = await fetch('../../Php/employee-profile/update_employee_profile.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const data = await response.json();
+
+              if (data.status === 'success') {
+                // Update local state
+                Object.assign(this.employee, this.editForm);
+                this.isProfileInfoModal = false;
+                this.showAlert('Profile updated successfully', 'success');
+              } else {
+                this.showAlert(data.message || 'Failed to save profile', 'error');
+              }
+            } catch (error) {
+              console.error('Error saving profile:', error);
+              this.showAlert('Failed to save profile', 'error');
+            } finally {
+              this.isSaving = false;
+            }
+          },
+
+          async downloadEmployeeProfile() {
+            // Add print class and trigger print
+            document.body.classList.add('printing-profile');
+            this.showAlert('Preparing profile for download...', 'info');
+            setTimeout(() => {
+              window.print();
+              document.body.classList.remove('printing-profile');
+            }, 300);
+          },
+
+          sendEmailToEmployee() {
+            if (this.employee.email) {
+              window.location.href = `mailto:${this.employee.email}?subject=Regarding your employment at Kago HC`;
+            } else {
+              this.showAlert('No email address available', 'error');
+            }
+          },
+
+          async changeEmployeeStatus(newStatus) {
+            const statusLabels = { active: 'activate', inactive: 'deactivate', suspended: 'suspend', on_leave: 'mark as on leave' };
+            const label = statusLabels[newStatus] || newStatus;
+            if (!confirm(`Are you sure you want to ${label} ${this.employee.fullName}?`)) return;
+
+            try {
+              const empId = this.employee.employeeId || this.employee.id;
+              // Update via profile endpoint (updates both status and employment_status)
+              const response = await fetch('../../Php/employee-profile/update_employee_profile.php', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: this.employee.id, status: newStatus })
+              });
+              const data = await response.json();
+
+              if (data.status === 'success') {
+                this.employee.status = newStatus;
+                this.showAlert(`Employee ${label}d successfully`, 'success');
+              } else {
+                this.showAlert(data.message || 'Failed to update status', 'error');
+              }
+            } catch (error) {
+              console.error('Error changing status:', error);
+              this.showAlert('Failed to update status', 'error');
+            }
+          },
+
+          terminateEmployee() {
+            const empId = this.employee.employeeId || this.employee.id;
+            const empName = this.employee.fullName;
+            window.location.href = `../Termination/Termination.html?id=${empId}&name=${encodeURIComponent(empName)}`;
+          },
+
+          formatDate(dateString) {
+            if (!dateString) return 'Not specified';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+          },
+          formatIDNumber(idNumber) {
+            if (!idNumber) return 'Not provided';
+            if (idNumber.length < 13) return idNumber;
+            return `${idNumber.substring(0, 6)} ${idNumber.substring(6, 10)} ${idNumber.substring(10, 13)}`;
+          },
+          formatStatus(status) {
+            const m = { 'active': 'Active', 'inactive': 'Inactive', 'on_leave': 'On Leave', 'terminated': 'Terminated', 'suspended': 'Suspended' };
+            return m[status] || status;
+          },
+          formatEmploymentType(type) {
+            const m = { 'full-time': 'Full Time', 'full_time': 'Full Time', 'part-time': 'Part Time', 'part_time': 'Part Time', 'contract': 'Contract', 'intern': 'Intern', 'internship': 'Internship' };
+            return m[type] || type;
+          },
+          getInitials(name) {
+            if (!name) return '??';
+            return name.split(' ').map(p => p[0]).join('').toUpperCase().substring(0, 2);
+          },
+          getProfileImageUrl(path) {
+            if (!path) return '';
+            const p = String(path).trim();
+            if (p.startsWith('http') || p.startsWith('data:')) return p;
+            if (p.startsWith('/')) return p;
+            const rel = p.startsWith('../') ? p.slice(3) : p;
+            return '../../' + rel;
+          },
+          showAlert(message, type = 'info') {
+            this.alert = { show: true, type, message };
+            setTimeout(() => { this.alert.show = false; }, 5000);
+          }
+        };
+      }
+    </script>
+    
+    <!-- External JavaScript Files -->
+    <!-- employee-profile-state.js and employee-profile-manager.js removed - functionality is inline -->
+    <script src="../Js/auth.js"></script>
+    <script defer src="../../bundle.js"></script>
+    <script src="../Js/search.js"></script>
+    <script src="../Js/notification.js"></script>
+    <script src="../Js/logout.js"></script>
+      <script src="../notifications.js"></script>
+  </body>
+</html>

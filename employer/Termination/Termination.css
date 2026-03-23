@@ -1,0 +1,66 @@
+/* Termination modal: overlay only main content (sidebar + header stay visible) */
+.termination-modal-overlay {
+  position: fixed;
+  top: 4rem;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 999998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  .termination-modal-overlay {
+    left: 290px;
+  }
+}
+.termination-modal-box {
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: 1.5rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+.dark .termination-modal-overlay { background: rgba(0, 0, 0, 0.6); }
+.dark .termination-modal-box {
+  border-color: #374151;
+  background: #1f2937;
+}
+
+/* Modal footer: keep both buttons visible and side by side */
+.termination-modal-box .termination-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+/* Primary submit button - always visible */
+.termination-modal-box .termination-modal-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: #dc2626;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  min-width: 10rem;
+}
+.termination-modal-box .termination-modal-submit:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+.termination-modal-box .termination-modal-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

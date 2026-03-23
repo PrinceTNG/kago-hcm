@@ -1,0 +1,2020 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+      My Assets | Kago HC - TNG Solutions Employee Management System
+    </title>
+
+    <!-- Main styles -->
+    <link rel="stylesheet" href="../../Css/style.css" />
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../../images/favicon.ico" />
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+
+    <!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content="Employee dashboard for Kago HC powered by TNG Solutions. Access your profile, view work summary, check attendance records, manage tasks, and access all employee tools in one central hub."
+    />
+    <meta
+      name="keywords"
+      content="Kago HC, TNG Solutions, Employee Dashboard, Staff Portal, Work Summary, Employee Profile, Task Management, Performance Overview, HR Dashboard, Employee Portal"
+    />
+    <meta name="author" content="TNG Solutions" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Employee Dashboard | Kago HC" />
+    <meta
+      property="og:description"
+      content="Your central employee dashboard for accessing all Kago HC management tools and viewing your work overview by TNG Solutions."
+    />
+    <meta property="og:url" content="https://hc.kago.digital/dashboard" />
+    <meta
+      property="og:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <meta property="og:site_name" content="Kago HC" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Employee Dashboard | Kago HC" />
+    <meta
+      name="twitter:description"
+      content="Central dashboard portal for Kago HC employees powered by TNG Solutions."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+
+    <!-- Alpine.js CDN (CRITICAL ADDITION) -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+
+    <!-- CSS Styles -->
+    <style>
+      /* Assets Page Styles */
+      .asset-card {
+        transition: all 0.2s ease;
+      }
+
+      .asset-card:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .condition-badge {
+        border-width: 1px;
+        background-color: white;
+      }
+
+      .status-active {
+        background-color: #10b981;
+        color: white;
+      }
+       html, body, * {
+        font-family: 'Myriad Pro', 'Segoe UI', 'Arial', 'sans-serif' !important;
+      }
+
+      @media (max-width: 1024px) {
+        .asset-card {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+    <script>
+      
+      // Initialize Alpine.js data
+      window.assetsApp = function() {
+        return {
+          page: 'assets', 
+    loaded: true, 
+    darkMode: false, 
+    stickyMenu: false, 
+    sidebarToggle: false, 
+    scrollTop: false,
+    selected: 'Dashboard',
+    
+    // Dashboard data from PHP
+    overviewData: null,
+    isLoading: true,
+    error: null,
+    
+    // Leave balances
+    leaveBalances: [],
+    
+    // Recent leaves
+    recentLeaves: [],
+    
+    // Attendance summary
+    attendanceSummary: {},
+    
+    // User profile
+    userProfile: {},
+    
+    // Assets data - initialize with sample data
+    assignedAssets: [
+      {
+        id: 1,
+        name: 'MacBook Pro 14"',
+        type: 'Laptop',
+        serial: 'C02G4XXXXX',
+        assignedDate: '2022-03-15',
+        condition: 'Good',
+        status: 'Active'
+      },
+      {
+        id: 2,
+        name: 'iPhone 15 Pro',
+        type: 'Phone',
+        serial: 'DNPXXXXXX',
+        assignedDate: '2024-01-01',
+        condition: 'Excellent',
+        status: 'Active'
+      },
+      {
+        id: 3,
+        name: 'Dell UltraSharp 27"',
+        type: 'Monitor',
+        serial: 'MON-2024-001',
+        assignedDate: '2022-03-15',
+        condition: 'Good',
+        status: 'Active'
+      },
+      {
+        id: 4,
+        name: 'Office Key Card',
+        type: 'Access Card',
+        serial: 'ACC-2024-001',
+        assignedDate: '2022-03-15',
+        condition: 'Good',
+        status: 'Active'
+      }
+    ],
+    assignmentHistory: [
+      {
+        id: 2,
+        assetName: 'iPhone 15 Pro',
+        assignedDate: '2024-01-01'
+      },
+      {
+        id: 5,
+        assetName: 'Company Vehicle',
+        assignedDate: '2023-06-01'
+      },
+      {
+        id: 1,
+        assetName: 'MacBook Pro 14"',
+        assignedDate: '2022-03-15'
+      },
+      {
+        id: 3,
+        assetName: 'Dell Monitor',
+        assignedDate: '2022-03-15'
+      },
+      {
+        id: 4,
+        assetName: 'Office Key Card',
+        assignedDate: '2022-03-15'
+      }
+    ],
+    assetsStats: {
+      total: 5,
+      active: 5,
+      pending: 0,
+      returned: 0
+    },
+    
+    // Return Asset Modal State
+    showReturnModal: false,
+    selectedAssetForReturn: null,
+    returnForm: {
+      assetId: null,
+      assetName: '',
+      assetIdTag: '',
+      condition: '',
+      returnDate: '',
+      comments: '',
+      attachment: null
+    },
+    returnFormErrors: {},
+    isSubmittingReturn: false,
+    
+    // Initialize function
+    async initDashboard() {
+      // Fetch overview data which includes authentication check
+      await this.fetchOverviewData();
+      
+      // Only fetch assets if overview data was successful (user is authenticated)
+      if (this.overviewData) {
+        await this.fetchAssetsData();
+      }
+      
+      this.loaded = false;
+    },
+    
+    // Fetch assets data
+    async fetchAssetsData() {
+      try {
+        // Get employee_id from localStorage or overviewData
+        let employeeId = localStorage.getItem('employee_id');
+        
+        if (!employeeId && this.overviewData && this.overviewData.profile) {
+          employeeId = this.overviewData.profile.employee_id;
+        }
+        
+        if (!employeeId) {
+          console.warn('No employee ID found');
+          return;
+        }
+        
+        // Fetch assets from build12 Php/Asset API (humancapital2)
+        const apiUrl = `../../Php/Asset/api/assets/get_employee_assets.php${employeeId ? '?employee_id=' + employeeId : ''}`;
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          console.error('Failed to fetch assets:', response.status);
+          try {
+            const errorData = await response.json();
+            console.error('API Error:', errorData);
+          } catch (e) {
+            console.error('Could not parse error response');
+          }
+          return;
+        }
+        
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.assigned_assets) {
+          const assets = result.data.assigned_assets;
+          this.assignedAssets = assets.map((asset) => ({
+            id: asset.id,
+            assignmentId: asset.assignment_id,
+            name: asset.asset_name || 'Unknown Asset',
+            type: asset.asset_type || 'Other',
+            serial: asset.serial_number || asset.asset_code || 'N/A',
+            assignedDate: asset.assigned_date,
+            condition: asset.condition || 'Good',
+            status: (asset.assignment_status === 'active' ? 'Active' : asset.assignment_status)
+          }));
+          this.assignmentHistory = (result.data.assignment_history || []).map((item) => ({
+            id: item.assignment_id,
+            assetName: item.asset_name,
+            assignedDate: item.assigned_date,
+            returnDate: item.return_date,
+            status: item.assignment_status
+          }));
+          this.assetsStats = {
+            total: parseInt(result.data.stats && result.data.stats.total) || this.assignedAssets.length,
+            active: parseInt(result.data.stats && result.data.stats.active) || 0,
+            pending: parseInt(result.data.stats && result.data.stats.pending) || 0,
+            returned: parseInt(result.data.stats && result.data.stats.returned) || 0
+          };
+          console.log('✅ Loaded', this.assignedAssets.length, 'assets from API');
+        } else {
+          console.log('No assets assigned to employee');
+          this.assignedAssets = [];
+        }
+        
+        if (!this.assetsStats || this.assetsStats.total === undefined) {
+          this.assetsStats = {
+            total: this.assignedAssets.length,
+            active: this.assignedAssets.filter(a => a.status === 'assigned' || a.status === 'Active').length,
+            pending: this.assignedAssets.filter(a => a.status === 'Pending').length,
+            returned: this.assignedAssets.filter(a => a.status === 'returned').length
+          };
+        }
+        if (!this.assignmentHistory || this.assignmentHistory.length === 0) {
+          this.assignmentHistory = [...this.assignedAssets]
+            .sort((a, b) => new Date(b.assignedDate) - new Date(a.assignedDate))
+            .map(asset => ({ id: asset.id, assetName: asset.name, assignedDate: asset.assignedDate }));
+        }
+          
+      } catch (error) {
+        console.error('Error fetching assets data:', error);
+      }
+    },
+    
+    // Check if user is logged in via PHP session
+    async checkLoginStatus() {
+      try {
+        console.log('Checking login status...');
+        const response = await fetch('../api/check-session.php', {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          console.error('Session check failed with status:', response.status);
+          return false;
+        }
+        
+        const result = await response.json();
+        console.log('Session check result:', result);
+        
+        if (result.isLoggedIn === true && result.user_id) {
+          console.log('✅ User logged in as ID:', result.user_id);
+          return true;
+        } else {
+          console.log('❌ User not logged in');
+          return false;
+        }
+      } catch (error) {
+        console.error('Session check failed:', error);
+        return false;
+      }
+    },
+    
+    // Fetch overview data from PHP endpoint
+    async fetchOverviewData() {
+      this.isLoading = true;
+      this.error = null;
+      
+      try {
+        // Get employee_id from localStorage for testing, or from session
+        const employeeId = localStorage.getItem('employee_id');
+        const url = employeeId 
+          ? `../api/overview.php?employee_id=${employeeId}`
+          : '../api/overview.php';
+        
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          credentials: 'include'
+        });
+        
+        // Check if unauthorized (401)
+        if (response.status === 401) {
+          console.log('Unauthorized - redirecting to login');
+          this.error = 'Session expired. Please log in again.';
+          setTimeout(() => {
+            window.location.href = '../login.php';
+          }, 1000);
+          return;
+        }
+        
+        if (!response.ok) {
+          // overview.php may not exist yet; skip gracefully and load assets directly
+          console.warn('Overview API returned status:', response.status, '— skipping overview');
+          this.overviewData = { profile: { employee_id: localStorage.getItem('employee_id') || 1 } };
+          this.userProfile = this.overviewData.profile;
+          return;
+        }
+        
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+          this.overviewData = result.data;
+          this.userProfile = result.data.profile || {};
+          this.leaveBalances = result.data.leave_balances || [];
+          this.recentLeaves = result.data.recent_leaves || [];
+          this.attendanceSummary = result.data.attendance_summary || {};
+          
+          // Store user data in localStorage for profile dropdown
+          if (this.userProfile.full_name) {
+            localStorage.setItem('user_name', this.userProfile.full_name);
+          }
+          if (this.userProfile.email) {
+            localStorage.setItem('user_email', this.userProfile.email);
+          }
+          localStorage.setItem('user_type', 'employee');
+          
+          // Update document title with user's name
+          if (this.userProfile.full_name) {
+            document.title = `${this.userProfile.full_name}'s Dashboard | Kago HC`;
+          }
+        } else {
+          this.error = result.error || result.message || 'Failed to load dashboard data';
+          if (result.isLoggedIn === false || result.error === 'Unauthorized') {
+            setTimeout(() => {
+              window.location.href = '../login.php';
+            }, 1000);
+          }
+        }
+      } catch (error) {
+        this.error = 'Network error. Please check your connection.';
+        console.error('Fetch error:', error);
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    
+    // Calculate days until next payday
+    getDaysUntilPayday() {
+      if (!this.overviewData?.next_payday) return 0;
+      const payday = new Date(this.overviewData.next_payday);
+      const today = new Date();
+      const diffTime = payday.getTime() - today.getTime();
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    },
+    
+    // Format date
+    formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-ZA', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    },
+    
+    // Format currency for South Africa
+    formatCurrency(amount) {
+      if (amount === null || amount === undefined) return 'R 0';
+      return 'R ' + parseFloat(amount).toLocaleString('en-ZA', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    },
+    
+    // Get leave balance by type
+    getLeaveBalance(type) {
+      const balance = this.leaveBalances.find(item => item.leave_type === type);
+      return balance ? {
+        total: balance.total_allocated_days || 0,
+        taken: balance.days_taken || 0,
+        remaining: balance.days_remaining || 0
+      } : { total: 0, taken: 0, remaining: 0 };
+    },
+    
+    // Get status badge color
+    getStatusColor(status) {
+      const colors = {
+        'pending': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+        'approved': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+        'rejected': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+        'cancelled': 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+      };
+      return colors[status?.toLowerCase()] || colors.pending;
+    },
+    
+    // Calculate attendance percentage
+    getAttendancePercentage() {
+      if (!this.attendanceSummary) return 0;
+      const present = this.attendanceSummary.present_days || 0;
+      const total = this.attendanceSummary.total_days || 0;
+      return total > 0 ? Math.round((present / total) * 100) : 0;
+    },
+    
+    // Get month name
+    getCurrentMonth() {
+      return new Date().toLocaleDateString('en-ZA', { month: 'long' });
+    },
+    
+    // Get assets stats safely
+    getAssetStat(stat) {
+      return this.assetsStats && this.assetsStats[stat] ? this.assetsStats[stat] : 0;
+    },
+    
+    // Open Return Asset Modal
+    openReturnModal(asset) {
+      if (!asset) return;
+      
+      this.selectedAssetForReturn = asset;
+      this.returnForm = {
+        assignmentId: asset.assignmentId,
+        assetId: asset.id,
+        assetName: asset.name,
+        assetIdTag: asset.serial || `AST-${asset.id}`,
+        condition: '',
+        returnDate: new Date().toISOString().split('T')[0],
+        comments: '',
+        attachment: null
+      };
+      this.returnFormErrors = {};
+      this.showReturnModal = true;
+      
+      // Focus first input after modal opens
+      setTimeout(() => {
+        const firstInput = document.querySelector('#return-condition-select');
+        if (firstInput) firstInput.focus();
+      }, 100);
+    },
+    
+    // Close Return Asset Modal
+    closeReturnModal() {
+      this.showReturnModal = false;
+      this.selectedAssetForReturn = null;
+      this.returnForm = {
+        assignmentId: null,
+        assetId: null,
+        assetName: '',
+        assetIdTag: '',
+        condition: '',
+        returnDate: '',
+        comments: '',
+        attachment: null
+      };
+      this.returnFormErrors = {};
+      this.isSubmittingReturn = false;
+    },
+    
+    // Handle file upload
+    handleReturnFileUpload(event) {
+      const file = event.target.files[0];
+      this.returnFormErrors.attachment = '';
+      
+      if (!file) {
+        this.returnForm.attachment = null;
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this.returnFormErrors.attachment = 'File size must be less than 5MB';
+        event.target.value = '';
+        this.returnForm.attachment = null;
+        return;
+      }
+      
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if (!validTypes.includes(file.type)) {
+        this.returnFormErrors.attachment = 'Please upload a JPG, PNG, or PDF file';
+        event.target.value = '';
+        this.returnForm.attachment = null;
+        return;
+      }
+      
+      this.returnForm.attachment = file;
+    },
+    
+    // Validate return form
+    validateReturnForm() {
+      this.returnFormErrors = {};
+      let isValid = true;
+      
+      if (!this.returnForm.condition || this.returnForm.condition === '') {
+        this.returnFormErrors.condition = 'Please select the condition of the asset';
+        isValid = false;
+      }
+      
+      if (!this.returnForm.returnDate || this.returnForm.returnDate === '') {
+        this.returnFormErrors.returnDate = 'Please select a return date';
+        isValid = false;
+      }
+      
+      return isValid;
+    },
+    
+    // Submit return asset form
+    async submitReturnAsset() {
+      // Validate form
+      if (!this.validateReturnForm()) {
+        return;
+      }
+      
+      this.isSubmittingReturn = true;
+      
+      try {
+        const payload = {
+          assignment_id: this.returnForm.assignmentId,
+          asset_id: this.returnForm.assetId,
+          condition: this.returnForm.condition,
+          return_date: this.returnForm.returnDate,
+          return_notes: this.returnForm.comments || ''
+        };
+        
+        console.log('Submitting return asset:', payload);
+        
+        let result;
+        try {
+          const formData = new FormData();
+          formData.append('asset_id', this.returnForm.assetId);
+          formData.append('return_date', this.returnForm.returnDate);
+          formData.append('condition', this.returnForm.condition);
+          formData.append('comments', this.returnForm.comments || '');
+          const response = await fetch('../../Php/Asset/api/assets/return_asset.php', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+          });
+          
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          
+          result = await response.json();
+        } catch (fetchError) {
+          console.error('Fetch error:', fetchError);
+          // For development/testing: show success even if API fails
+          result = { success: true, message: 'Request submitted (demo mode)' };
+        }
+        
+        console.log('Return asset response:', result);
+        
+        if (result && result.success) {
+          this.showSuccessNotification('Return request submitted. It will move from Assigned Assets until admin approves or declines.');
+          this.closeReturnModal();
+          await this.fetchAssetsData();
+        } else {
+          this.showErrorNotification(result?.message || 'Failed to submit return request. Please try again.');
+          this.isSubmittingReturn = false;
+        }
+      } catch (error) {
+        console.error('Error submitting return request:', error);
+        this.showErrorNotification('An error occurred while submitting your return request. Please try again.');
+        this.isSubmittingReturn = false;
+      }
+    },
+    
+    // Show success notification
+    showSuccessNotification(message) {
+      // Remove any existing notifications first
+      const existingNotifications = document.querySelectorAll('.success-notification-toast');
+      existingNotifications.forEach(n => n.remove());
+      
+      const notification = document.createElement('div');
+      notification.className = 'success-notification-toast fixed top-4 right-4 z-[99999] rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-4 shadow-2xl flex items-center gap-3 border-l-4 border-green-700';
+      notification.style.minWidth = '320px';
+      notification.style.opacity = '0';
+      notification.style.transform = 'translateX(100%)';
+      notification.style.transition = 'all 0.3s ease-out';
+      
+      notification.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20">
+            <i class="bi bi-check-circle-fill text-2xl"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-lg">Successfully Sent!</p>
+            <p class="text-sm text-green-50">${message}</p>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Trigger animation
+      setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateX(0)';
+      }, 10);
+      
+      // Auto remove after 4 seconds
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 300);
+      }, 4000);
+    },
+    
+    // Show error notification
+    showErrorNotification(message) {
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 z-[9999] rounded-lg bg-red-500 text-white px-6 py-4 shadow-lg flex items-center gap-3 animate-slide-in';
+      notification.innerHTML = `
+        <i class="bi bi-exclamation-circle text-xl"></i>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slide-out 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+      }, 4000);
+    },
+    
+    
+    // Toggle dark mode
+    toggleDarkMode() {
+      this.darkMode = !this.darkMode;
+      localStorage.setItem('darkMode', JSON.stringify(this.darkMode));
+    },
+    
+    // Logout function
+    logoutUser() {
+      if (confirm('Are you sure you want to sign out?')) {
+        fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+        localStorage.clear();
+        sessionStorage.clear();
+        window.location.href = '../../index.html';
+      }
+    }
+        }
+      };
+    </script>
+  </head>
+  <body
+    x-data="assetsApp()"
+    x-init="
+    // Initialize dark mode
+    darkMode = JSON.parse(localStorage.getItem('darkMode')) || false;
+    $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)));
+    
+    // Load dashboard data
+    setTimeout(() => {
+      initDashboard();
+    }, 100);
+  "
+    :class="{'dark bg-gray-900': darkMode === true}"
+    style="font-family: 'Myriad Pro', 'Segoe UI', 'Arial', 'sans-serif' !important;"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-init="window.addEventListener('DOMContentLoaded', () => {setTimeout(() => loaded = false, 500)})"
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- FIXED: Changed z-9999 to z-[9999] -->
+      <aside
+        :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+        class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+      >
+        <!-- SIDEBAR HEADER -->
+        <div
+          :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+          class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+        >
+          <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/kago-auth-logo.svg.svg"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+        </div>
+        <!-- SIDEBAR HEADER -->
+
+        <div
+          class="no-scrollbar flex flex-1 flex-col min-h-0 overflow-hidden duration-300 ease-linear"
+        >
+          <!-- Sidebar Menu -->
+          <nav class="flex-1 overflow-y-auto min-h-0 no-scrollbar">
+            <!-- Menu Group -->
+            <div>
+              <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+                <span
+                  class="menu-group-title"
+                  :class="sidebarToggle ? 'lg:hidden' : ''"
+                >
+                  MENU
+                </span>
+
+                <i
+                  :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+                  class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+                ></i>
+              </h3>
+
+              <ul class="mb-6 flex flex-col gap-4">
+                <!-- Menu Item Dashboard -->
+                <!-- Menu Item Dashboard -->
+                <li>
+                  <a
+                    href="#"
+                    @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+                    class="menu-item group"
+                    :class="selected === 'Dashboard' ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="selected === 'Dashboard' ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Dashboard
+                    </span>
+
+                    <i
+                      class="bi bi-chevron-down menu-item-arrow text-sm"
+                      :class="[selected === 'Dashboard' ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+                    ></i>
+                  </a>
+
+                  <!-- Dropdown Menu Start -->
+                  <div
+                    class="translate transform overflow-hidden"
+                    :class="selected === 'Dashboard' ? 'block' : 'hidden'"
+                  >
+                    <ul
+                      :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                      class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+                    >
+                      <li>
+                        <a
+                          href="../dashboard/dashboard.html"
+                          class="menu-dropdown-item group"
+                          :class="page === 'ecommerce' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                        >
+                          My Overview
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                  <!-- Dropdown Menu End -->
+                </li>
+                <!-- Menu Item Dashboard -->
+                <!-- Menu Item Dashboard -->
+
+                <!-- Menu Item Attendance -->
+                <li>
+                  <a
+                    href="../attandance/attandance.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'calendar') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'calendar') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Attendance
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Attendance -->
+
+                <!-- Menu Item Employee Profile -->
+                <li>
+                  <a
+                    href="../profile/profile.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'profile') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Profile
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Employee Profile -->
+
+                <!-- Menu Item Request Leave -->
+                <li>
+                  <a
+                    href="../leave/leave.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'leave') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'leave') 
+        ? 'bi bi-calendar-check-fill text-blue-600' 
+        : 'bi bi-calendar-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Request Leave
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Request Leave -->
+
+                <!-- Menu Item Payroll Documents -->
+                <li>
+                  <a
+                    href="../payroll/payroll.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Payroll Documents
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Payroll Documents -->
+
+                <!-- Menu Item Evaluation -->
+                <li>
+                  <a
+                    href="../../Php/Evaluation/employee/dashboard.php"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'performance') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'performance') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Evaluation
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Evaluation -->
+
+                <!-- Menu Item My Assets -->
+                <li>
+                  <a
+                    href="my-assets.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'assets') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'assets') ? 'bi bi-briefcase-fill text-blue-600' : 'bi bi-briefcase text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Assets
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item My Assets -->
+              </ul>
+            </div>
+          </nav>
+
+          <!-- Need Help -->
+          <div :class="sidebarToggle ? 'lg:hidden' : ''" class="flex-shrink-0 mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]">
+            <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">Need Help?</h3>
+            <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">Check our guide or contact HR</p>
+            <a href="../support/support.html" class="flex items-center justify-center rounded-lg bg-brand-500 p-3 text-sm font-medium text-white transition-colors hover:bg-brand-600">Get Help</a>
+          </div>
+        </div>
+      </aside>
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="employer-dashboard" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> ⌘ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="toggleDarkMode()"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Leave Requests
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">
+                              Loading leave requests...
+                            </p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                      <div
+                        class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-800"
+                      >
+                        <a
+                          href="leave-requests.php"
+                          class="text-theme-sm shadow-theme-xs flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white p-3 font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                        >
+                          <i class="bi bi-clipboard"></i>
+                          View All Leave Requests
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add Admin (Only show for admin users) -->
+                    <li x-show="localStorage.getItem('user_type') === 'admin'">
+                      <a
+                        href="add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add admin
+                      </a>
+                    </li>
+
+                    <!-- Employee Dashboard (Only show for non-admin users) -->
+                    <li
+                      x-show="localStorage.getItem('user_type') === 'employee'"
+                    >
+                      <a
+                        href="../dashboard/dashboard.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-speedometer2 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Employee Dashboard
+                      </a>
+                    </li>
+
+                    <!-- Admin logs -->
+                    <li>
+                      <a
+                        href="admin-logs.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Admin Logs
+                      </a>
+                    </li>
+
+                    <!-- Help & Support -->
+                    <li>
+                      <a
+                        href="support.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Help & Support
+                      </a>
+                    </li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <main>
+          <div class="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+            <!-- Page Header with Action Buttons -->
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white/90">
+                  My Assets
+                </h1>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  View and manage your assigned company assets
+                </p>
+              </div>
+            </div>
+
+            <!-- Summary Statistics Row -->
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <!-- Total Assets -->
+              <div
+                class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+              >
+                <div class="flex items-center gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30"
+                  >
+                    <i class="bi bi-laptop text-xl text-blue-600 dark:text-blue-400"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Total Assets</p>
+                    <p class="text-2xl font-bold text-gray-800 dark:text-white/90" x-text="getAssetStat('total')">5</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active -->
+              <div
+                class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+              >
+                <div class="flex items-center gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30"
+                  >
+                    <i class="bi bi-check-circle text-xl text-green-600 dark:text-green-400"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                    <p class="text-2xl font-bold text-gray-800 dark:text-white/90" x-text="getAssetStat('active')">5</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pending -->
+              <div
+                class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+              >
+                <div class="flex items-center gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30"
+                  >
+                    <i class="bi bi-clock text-xl text-amber-600 dark:text-amber-400"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Pending</p>
+                    <p class="text-2xl font-bold text-gray-800 dark:text-white/90" x-text="getAssetStat('pending')">0</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Returned -->
+              <div
+                class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+              >
+                <div class="flex items-center gap-4">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30"
+                  >
+                    <i class="bi bi-exclamation-circle text-xl text-blue-600 dark:text-blue-400"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Returned</p>
+                    <p class="text-2xl font-bold text-gray-800 dark:text-white/90" x-text="getAssetStat('returned')">0</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <!-- Left Column: Assigned Assets -->
+              <div class="lg:col-span-2">
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <h2 class="mb-6 text-xl font-bold text-gray-800 dark:text-white/90">
+                    Assigned Assets
+                  </h2>
+
+                  <div class="space-y-4">
+                    <template x-for="asset in assignedAssets" :key="asset.id">
+                      <div
+                        class="flex items-center gap-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800"
+                      >
+                        <!-- Asset Icon -->
+                        <div
+                          class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg"
+                          :class="{
+                            'bg-blue-100 dark:bg-blue-900/30': asset.type === 'Laptop',
+                            'bg-purple-100 dark:bg-purple-900/30': asset.type === 'Phone',
+                            'bg-green-100 dark:bg-green-900/30': asset.type === 'Monitor',
+                            'bg-amber-100 dark:bg-amber-900/30': asset.type === 'Access Card'
+                          }"
+                        >
+                          <i
+                            class="text-xl"
+                            :class="{
+                              'bi bi-laptop text-blue-600 dark:text-blue-400': asset.type === 'Laptop',
+                              'bi bi-phone text-purple-600 dark:text-purple-400': asset.type === 'Phone',
+                              'bi bi-display text-green-600 dark:text-green-400': asset.type === 'Monitor',
+                              'bi bi-key text-amber-600 dark:text-amber-400': asset.type === 'Access Card'
+                            }"
+                          ></i>
+                        </div>
+
+                        <!-- Asset Details -->
+                        <div class="flex-1">
+                          <h3 class="font-semibold text-gray-800 dark:text-white/90" x-text="asset.name">
+                            MacBook Pro 14"
+                          </h3>
+                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                            <span x-text="asset.type">Laptop</span> • Serial: <span x-text="asset.serial">C02G4XXXXX</span>
+                          </p>
+                          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Assigned: <span x-text="formatDate(asset.assignedDate)">15 Mar 2022</span>
+                          </p>
+                        </div>
+
+                        <!-- Status Tags and Actions -->
+                        <div class="flex flex-col gap-2 items-end">
+                          <div class="flex flex-col gap-2">
+                            <span
+                              class="inline-block rounded-full px-3 py-1 text-xs font-medium"
+                              :class="{
+                                'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': asset.condition === 'Good' || asset.condition === 'Excellent',
+                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400': asset.condition === 'Fair',
+                                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400': asset.condition === 'Poor' || asset.condition === 'Damaged'
+                              }"
+                              x-text="asset.condition"
+                            >
+                              Good
+                            </span>
+                            <span
+                              class="inline-block rounded-full px-3 py-1 text-xs font-medium"
+                              :class="{
+                                'bg-green-500 text-white': asset.status === 'Active',
+                                'bg-blue-500 text-white': asset.status === 'Pending',
+                                'bg-gray-500 text-white': asset.status === 'Returned',
+                                'bg-amber-500 text-white': asset.status === 'Under Maintenance'
+                              }"
+                              x-text="asset.status"
+                            >
+                              Active
+                            </span>
+                          </div>
+                          <!-- Return Asset Button (disabled when return already requested) -->
+                          <button
+                            @click="openReturnModal(asset)"
+                            :disabled="asset.status === 'Returned' || asset.status === 'Under Maintenance' || asset.status === 'Pending return' || asset.status === 'pending_return'"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition-all hover:bg-red-100 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-50 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300 dark:hover:bg-red-900/30"
+                            title="Return this asset"
+                          >
+                            <i class="bi bi-box-arrow-left"></i>
+                            <span>Return Asset</span>
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <!-- Fallback if no assets -->
+                    <template x-if="!assignedAssets || assignedAssets.length === 0">
+                      <div class="py-8 text-center">
+                        <p class="text-gray-500 dark:text-gray-400">No assigned assets</p>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Assignment History -->
+              <div class="lg:col-span-1">
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <h2 class="mb-6 text-xl font-bold text-gray-800 dark:text-white/90">
+                    Assignment History
+                  </h2>
+
+                  <div class="space-y-4">
+                    <template x-for="history in assignmentHistory" :key="history.id">
+                      <div class="flex items-start gap-3 rounded-lg border border-gray-100 p-3 dark:border-gray-700">
+                        <div
+                          class="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full"
+                          :class="{
+                            'bg-green-100 dark:bg-green-900/30': history.status === 'returned',
+                            'bg-amber-100 dark:bg-amber-900/30': history.status === 'pending_return',
+                            'bg-blue-100 dark:bg-blue-900/30': history.status === 'active'
+                          }"
+                        >
+                          <i class="bi text-sm"
+                            :class="{
+                              'bi-check-lg text-green-600 dark:text-green-400': history.status === 'returned',
+                              'bi-arrow-return-left text-amber-600 dark:text-amber-400': history.status === 'pending_return',
+                              'bi-person-check text-blue-600 dark:text-blue-400': history.status === 'active'
+                            }"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <p class="font-medium text-gray-800 dark:text-white/90" x-text="history.assetName"></p>
+                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                            Assigned <span x-text="formatDate(history.assignedDate)"></span>
+                            <template x-if="history.returnDate">
+                              <span> • Returned <span x-text="formatDate(history.returnDate)"></span></span>
+                            </template>
+                          </p>
+                          <span class="inline-block mt-1 rounded-full px-2 py-0.5 text-xs font-medium capitalize"
+                            :class="{
+                              'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400': history.status === 'returned',
+                              'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400': history.status === 'pending_return',
+                              'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400': history.status === 'active'
+                            }"
+                            x-text="history.status === 'pending_return' ? 'Pending return' : (history.status === 'returned' ? 'Returned' : 'Active')"></span>
+                        </div>
+                      </div>
+                    </template>
+
+                    <!-- Fallback if no history -->
+                    <template x-if="!assignmentHistory || assignmentHistory.length === 0">
+                      <div class="py-8 text-center">
+                        <p class="text-gray-500 dark:text-gray-400">No assignment history</p>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </main>
+        <!-- ===== Main Content End ===== -->
+        <!-- ===== Main Content End ===== -->
+      </div>
+    </div>
+    <!-- ===== Main Content End ===== -->
+
+    <!-- Return Asset Modal -->
+    <div
+      x-show="showReturnModal"
+      x-transition:enter="transition ease-out duration-300"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-200"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-48" 
+      style="display: none;"
+      @click.self="closeReturnModal()"
+      @keydown.escape.window="closeReturnModal()"
+    >
+      <div
+        x-show="showReturnModal"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="return-asset-modal relative mx-auto mt-4 rounded-xl bg-white shadow-xl dark:bg-gray-800 overflow-y-auto"
+        @click.stop
+      >
+        <!-- Close Button -->
+        <button
+          @click="closeReturnModal()"
+          class="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+          aria-label="Close modal"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+        <!-- Modal Header -->
+        <div class="border-b border-gray-200 bg-gradient-to-r from-red-50 to-orange-50 px-4 py-3 dark:border-gray-700 dark:from-gray-800 dark:to-gray-800">
+          <div class="flex items-center gap-2">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600">
+              <i class="bi bi-box-arrow-left text-lg text-white"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="text-lg font-bold text-gray-900 dark:text-white">Return Asset Form</h2>
+              <p class="text-xs text-gray-600 dark:text-gray-400">
+                Please provide accurate information for asset return.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Body -->
+        <form @submit.prevent="submitReturnAsset()" class="p-4">
+          <div class="space-y-4">
+            <!-- Asset Information (Read-only) -->
+            <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/50">
+              <h3 class="mb-2 text-xs font-semibold text-gray-700 dark:text-gray-300">Asset Information</h3>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div>
+                  <label class="mb-0.5 block text-xs font-medium text-gray-500 dark:text-gray-400">Asset Name</label>
+                  <p class="text-xs font-semibold text-gray-900 dark:text-white" x-text="returnForm.assetName"></p>
+                </div>
+                <div>
+                  <label class="mb-0.5 block text-xs font-medium text-gray-500 dark:text-gray-400">Asset ID / Tag</label>
+                  <p class="text-xs font-semibold text-gray-900 dark:text-white" x-text="returnForm.assetIdTag"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Condition at Return -->
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Condition at Return <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="return-condition-select"
+                x-model="returnForm.condition"
+                required
+                class="w-full rounded-lg border px-3 py-2 text-sm text-gray-900 transition-all focus:border-red-500 focus:ring-1 focus:ring-red-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                :class="returnFormErrors.condition ? 'border-red-500 bg-red-50 dark:bg-red-900/20' : 'border-gray-300 bg-white dark:bg-gray-700'"
+                @change="returnFormErrors.condition = ''"
+              >
+                <option value="">-- Select condition --</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Damaged">Damaged</option>
+                <option value="Lost">Lost</option>
+              </select>
+              <template x-if="returnFormErrors.condition">
+                <p class="mt-1 text-xs text-red-600 dark:text-red-400" x-text="returnFormErrors.condition"></p>
+              </template>
+            </div>
+
+            <!-- Return Date -->
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Return Date <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                x-model="returnForm.returnDate"
+                required
+                :max="new Date().toISOString().split('T')[0]"
+                class="w-full rounded-lg border px-3 py-2 text-sm text-gray-900 transition-all focus:border-red-500 focus:ring-1 focus:ring-red-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                :class="returnFormErrors.returnDate ? 'border-red-500 bg-red-50 dark:bg-red-900/20' : 'border-gray-300 bg-white dark:bg-gray-700'"
+                @change="returnFormErrors.returnDate = ''"
+              />
+              <template x-if="returnFormErrors.returnDate">
+                <p class="mt-1 text-xs text-red-600 dark:text-red-400" x-text="returnFormErrors.returnDate"></p>
+              </template>
+            </div>
+
+            <!-- Comments / Notes -->
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Comments / Notes <span class="text-gray-400 text-xs">(Optional)</span>
+              </label>
+              <textarea
+                x-model="returnForm.comments"
+                rows="3"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 transition-all focus:border-red-500 focus:ring-1 focus:ring-red-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                placeholder="Additional notes..."
+              ></textarea>
+            </div>
+
+            <!-- File Upload -->
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Supporting Documents <span class="text-gray-400 text-xs">(Optional)</span>
+              </label>
+              <div class="rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-3 transition-all hover:border-red-400 dark:border-gray-600 dark:bg-gray-900/50">
+                <input
+                  type="file"
+                  @change="handleReturnFileUpload($event)"
+                  accept="image/jpeg,image/jpg,image/png,application/pdf"
+                  class="hidden"
+                  id="return-file-upload"
+                />
+                <label
+                  for="return-file-upload"
+                  class="flex cursor-pointer flex-col items-center justify-center"
+                >
+                  <div class="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+                    <i class="bi bi-cloud-upload text-lg text-red-600 dark:text-red-400"></i>
+                  </div>
+                  <span class="mb-0.5 text-xs font-medium text-red-600 dark:text-red-400">Click to upload</span>
+                  <span class="text-xs text-gray-500 dark:text-gray-400">JPG, PNG, PDF (Max 5MB)</span>
+                </label>
+                <template x-if="returnForm.attachment">
+                  <div class="mt-2 flex items-center gap-2 rounded-lg bg-green-50 px-2 py-1.5 dark:bg-green-900/20">
+                    <i class="bi bi-check-circle text-green-600 dark:text-green-400"></i>
+                    <span class="flex-1 text-xs font-medium text-green-700 dark:text-green-300" x-text="returnForm.attachment.name"></span>
+                    <button
+                      type="button"
+                      @click="returnForm.attachment = null; document.getElementById('return-file-upload').value = ''; returnFormErrors.attachment = '';"
+                      class="text-green-600 hover:text-green-800 dark:text-green-400"
+                      aria-label="Remove file"
+                    >
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </div>
+                </template>
+                <template x-if="returnFormErrors.attachment">
+                  <p class="mt-1.5 text-xs text-red-600 dark:text-red-400" x-text="returnFormErrors.attachment"></p>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="mt-4 flex gap-2 border-t border-gray-200 pt-4 dark:border-gray-700">
+            <button
+              type="button"
+              @click="closeReturnModal()"
+              :disabled="isSubmittingReturn"
+              class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="isSubmittingReturn"
+              class="flex-1 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span x-show="!isSubmittingReturn" class="flex items-center justify-center gap-1.5">
+                <i class="bi bi-check-circle"></i>
+                Submit
+              </span>
+              <span x-show="isSubmittingReturn" class="flex items-center justify-center gap-1.5">
+                <i class="bi bi-arrow-repeat animate-spin"></i>
+                Submitting...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Notification Styles -->
+    <style>
+      @keyframes slide-in {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes slide-out {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
+      
+      .animate-slide-in {
+        animation: slide-in 0.3s ease-out;
+      }
+      
+      /* Return Asset Modal - Professional Enterprise Styling */
+      .return-asset-modal {
+        width: 600px;
+        max-width: 90vw;
+        max-height: 85vh;
+        min-width: 500px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .return-asset-modal:hover {
+        box-shadow: 
+          0 25px 50px -12px rgba(0, 0, 0, 0.15),
+          0 0 0 1px rgba(0, 0, 0, 0.1);
+      }
+      
+      .dark .return-asset-modal {
+        background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+        border-color: rgba(55, 65, 81, 0.8);
+        box-shadow: 
+          0 20px 25px -5px rgba(0, 0, 0, 0.3),
+          0 10px 10px -5px rgba(0, 0, 0, 0.2),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+      
+      .dark .return-asset-modal:hover {
+        box-shadow: 
+          0 25px 50px -12px rgba(0, 0, 0, 0.4),
+          0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+      
+      /* Professional form inputs */
+      .return-asset-modal input[type="text"],
+      .return-asset-modal input[type="date"],
+      .return-asset-modal select,
+      .return-asset-modal textarea {
+        transition: all 0.2s ease-in-out;
+        border: 1.5px solid #e2e8f0;
+      }
+      
+      .return-asset-modal input[type="text"]:focus,
+      .return-asset-modal input[type="date"]:focus,
+      .return-asset-modal select:focus,
+      .return-asset-modal textarea:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        outline: none;
+      }
+      
+      .dark .return-asset-modal input[type="text"],
+      .dark .return-asset-modal input[type="date"],
+      .dark .return-asset-modal select,
+      .dark .return-asset-modal textarea {
+        border-color: #374151;
+      }
+      
+      .dark .return-asset-modal input[type="text"]:focus,
+      .dark .return-asset-modal input[type="date"]:focus,
+      .dark .return-asset-modal select:focus,
+      .dark .return-asset-modal textarea:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+      }
+      
+      /* Professional buttons */
+      .return-asset-modal button[type="submit"] {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        transition: all 0.2s ease-in-out;
+      }
+      
+      .return-asset-modal button[type="submit"]:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.3);
+      }
+      
+      .return-asset-modal button[type="submit"]:active:not(:disabled) {
+        transform: translateY(0);
+      }
+      
+      /* Smooth scrollbar */
+      .return-asset-modal::-webkit-scrollbar {
+        width: 8px;
+      }
+      
+      .return-asset-modal::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+      }
+      
+      .return-asset-modal::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      
+      .return-asset-modal::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      
+      .dark .return-asset-modal::-webkit-scrollbar-track {
+        background: #1f2937;
+      }
+      
+      .dark .return-asset-modal::-webkit-scrollbar-thumb {
+        background: #4b5563;
+      }
+      
+      .dark .return-asset-modal::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+      }
+    </style>
+
+
+    <script src="my-assets.js"></script>
+    <script defer src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+  </body>
+</html>

@@ -1,0 +1,172 @@
+/* Employee Leave Specific Styles */
+
+/* Ensure leave modals (form + details) render above header and sidebar */
+.employee-leave-modal-overlay {
+    z-index: 999999 !important;
+    position: fixed !important;
+}
+
+/* Blurred backdrop when leave form/details modal is open */
+.employee-leave-backdrop {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.leave-balance-card {
+    transition: all 0.3s ease;
+}
+
+.leave-balance-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.leave-status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.leave-type-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.date-range-display {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.duration-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+/* Dark mode adjustments */
+.dark .leave-balance-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.5));
+}
+
+.dark .leave-status-badge {
+    opacity: 0.9;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .leave-balance-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .leave-type-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+    }
+}
+
+/* Animation for new request modal */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.leave-modal {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Hover effects for table rows */
+.leave-table-row {
+    transition: background-color 0.2s ease;
+}
+
+.leave-table-row:hover {
+    background-color: rgba(59, 130, 246, 0.05);
+}
+
+.dark .leave-table-row:hover {
+    background-color: rgba(30, 58, 138, 0.3);
+}
+
+/* Leave request modal: larger popup with visible scrollbar */
+.leave-request-modal-box {
+    width: min(520px, calc(100vw - 2rem));
+    max-height: 88vh;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+.leave-request-modal-body {
+    flex: 1 1 auto;
+    min-height: 200px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+/* Visible scrollbar for modal body */
+.leave-request-modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+.leave-request-modal-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+}
+.leave-request-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+.leave-request-modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+}
+.dark .leave-request-modal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+.dark .leave-request-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+}
+.dark .leave-request-modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ===== Borders & blue lining: form modal, details modal, and view cards ===== */
+.employee-leave-form-modal,
+.employee-leave-details-modal {
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-top: 3px solid rgb(59, 130, 246);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(59, 130, 246, 0.08);
+}
+.dark .employee-leave-form-modal,
+.dark .employee-leave-details-modal {
+    border-color: rgba(96, 165, 250, 0.4);
+    border-top-color: rgb(96, 165, 250);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(96, 165, 250, 0.15);
+}
+
+/* Main content cards (balance cards, filters, table): clearer border + blue left accent */
+.employee-leave-card {
+    border: 1px solid rgb(226, 232, 240);
+    border-left: 4px solid rgb(59, 130, 246);
+    background: rgb(255, 255, 255);
+}
+.dark .employee-leave-card {
+    border-color: rgb(55, 65, 81);
+    border-left-color: rgb(96, 165, 250);
+    background: rgb(31, 41, 55);
+}

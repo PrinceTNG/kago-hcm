@@ -1,0 +1,254 @@
+      /* Status Badges */
+      .status-badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+      }
+      .status-available {
+        @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400;
+      }
+      .status-assigned {
+        @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400;
+      }
+      .status-maintenance {
+        @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400;
+      }
+      .status-retired {
+        @apply bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400;
+      }
+      .status-lost {
+        @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400;
+      }
+
+      /* Condition Badges */
+      .condition-badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+      }
+      .condition-new {
+        @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400;
+      }
+      .condition-good {
+        @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400;
+      }
+      .condition-fair {
+        @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400;
+      }
+      .condition-poor {
+        @apply bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400;
+      }
+      .condition-damaged {
+        @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400;
+      }
+
+      /* Animation for loading spinner */
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .animate-spin {
+        animation: spin 1s linear infinite;
+      }
+
+      /* Modal dimensions - Updated for new modal classes */
+      .modal-fixed-size {
+        max-width: 800px !important;
+        max-height: 90vh !important;
+        width: 100%;
+      }
+
+      .modal-alert-size {
+        max-width: 500px !important;
+        max-height: 90vh !important;
+        width: 100%;
+      }
+
+      /* Make modal content scrollable - Updated for new classes */
+      .modal-content-scrollable {
+        max-height: calc(
+          90vh - 12rem
+        ); /* Account for header, footer, and padding */
+        overflow-y: auto;
+      }
+
+      /* Responsive Modal Styles - Updated */
+      @media (max-width: 768px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          margin: 1rem;
+          max-height: 85vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(85vh - 10rem);
+        }
+
+        .p-6 {
+          padding: 1rem !important;
+        }
+
+        .lg\:p-8 {
+          padding: 1.5rem !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          margin: 0.5rem;
+          max-height: 80vh !important;
+          border-radius: 1rem !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(80vh - 8rem);
+        }
+
+        .grid-cols-2 {
+          grid-template-columns: 1fr !important;
+        }
+
+        .lg\:grid-cols-2 {
+          grid-template-columns: 1fr !important;
+        }
+      }
+
+      /* For very tall modals on small screens */
+      @media (max-height: 700px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 85vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(85vh - 10rem);
+        }
+      }
+
+      @media (max-height: 600px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 80vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(80vh - 8rem);
+        }
+      }
+
+      @media (max-height: 500px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 75vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(75vh - 6rem);
+        }
+      }
+
+      /* For very large screens */
+      @media (min-width: 1400px) {
+        .modal-fixed-size {
+          max-width: 800px !important;
+        }
+
+        .modal-alert-size {
+          max-width: 500px !important;
+        }
+      }
+
+      /* Custom scrollbar for modal content */
+      .modal-content-scrollable::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-track {
+        background: #2d3748;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-thumb {
+        background: #4a5568;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-thumb:hover {
+        background: #718096;
+      }
+
+      /* Table horizontal scroll - visible scrollbar */
+      .assets-table-wrapper .scrollbar-visible,
+      .scrollbar-visible {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .scrollbar-visible::-webkit-scrollbar {
+        height: 10px;
+      }
+      .scrollbar-visible::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+      }
+      .scrollbar-visible::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 4px;
+      }
+      .scrollbar-visible::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+      .dark .scrollbar-visible::-webkit-scrollbar-track {
+        background: #334155;
+      }
+      .dark .scrollbar-visible::-webkit-scrollbar-thumb {
+        background: #64748b;
+      }
+      .dark .scrollbar-visible::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Toolbar: ensure Assign Asset button is visible */
+      .assets-toolbar-buttons {
+        flex-wrap: wrap;
+      }
+      .assign-asset-btn {
+        flex-shrink: 0;
+      }
+
+      /* Main content area scrollbar */
+      .main-content-scroll::-webkit-scrollbar {
+        width: 10px;
+      }
+      .main-content-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+      }
+      .main-content-scroll::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 4px;
+      }
+      .main-content-scroll::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+      .dark .main-content-scroll::-webkit-scrollbar-track {
+        background: #1e293b;
+      }
+      .dark .main-content-scroll::-webkit-scrollbar-thumb {
+        background: #475569;
+      }
+      .dark .main-content-scroll::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }

@@ -1,0 +1,298 @@
+
+      /* ===== MODAL DESIGN SYSTEM ===== */
+      /* Apply to all modals */
+      .modal-fixed-size,
+      .modal-alert-size {
+        max-width: 90vw;
+        max-height: 90vh;
+        width: 100%;
+      }
+
+      .modal-fixed-size {
+        max-width: 600px;
+      }
+
+      .modal-alert-size {
+        max-width: 500px;
+      }
+
+      .modal-content-scrollable {
+        max-height: 60vh;
+        overflow-y: auto;
+      }
+
+      /* For very tall modals on small screens */
+      @media (max-height: 700px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 85vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(85vh - 10rem);
+        }
+      }
+
+      @media (max-height: 600px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 80vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(80vh - 8rem);
+        }
+      }
+
+      @media (max-height: 500px) {
+        .modal-fixed-size,
+        .modal-alert-size {
+          max-height: 75vh !important;
+        }
+
+        .modal-content-scrollable {
+          max-height: calc(75vh - 6rem);
+        }
+      }
+
+      /* For very large screens */
+      @media (min-width: 1400px) {
+        .modal-fixed-size {
+          max-width: 800px !important;
+        }
+
+        .modal-alert-size {
+          max-width: 500px !important;
+        }
+      }
+
+      /* Upload area styling - improved */
+      .upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 1rem;
+        padding: 3rem 2rem;
+        text-align: center;
+        background-color: #f9fafb;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+      }
+
+      .upload-area:hover {
+        border-color: #10b981;
+        background-color: #f0fdf4;
+      }
+
+      .upload-area.drag-over {
+        border-color: #10b981;
+        background-color: #dcfce7;
+        transform: scale(1.02);
+      }
+
+      .dark .upload-area {
+        border-color: #4b5563;
+        background-color: #1f2937;
+      }
+
+      .dark .upload-area:hover {
+        border-color: #34d399;
+        background-color: #064e3b;
+      }
+
+      .dark .upload-area.drag-over {
+        border-color: #34d399;
+        background-color: #065f46;
+      }
+
+      .file-preview {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f9fafb;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-top: 1rem;
+        border: 1px solid #e5e7eb;
+        animation: slideIn 0.3s ease;
+      }
+
+      .dark .file-preview {
+        background-color: #1f2937;
+        border-color: #4b5563;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Remove file button */
+      #remove-file {
+        transition: all 0.2s ease;
+      }
+
+      #remove-file:hover {
+        transform: scale(1.1);
+      }
+
+      /* Custom scrollbar for modal content */
+      .modal-content-scrollable::-webkit-scrollbar,
+      .no-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-track,
+      .no-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-thumb,
+      .no-scrollbar::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+      }
+
+      .modal-content-scrollable::-webkit-scrollbar-thumb:hover,
+      .no-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-track,
+      .dark .no-scrollbar::-webkit-scrollbar-track {
+        background: #2d3748;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-thumb,
+      .dark .no-scrollbar::-webkit-scrollbar-thumb {
+        background: #4a5568;
+      }
+
+      .dark .modal-content-scrollable::-webkit-scrollbar-thumb:hover,
+      .dark .no-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #718096;
+      }
+    
+
+
+      /* Document type badges */
+.badge-id { background-color: #e9d5ff; color: #6b21a8; }
+.badge-qualification { background-color: #dbeafe; color: #1e40af; }
+.badge-contract { background-color: #d1fae5; color: #065f46; }
+.badge-payslip { background-color: #fef3c7; color: #92400e; }
+.badge-medical { background-color: #fee2e2; color: #991b1b; }
+.badge-tax { background-color: #e0e7ff; color: #3730a3; }
+.badge-bank { background-color: #fce7f3; color: #9d174d; }
+.badge-other { background-color: #f3f4f6; color: #374151; }
+
+.dark .badge-id { background-color: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+.dark .badge-qualification { background-color: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+.dark .badge-contract { background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.dark .badge-payslip { background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+.dark .badge-medical { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.dark .badge-tax { background-color: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+.dark .badge-bank { background-color: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+.dark .badge-other { background-color: rgba(156, 163, 175, 0.2); color: #d1d5db; }
+
+/* Table styling */
+.table-container {
+  position: relative;
+  min-height: 300px;
+}
+
+.table-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.dark .table-loading {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Status indicators */
+.status-verified {
+  background-color: #10b981;
+  color: white;
+}
+
+.status-pending {
+  background-color: #f59e0b;
+  color: white;
+}
+
+.dark .status-verified {
+  background-color: #065f46;
+  color: #d1fae5;
+}
+
+.dark .status-pending {
+  background-color: #92400e;
+  color: #fef3c7;
+}
+
+/* Animation for new documents */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.new-document {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+  .table-responsive {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .mobile-card-view {
+    display: none;
+  }
+  
+  @media (max-width: 640px) {
+    .table-responsive {
+      display: none;
+    }
+    
+    .mobile-card-view {
+      display: block;
+    }
+  }
+}
+
+/* Progress animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.uploading {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

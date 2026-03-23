@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>
+      Employee Login | Kago HC - TNG Solutions Employee Management System
+    </title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="images/favicon.ico" />
+    <link rel="apple-touch-icon" href="images/favicon.ico" />
+
+    <!-- SEO Meta Tags -->
+    <meta
+      name="description"
+      content="Secure employee login portal for Kago HC powered by TNG Solutions. Access employee management tools, attendance, HR records, and internal systems safely."
+    />
+    <meta
+      name="keywords"
+      content="Kago HC, TNG Solutions, Employee Login, Employee Management System, HR System, Staff Portal, Attendance Management, Payroll Access"
+    />
+    <meta name="author" content="TNG Solutions" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Employee Login | Kago HC" />
+    <meta
+      property="og:description"
+      content="Login to the secure Kago HC Employee Management System by TNG Solutions."
+    />
+    <meta property="og:url" content="https://hc.kago.digital/login" />
+    <meta
+      property="og:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <meta property="og:site_name" content="Kago HC" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Employee Login | Kago HC" />
+    <meta
+      name="twitter:description"
+      content="Secure employee login portal for Kago HC powered by TNG Solutions."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.pexels.com/photos/3184405/pexels-photo-3184405.jpeg"
+    />
+    <link href="style.css" rel="stylesheet" />
+    <link href="Css/responsive.css" rel="stylesheet" />
+    <script src="Js/user-store.js"></script>
+    <script src="Js/dark-mode-init.js"></script>
+    <style>
+      /* Simple notification styles */
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        max-width: 400px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .notification.success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      }
+
+      .notification.error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* Loading state for button */
+      .button-loading {
+        position: relative;
+        color: transparent !important;
+      }
+
+      .button-loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 50%;
+        left: 50%;
+        margin-left: -10px;
+        margin-top: -10px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: button-spinner 0.6s linear infinite;
+      }
+
+      @keyframes button-spinner {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+        /* Admin mode styling */
+        .admin-mode-bg {
+          background: linear-gradient(135deg, rgba(147, 51, 234, 0.05) 0%, rgba(79, 70, 229, 0.05) 100%);
+        }
+        
+        /* Login button styling */
+        .admin-login-btn {
+          background-color: #7c3aed !important;
+          color: white !important;
+          min-height: 48px;
+        }
+        .admin-login-btn:hover {
+          background-color: #6d28d9 !important;
+        }
+        .employee-login-btn {
+          background-color: #3b82f6 !important;
+          color: white !important;
+          min-height: 48px;
+        }
+        .employee-login-btn:hover {
+          background-color: #2563eb !important;
+        }
+        #loginButton {
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+        #loginButton span {
+          color: white !important;
+          font-weight: 500;
+        }
+
+      .admin-badge {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: .7;
+        }
+      }
+    </style>
+  </head>
+  <body
+    x-data="{ 
+      page: 'employeeLogin', 
+      loaded: true, 
+      darkMode: localStorage.getItem('darkMode') === 'true', 
+      stickyMenu: false, 
+      sidebarToggle: false, 
+      scrollTop: false,
+      loginMode: 'employee'
+    }"
+    x-init="
+      $watch('darkMode', function(v) {
+        document.documentElement.classList.toggle('dark', !!v);
+        localStorage.setItem('darkMode', v ? 'true' : 'false');
+      });
+    "
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-white"
+  >
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="relative z-1 bg-white p-6 sm:p-0 dark:bg-gray-900">
+      <div
+        class="relative flex h-screen w-full flex-col justify-center sm:p-0 lg:flex-row dark:bg-gray-900"
+      >
+        <!-- Form -->
+        <div class="flex w-full flex-1 flex-col lg:w-1/2">
+          <div class="mx-auto w-full max-w-md pt-10">
+            <a
+              href="https://kago.co.za/index.html"
+              class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+            >
+              <svg
+                class="stroke-current"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+              >
+                <path
+                  d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
+                  stroke=""
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Back to Home
+            </a>
+          </div>
+          <div
+            class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center"
+          >
+            <div 
+              class="rounded-2xl p-6 transition-all duration-300"
+              :class="loginMode === 'admin' ? 'admin-mode-bg border border-purple-200 dark:border-purple-900/30' : ''"
+            >
+              <!-- Login Mode Selector -->
+              <div class="mb-6 sm:mb-8">
+                <div class="flex items-center justify-between mb-4">
+                  <h1
+                    class="text-title-sm sm:text-title-md font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    <span x-show="loginMode === 'employee'">Employee Login</span>
+                    <span x-show="loginMode === 'admin'">Admin Login</span>
+                  </h1>
+                  
+                  <!-- Mode Toggle -->
+                  <button
+                    @click="loginMode = loginMode === 'employee' ? 'admin' : 'employee'"
+                    class="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                    </svg>
+                    <span x-show="loginMode === 'employee'">Switch to Admin</span>
+                    <span x-show="loginMode === 'admin'">Switch to Employee</span>
+                  </button>
+                </div>
+                
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <span x-show="loginMode === 'employee'">
+                    Enter your email or ID number and password to access your account
+                  </span>
+                  <span x-show="loginMode === 'admin'">
+                    Enter your admin email and password to access the management dashboard
+                  </span>
+                </p>
+              </div>
+              <div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
+                  <button
+                    class="inline-flex items-center justify-center gap-3 rounded-lg bg-gray-100 px-7 py-3 text-sm font-normal text-gray-700 transition-colors hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
+                  >
+                    Request account access
+                  </button>
+                  <a
+                    href="/reset-password.html"
+                    class="inline-flex items-center justify-center gap-3 rounded-lg bg-gray-100 px-7 py-3 text-sm font-normal text-gray-700 transition-colors hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
+                  >
+                    Forgot Password
+                  </a>
+                </div>
+                <div class="relative py-3 sm:py-5">
+                  <div class="absolute inset-0 flex items-center">
+                    <div
+                      class="w-full border-t border-gray-200 dark:border-gray-800"
+                    ></div>
+                  </div>
+                  <div class="relative flex justify-center text-sm">
+                    <span
+                      class="bg-white p-2 text-gray-400 sm:px-5 sm:py-2 dark:bg-gray-900"
+                      >Or continue with</span
+                    >
+                  </div>
+                </div>
+                <form id="loginForm" @submit.prevent="handleLoginSubmit">
+                  <div class="space-y-5">
+                    <!-- Login Identifier (Email for admins, Email/ID for employees) -->
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        <span x-show="loginMode === 'employee'">Email or ID Number</span>
+                        <span x-show="loginMode === 'admin'">Admin Email</span>
+                        <span class="text-error-500">*</span>
+                      </label>
+                      <div class="relative">
+                        <input
+                          type="text"
+                          id="identifier"
+                          name="identifier"
+                          :placeholder="loginMode === 'admin' ? 'admin@kagohc.co.za' : 'hr@tngsolutions.co.za or 1234567890123'"
+                          required
+                          class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                          :class="{'pl-10': loginMode === 'admin'}"
+                        />
+                        <!-- Admin Icon -->
+                        <div x-show="loginMode === 'admin'" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Password -->
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Password<span class="text-error-500">*</span>
+                      </label>
+                      <div x-data="{ showPassword: false }" class="relative">
+                        <input
+                          :type="showPassword ? 'text' : 'password'"
+                          id="password"
+                          name="password"
+                          placeholder="Enter your password"
+                          required
+                          class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-11 pl-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                        />
+                        <span
+                          @click="showPassword = !showPassword"
+                          class="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer text-gray-500 dark:text-gray-400"
+                        >
+                          <svg
+                            x-show="!showPassword"
+                            class="fill-current"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              clip-rule="evenodd"
+                              d="M10.0002 13.8619C7.23361 13.8619 4.86803 12.1372 3.92328 9.70241C4.86804 7.26761 7.23361 5.54297 10.0002 5.54297C12.7667 5.54297 15.1323 7.26762 16.0771 9.70243C15.1323 12.1372 12.7667 13.8619 10.0002 13.8619ZM10.0002 4.04297C6.48191 4.04297 3.49489 6.30917 2.4155 9.4593C2.3615 9.61687 2.3615 9.78794 2.41549 9.94552C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C13.5184 15.3619 16.5055 13.0957 17.5849 9.94555C17.6389 9.78797 17.6389 9.6169 17.5849 9.45932C16.5055 6.30919 13.5184 4.04297 10.0002 4.04297ZM9.99151 7.84413C8.96527 7.84413 8.13333 8.67606 8.13333 9.70231C8.13333 10.7286 8.96527 11.5605 9.99151 11.5605H10.0064C11.0326 11.5605 11.8646 10.7286 11.8646 9.70231C11.8646 8.67606 11.0326 7.84413 10.0064 7.84413H9.99151Z"
+                              fill="#98A2B3"
+                            />
+                          </svg>
+                          <svg
+                            x-show="showPassword"
+                            class="fill-current"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              clip-rule="evenodd"
+                              d="M4.63803 3.57709C4.34513 3.2842 3.87026 3.2842 3.57737 3.57709C3.28447 3.86999 3.28447 4.34486 3.57737 4.63775L4.85323 5.91362C3.74609 6.84199 2.89363 8.06395 2.4155 9.45936C2.3615 9.61694 2.3615 9.78801 2.41549 9.94558C3.49488 13.0957 6.48191 15.3619 10.0002 15.3619C11.255 15.3619 12.4422 15.0737 13.4994 14.5598L15.3625 16.4229C15.6554 16.7158 16.1302 16.7158 16.4231 16.4229C16.716 16.13 16.716 15.6551 16.4231 15.3622L4.63803 3.57709ZM12.3608 13.4212L10.4475 11.5079C10.3061 11.5423 10.1584 11.5606 10.0064 11.5606H9.99151C8.96527 11.5606 8.13333 10.7286 8.13333 9.70237C8.13333 9.5461 8.15262 9.39434 8.18895 9.24933L5.91885 6.97923C5.03505 7.69015 4.34057 8.62704 3.92328 9.70247C4.86803 12.1373 7.23361 13.8619 10.0002 13.8619C10.8326 13.8619 11.6287 13.7058 12.3608 13.4212ZM16.0771 9.70249C15.7843 10.4569 15.3552 11.1432 14.8199 11.7311L15.8813 12.7925C16.6329 11.9813 17.2187 11.0143 17.5849 9.94561C17.6389 9.78803 17.6389 9.61696 17.5849 9.45938C16.5055 6.30925 13.5184 4.04303 10.0002 4.04303C9.13525 4.04303 8.30244 4.17999 7.52218 4.43338L8.75139 5.66259C9.1556 5.58413 9.57311 5.54303 10.0002 5.54303C12.7667 5.54303 15.1323 7.26768 16.0771 9.70249Z"
+                              fill="#98A2B3"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                    <!-- Remember Me Checkbox -->
+                    <div class="flex items-center justify-between">
+                      <label class="flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          id="rememberMe"
+                          name="rememberMe"
+                          class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800"
+                        />
+                        <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                          Remember me
+                        </span>
+                      </label>
+                      <a
+                        href="/reset-password.html"
+                        class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                      >
+                        Forgot password?
+                      </a>
+                    </div>
+                    <!-- Button -->
+                    <div>
+                      <button
+                        type="button"
+                        id="loginButton"
+                        onclick="handleLoginSubmit(event); return false;"
+                        class="shadow-theme-xs flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white transition"
+                        :class="loginMode === 'admin' ? 'admin-login-btn' : 'employee-login-btn'"
+                        :style="loginMode === 'admin' ? 'background-color: #7c3aed; min-height: 48px;' : 'background-color: #3b82f6; min-height: 48px;'"
+                      >
+                        <svg x-show="loginMode === 'admin'" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        <span x-show="loginMode === 'employee'" style="color: white; font-weight: 500;">Sign In to Kago HC</span>
+                        <span x-show="loginMode === 'admin'" style="color: white; font-weight: 500;">Sign In as Admin</span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+                <div class="mt-5">
+                  <p
+                    class="text-center text-sm font-normal text-gray-700 sm:text-start dark:text-gray-400"
+                  >
+                    Don't have an account?
+                    <a
+                      href="https://kago.digital"
+                      class="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                      >Start here</a
+                    >
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="relative hidden h-full w-full items-center overflow-hidden lg:grid lg:w-1/2"
+        >
+          <!-- Video Background -->
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            class="absolute inset-0 h-full w-full object-cover"
+          >
+            <source
+              src="images/Video/Kago HC landing video.mp4"
+              type="video/mp4"
+            />
+            Your browser does not support the video tag.
+          </video>
+
+          <!-- Dark Overlay -->
+          <div class="absolute inset-0 bg-black/60"></div>
+
+          <!-- Content -->
+          <div class="relative z-10 flex items-center justify-center">
+            <div class="flex max-w-xs flex-col items-center">
+              <a href="dashboard.html" class="mb-6 block">
+                <div
+                  class="flex h-24 w-24 items-center justify-center rounded-2xl bg-white shadow-lg"
+                >
+                  <img
+                    class="h-20 w-20 object-contain"
+                    src="images/kago-auth-logo.svg.svg"
+                    alt="Kago HC Logo"
+                  />
+                </div>
+              </a>
+
+              <p class="text-center text-white/80">
+                Login to Kago HC, TNG Solutions' comprehensive employee
+                management system
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Toggler -->
+        <div class="fixed right-6 bottom-6 z-50 hidden sm:block">
+          <button
+            class="bg-brand-500 hover:bg-brand-600 inline-flex size-14 items-center justify-center rounded-full text-white transition-colors"
+            @click.prevent="darkMode = !darkMode"
+          >
+            <svg
+              class="hidden fill-current dark:block"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M9.99998 1.5415C10.4142 1.5415 10.75 1.87729 10.75 2.2915V3.5415C10.75 3.95572 10.4142 4.2915 9.99998 4.2915C9.58577 4.2915 9.24998 3.95572 9.24998 3.5415V2.2915C9.24998 1.87729 9.58577 1.5415 9.99998 1.5415ZM10.0009 6.79327C8.22978 6.79327 6.79402 8.22904 6.79402 10.0001C6.79402 11.7712 8.22978 13.207 10.0009 13.207C11.772 13.207 13.2078 11.7712 13.2078 10.0001C13.2078 8.22904 11.772 6.79327 10.0009 6.79327ZM5.29402 10.0001C5.29402 7.40061 7.40135 5.29327 10.0009 5.29327C12.6004 5.29327 14.7078 7.40061 14.7078 10.0001C14.7078 12.5997 12.6004 14.707 10.0009 14.707C7.40135 14.707 5.29402 12.5997 5.29402 10.0001ZM15.9813 5.08035C16.2742 4.78746 16.2742 4.31258 15.9813 4.01969C15.6884 3.7268 15.2135 3.7268 14.9207 4.01969L14.0368 4.90357C13.7439 5.19647 13.7439 5.67134 14.0368 5.96423C14.3297 6.25713 14.8045 6.25713 15.0974 5.96423L15.9813 5.08035ZM18.4577 10.0001C18.4577 10.4143 18.1219 10.7501 17.7077 10.7501H16.4577C16.0435 10.7501 15.7077 10.4143 15.7077 10.0001C15.7077 9.58592 16.0435 9.25013 16.4577 9.25013H17.7077C18.1219 9.25013 18.4577 9.58592 18.4577 10.0001ZM14.9207 15.9806C15.2135 16.2735 15.6884 16.2735 15.9813 15.9806C16.2742 15.6877 16.2742 15.2128 15.9813 14.9199L15.0974 14.036C14.8045 13.7431 14.3297 13.7431 14.0368 14.036C13.7439 14.3289 13.7439 14.8038 14.0368 15.0967L14.9207 15.9806ZM9.99998 15.7088C10.4142 15.7088 10.75 16.0445 10.75 16.4588V17.7088C10.75 18.123 10.4142 18.4588 9.99998 18.4588C9.58577 18.4588 9.24998 18.123 9.24998 17.7088V16.4588C9.24998 16.0445 9.58577 15.7088 9.99998 15.7088ZM5.96356 15.0972C6.25646 14.8043 6.25646 14.3295 5.96356 14.0366C5.67067 13.7437 5.1958 13.7437 4.9029 14.0366L4.01902 14.9204C3.72613 15.2133 3.72613 15.6882 4.01902 15.9811C4.31191 16.274 4.78679 16.274 5.07968 15.9811L5.96356 15.0972ZM4.29224 10.0001C4.29224 10.4143 3.95645 10.7501 3.54224 10.7501H2.29224C1.87802 10.7501 1.54224 10.4143 1.54224 10.0001C1.54224 9.58592 1.87802 9.25013 2.29224 9.25013H3.54224C3.95645 9.25013 4.29224 9.58592 4.29224 10.0001ZM4.9029 5.9637C5.1958 6.25659 5.67067 6.25659 5.96356 5.9637C6.25646 5.6708 6.25646 5.19593 5.96356 4.90303L5.07968 4.01915C4.78679 3.72626 4.31191 3.72626 4.01902 4.01915C3.72613 4.31204 3.72613 4.78692 4.01902 5.07981L4.9029 5.9637Z"
+                fill=""
+              />
+            </svg>
+            <svg
+              class="fill-current dark:hidden"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M17.4547 11.97L18.1799 12.1611C18.265 11.8383 18.1265 11.4982 17.8401 11.3266C17.5538 11.1551 17.1885 11.1934 16.944 11.4207L17.4547 11.97ZM8.0306 2.5459L8.57989 3.05657C8.80718 2.81209 8.84554 2.44682 8.67398 2.16046C8.50243 1.8741 8.16227 1.73559 7.83948 1.82066L8.0306 2.5459ZM12.9154 13.0035C9.64678 13.0035 6.99707 10.3538 6.99707 7.08524H5.49707C5.49707 11.1823 8.81835 14.5035 12.9154 14.5035V13.0035ZM16.944 11.4207C15.8869 12.4035 14.4721 13.0035 12.9154 13.0035V14.5035C14.8657 14.5035 16.6418 13.7499 17.9654 12.5193L16.944 11.4207ZM16.7295 11.7789C15.9437 14.7607 13.2277 16.9586 10.0003 16.9586V18.4586C13.9257 18.4586 17.2249 15.7853 18.1799 12.1611L16.7295 11.7789ZM10.0003 16.9586C6.15734 16.9586 3.04199 13.8433 3.04199 10.0003H1.54199C1.54199 14.6717 5.32892 18.4586 10.0003 18.4586V16.9586ZM3.04199 10.0003C3.04199 6.77289 5.23988 4.05695 8.22173 3.27114L7.83948 1.82066C4.21532 2.77574 1.54199 6.07486 1.54199 10.0003H3.04199ZM6.99707 7.08524C6.99707 5.52854 7.5971 4.11366 8.57989 3.05657L7.48132 2.03522C6.25073 3.35885 5.49707 5.13487 5.49707 7.08524H6.99707Z"
+                fill=""
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <script>
+      // ===== Remember Me Functions =====
+      function saveCredentials(identifier, password, loginMode) {
+        try {
+          const rememberMeCheckbox = document.getElementById('rememberMe');
+          if (!rememberMeCheckbox) {
+            console.error('Remember Me checkbox not found');
+            return;
+          }
+          
+          const rememberMe = rememberMeCheckbox.checked;
+          console.log('Remember Me checked:', rememberMe);
+          
+          if (rememberMe) {
+            // Encode credentials for basic obfuscation (NOT secure encryption)
+            const credentials = {
+              identifier: btoa(identifier),
+              password: btoa(password),
+              loginMode: loginMode,
+              saved: true,
+              savedAt: new Date().toISOString()
+            };
+            localStorage.setItem('kagohc_remember', JSON.stringify(credentials));
+            console.log('✅ Credentials saved to localStorage');
+            console.log('Saved data:', { identifier, loginMode, savedAt: credentials.savedAt });
+          } else {
+            localStorage.removeItem('kagohc_remember');
+            console.log('❌ Credentials cleared from localStorage');
+          }
+        } catch (e) {
+          console.error('Error saving credentials:', e);
+        }
+      }
+
+      function loadSavedCredentials() {
+        try {
+          console.log('Attempting to load saved credentials...');
+          const saved = localStorage.getItem('kagohc_remember');
+          
+          if (!saved) {
+            console.log('No saved credentials found');
+            return;
+          }
+          
+          console.log('Found saved credentials in localStorage');
+          const credentials = JSON.parse(saved);
+          console.log('Parsed credentials:', { 
+            hasSaved: credentials.saved, 
+            loginMode: credentials.loginMode,
+            savedAt: credentials.savedAt 
+          });
+          
+          if (credentials.saved) {
+            // Decode credentials
+            const identifierField = document.getElementById('identifier');
+            const passwordField = document.getElementById('password');
+            const rememberMeCheckbox = document.getElementById('rememberMe');
+            
+            if (!identifierField || !passwordField || !rememberMeCheckbox) {
+              console.error('Form fields not found yet, retrying...');
+              setTimeout(loadSavedCredentials, 500);
+              return;
+            }
+            
+            identifierField.value = atob(credentials.identifier);
+            passwordField.value = atob(credentials.password);
+            rememberMeCheckbox.checked = true;
+            
+            console.log('✅ Form fields populated with saved credentials');
+            
+            // Set login mode if available
+            if (credentials.loginMode) {
+              try {
+                const bodyEl = document.querySelector('body[x-data]');
+                if (bodyEl && bodyEl._x_dataStack && bodyEl._x_dataStack[0]) {
+                  bodyEl._x_dataStack[0].loginMode = credentials.loginMode;
+                  console.log('✅ Login mode set to:', credentials.loginMode);
+                } else {
+                  console.log('Alpine.js not ready yet for loginMode');
+                }
+              } catch (e) {
+                console.log('Could not set loginMode:', e);
+              }
+            }
+            
+            console.log('✅ Credentials loaded successfully!');
+          }
+        } catch (e) {
+          console.error('Error loading saved credentials:', e);
+          localStorage.removeItem('kagohc_remember');
+        }
+      }
+
+      // Load saved credentials when page loads
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOMContentLoaded - Loading saved credentials...');
+        setTimeout(function() {
+          loadSavedCredentials();
+        }, 500); // Small delay to ensure Alpine.js is initialized
+      });
+      
+      // Also try to load immediately in case DOMContentLoaded already fired
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(function() {
+          console.log('Document already loaded - Loading saved credentials...');
+          loadSavedCredentials();
+        }, 1000);
+      }
+
+      // ===== Alpine.js Functions =====
+      function handleLoginSubmit(event) {
+        if (event) event.preventDefault();
+        
+        const identifier = document.getElementById("identifier").value.trim();
+        const password = document.getElementById("password").value;
+        
+        // Get login mode from Alpine.js - try multiple methods
+        let loginMode = 'employee';
+        try {
+          // Method 1: Try Alpine's internal data
+          const bodyEl = document.querySelector('body[x-data]');
+          if (bodyEl && bodyEl._x_dataStack && bodyEl._x_dataStack[0]) {
+            loginMode = bodyEl._x_dataStack[0].loginMode || 'employee';
+          }
+        } catch (e) {
+          console.log('Could not get loginMode from Alpine, using default:', e);
+        }
+        
+        console.log('Login mode:', loginMode);
+        
+        // Save credentials if Remember Me is checked
+        saveCredentials(identifier, password, loginMode);
+        
+        authenticateUser(identifier, password, loginMode);
+        return false;
+      }
+
+      // ===== Notification System =====
+      function showNotification(message, type = "success") {
+        // Remove existing notifications
+        const existingNotifications =
+          document.querySelectorAll(".notification");
+        existingNotifications.forEach((notification) => {
+          notification.remove();
+        });
+
+        // Create new notification
+        const notification = document.createElement("div");
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.remove();
+          }
+        }, 5000);
+      }
+
+      function showLoginSuccess(message) {
+        showNotification(message, "success");
+      }
+
+      function showLoginError(message) {
+        showNotification(message, "error");
+      }
+
+      // ===== Button Loading State =====
+      function setButtonLoading(isLoading) {
+        const button = document.getElementById("loginButton");
+        if (!button) return;
+
+        if (isLoading) {
+          button.classList.add("button-loading");
+          button.disabled = true;
+        } else {
+          button.classList.remove("button-loading");
+          button.disabled = false;
+        }
+      }
+
+      // ===== Authentication Functions =====
+      async function authenticateUser(identifier, password, loginMode = 'employee') {
+        try {
+          console.log("Starting authentication with identifier:", identifier);
+          console.log("Login mode:", loginMode);
+
+          // Validate inputs
+          if (!identifier || !password) {
+            showLoginError("Please enter your login credentials.");
+            return;
+          }
+
+          // Admin-specific validation
+          if (loginMode === 'admin') {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(identifier)) {
+              showLoginError("Admin login requires a valid email address.");
+              return;
+            }
+          }
+
+          // Set loading state
+          setButtonLoading(true);
+
+          // Send login request to PHP backend
+          console.log("Sending request to login.php");
+          
+          // Use form-encoded POST to avoid reCAPTCHA/WAF challenge on JSON requests
+          const formData = new URLSearchParams();
+          formData.append('identifier', identifier);
+          formData.append('password', password);
+          formData.append('login_mode', loginMode);
+          
+          let response, data;
+          try {
+            response = await fetch("Php/login.php", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json",
+              },
+              credentials: "same-origin",
+              body: formData.toString(),
+            });
+            console.log("Response status:", response.status);
+            data = await response.json();
+          } catch (fetchError) {
+            // Fallback: try with JSON content type if form-encoded also fails
+            console.warn("Form-encoded request failed, trying JSON fallback:", fetchError);
+            response = await fetch("Php/login.php", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+              },
+              credentials: "same-origin",
+              body: JSON.stringify({
+                identifier: identifier,
+                password: password,
+                login_mode: loginMode,
+              }),
+            });
+            data = await response.json();
+          }
+          console.log("Response data:", data);
+
+          if (data.success) {
+            console.log("Login successful:", data.user?.full_name);
+            console.log("User type:", data.user?.user_type);
+
+            // IMPORTANT: Clear ALL previous user data first to prevent data leakage
+            // This clears sessionStorage (where user data is actually stored via user-store.js)
+            sessionStorage.clear();
+            
+            // Also clear any old localStorage user data (migration cleanup)
+            const userKeys = ['user_name', 'user_email', 'user_type', 'user_id', 'user_role',
+                             'employee_id_number', 'employee_code', 'position', 'department', 
+                             'login_time', 'lastClockIn', 'employee_date_of_birth', 'employee_dept'];
+            userKeys.forEach(key => localStorage.removeItem(key));
+
+            // Now store NEW user info in localStorage (user-store.js redirects to sessionStorage)
+            localStorage.setItem("user_email", data.user.email);
+            localStorage.setItem("user_name", data.user.full_name);
+            localStorage.setItem("user_type", data.user.user_type);
+            localStorage.setItem("user_id", data.user.user_id);
+
+            // Store additional employee info if available
+            if (data.user.user_type === "employee") {
+              // Important: store employee_id for attendance calendar & clock in/out
+              localStorage.setItem("employee_id", data.user.user_id);
+              localStorage.setItem(
+                "employee_id_number",
+                data.user.id_number || "",
+              );
+              localStorage.setItem(
+                "employee_code",
+                data.user.employee_code || "",
+              );
+              localStorage.setItem("position", data.user.position || "");
+              localStorage.setItem("department", data.user.department || "");
+            }
+
+            // Store admin role if admin
+            if (data.user.user_type === "admin") {
+              localStorage.setItem("user_role", data.user.role || "");
+            }
+
+            localStorage.setItem("login_time", Date.now());
+
+            // Show success message
+            showLoginSuccess(
+              `Welcome back, ${data.user.full_name}! Redirecting...`,
+            );
+
+            // Redirect after delay
+            setTimeout(() => {
+              const redirectUrl =
+                data.redirect_to ||
+                (data.user.user_type === "admin"
+                  ? "employer/dashboard/dashboard.html"
+                  : "employee/dashboard/dashboard.html");
+
+              console.log("Redirecting to:", redirectUrl);
+              window.location.href = redirectUrl;
+            }, 1500);
+          } else {
+            console.log("Login failed:", data.message);
+            showLoginError(data.message || "Invalid login credentials.");
+          }
+        } catch (error) {
+          console.error("Login error:", error);
+          showLoginError(
+            "Network error. Please check your connection and try again.",
+          );
+        } finally {
+          setButtonLoading(false);
+        }
+      }
+
+      // ===== Helper Functions =====
+      function validateIdentifier(identifier) {
+        // Check if it's an email or ID number
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const idNumberRegex = /^\d{13}$/; // South African ID numbers are 13 digits
+
+        if (emailRegex.test(identifier)) {
+          return "email";
+        } else if (idNumberRegex.test(identifier)) {
+          return "id_number";
+        } else {
+          return null;
+        }
+      }
+
+      // Check if user is logged in by verifying PHP session
+      async function checkUserLoggedIn() {
+        try {
+          const response = await fetch("Php/login.php?action=check");
+          const data = await response.json();
+
+          if (data.success && data.logged_in && data.user) {
+            // Update localStorage with fresh user data
+            localStorage.setItem("user_email", data.user.email);
+            localStorage.setItem("user_name", data.user.full_name);
+            localStorage.setItem("user_type", data.user.user_type);
+            localStorage.setItem("user_id", data.user.user_id);
+            localStorage.setItem("user_role", data.user.role || "");
+
+            // Store additional employee info if available
+            if (data.user.user_type === "employee") {
+              // Important: store employee_id for attendance calendar & clock in/out
+              localStorage.setItem("employee_id", data.user.user_id);
+              localStorage.setItem(
+                "employee_id_number",
+                data.user.id_number || "",
+              );
+              localStorage.setItem(
+                "employee_code",
+                data.user.employee_code || "",
+              );
+              localStorage.setItem("position", data.user.position || "");
+              localStorage.setItem("department", data.user.department || "");
+            }
+
+            return data.user;
+          }
+          return null;
+        } catch (error) {
+          console.error("Check login error:", error);
+          return null;
+        }
+      }
+
+      // Simplified logout function
+      async function logoutUser() {
+        try {
+          await fetch("Php/logout.php", { credentials: "include" });
+          await fetch("Php/login.php?action=logout");
+        } catch (error) {
+          console.error("Logout error:", error);
+        }
+
+        // Clear all storage
+        localStorage.clear();
+        sessionStorage.clear();
+
+        // Redirect to login
+        window.location.href = "index.html";
+      }
+
+      // Clear user storage (for consistency)
+      function clearUserStorage() {
+        localStorage.clear();
+        sessionStorage.clear();
+      }
+
+      // Redirect function
+      function redirectToDashboard(userType) {
+        console.log("Redirecting user type:", userType);
+        if (userType === "admin") {
+          window.location.href = "employer/dashboard/dashboard.html";
+        } else if (userType === "employee") {
+          window.location.href = "employee/dashboard/dashboard.html";
+        } else {
+          window.location.href = "index.html";
+        }
+      }
+
+      // ===== Initialization =====
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM loaded, login page ready");
+        // We no longer auto-redirect based on existing session.
+        // User must explicitly log in on this page.
+      });
+
+      async function checkAuthStatus() {
+        // Allow ?logout in URL to force logout first
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('logout')) {
+          console.log("Logout requested via URL parameter");
+          try {
+            await fetch("Php/logout.php", { credentials: "include" });
+            await fetch("Php/login.php?action=logout");
+          } catch(e) {}
+          // Clear all storage
+          localStorage.clear();
+          sessionStorage.clear();
+          // Remove ?logout from URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+          console.log("Logged out successfully, showing login form");
+          return;
+        }
+
+        console.log("Checking authentication status...");
+        const user = await checkUserLoggedIn();
+
+        if (user) {
+          console.log("User already authenticated, redirecting...");
+          showLoginSuccess(`Welcome back, ${user.full_name}!`);
+
+          // Small delay before redirect
+          setTimeout(() => {
+            redirectToDashboard(user.user_type);
+          }, 1000);
+        } else {
+          console.log("User not authenticated or session expired");
+        }
+      }
+
+      // ===== Functions for use on other pages =====
+      // Add this to your dashboard pages to check authentication
+      async function protectPage() {
+        const user = await checkUserLoggedIn();
+
+        if (!user) {
+          // User is not logged in, redirect to login
+          console.log("User not authenticated, redirecting to login...");
+          showNotification("Please log in to access this page", "error");
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 2000);
+          return null;
+        }
+
+        return user;
+      }
+
+      // Get current user data
+      function getCurrentUser() {
+        return {
+          id: localStorage.getItem("user_id") || "",
+          email: localStorage.getItem("user_email") || "",
+          name: localStorage.getItem("user_name") || "",
+          type: localStorage.getItem("user_type") || "",
+          role: localStorage.getItem("user_role") || "",
+          id_number: localStorage.getItem("employee_id_number") || "",
+          employee_code: localStorage.getItem("employee_code") || "",
+          position: localStorage.getItem("position") || "",
+          department: localStorage.getItem("department") || "",
+        };
+      }
+
+      // Check session age (optional)
+      function checkSessionAge() {
+        const loginTime = localStorage.getItem("login_time");
+        if (!loginTime) return true;
+
+        const now = Date.now();
+        const age = now - parseInt(loginTime);
+        const maxAge = 8 * 60 * 60 * 1000; // 8 hours
+
+        if (age > maxAge) {
+          console.log("Session expired based on localStorage");
+          return false;
+        }
+
+        return true;
+      }
+
+      // Function to check if user is admin
+      function isAdmin() {
+        const userType = localStorage.getItem("user_type");
+        const userRole = localStorage.getItem("user_role");
+        return userType === "admin" || userRole?.includes("admin");
+      }
+
+      // Function to check specific admin role
+      function hasRole(requiredRole) {
+        const userRole = localStorage.getItem("user_role");
+        return userRole === requiredRole;
+      }
+    </script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+/* Asset modals — bulletproof layout: header + scrollable body + always-visible footer */
+
+.asset-modal-overlay {
+    z-index: 999999 !important;
+}
+
+/* Modal card: hidden overflow forces flex children to stay within bounds */
+.asset-modal-box {
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.dark .asset-modal-box {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Scrollable body inside forms — MUST scroll, not push footer away */
+.modal-scroll-body {
+    overflow-y: auto;
+    max-height: calc(100vh - 220px); /* header ~56px + footer ~64px + outer padding ~100px */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Visible scrollbar */
+.modal-scroll-body::-webkit-scrollbar {
+    width: 8px;
+}
+.modal-scroll-body::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 8px;
+    margin: 4px 0;
+}
+.modal-scroll-body::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 8px;
+    border: 2px solid #f1f5f9;
+}
+.modal-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+.dark .modal-scroll-body::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+.dark .modal-scroll-body::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-color: #1e293b;
+}
+.dark .modal-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* Footer: always stuck at bottom, never hidden */
+.modal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+    background: inherit;
+}
+.dark .modal-footer {
+    border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Calm focus ring on inputs */
+.asset-modal-overlay input:focus,
+.asset-modal-overlay select:focus,
+.asset-modal-overlay textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    border-color: #3b82f6;
+}
+.dark .asset-modal-overlay input:focus,
+.dark .asset-modal-overlay select:focus,
+.dark .asset-modal-overlay textarea:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    border-color: #60a5fa;
+}

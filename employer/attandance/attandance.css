@@ -1,0 +1,296 @@
+.legend-late {
+  background-color: #f59e0b;
+}
+
+.legend-half-day {
+  background-color: #ec4899;
+}
+
+
+      /* Modal Size Classes */
+      .modal-fixed-size {
+        max-width: 800px !important;
+        max-height: 90vh !important;
+        width: 100%;
+      }
+
+      .modal-alert-size {
+        max-width: 500px !important;
+        max-height: 90vh !important;
+        width: 100%;
+      }
+
+      /* Make modal content scrollable */
+      .modal-content-scrollable {
+        max-height: calc(90vh - 12rem);
+        overflow-y: auto;
+      }
+
+      /* Employee Checkbox Grid */
+      .employee-checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 0.5rem;
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        background: #f8fafc;
+      }
+
+      .dark .employee-checkbox-grid {
+        background: #1f2937;
+        border-color: #374151;
+      }
+
+      .employee-checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        transition: background-color 0.2s;
+      }
+
+      .employee-checkbox-item:hover {
+        background-color: #f3f4f6;
+      }
+
+      .dark .employee-checkbox-item:hover {
+        background-color: #374151;
+      }
+
+      /* Filter Section Styles */
+      .filter-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .filter-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1rem;
+      }
+
+      .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+      }
+
+      @media (max-width: 768px) {
+        .filter-form {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 0.5rem;
+      }
+
+      .form-input,
+      .form-select {
+        padding: 0.625rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+
+      .form-input:focus,
+      .form-select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .search-btn {
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .search-btn:hover {
+        background-color: #2563eb;
+      }
+
+      /* Calendar Container Styles */
+      .calendar-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        min-height: 600px;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      }
+
+      /* Attendance Status Legend */
+      .attendance-legend {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      .legend-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+      }
+
+      .legend-present {
+        background-color: #10b981;
+      }
+
+      .legend-absent {
+        background-color: #ef4444;
+      }
+
+      .legend-leave {
+        background-color: #f59e0b;
+      }
+
+      .legend-holiday {
+        background-color: #8b5cf6;
+      }
+
+      /* Custom Calendar Event Styles */
+      .custom-event-content {
+        padding: 2px 4px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+      }
+
+      .event-employee {
+        font-weight: 600;
+        margin-bottom: 1px;
+      }
+
+      .event-status {
+        font-size: 0.7rem;
+        opacity: 0.9;
+      }
+
+      /* Dark mode styles */
+      .dark .filter-section {
+        background: #1f2937;
+        border-color: #374151;
+      }
+
+      .dark .calendar-container {
+        background: #1f2937;
+        border-color: #374151;
+      }
+
+      /* Main Calendar Wrapper */
+      #calendar {
+        width: 100%;
+        height: 600px;
+        margin: 0 auto;
+      }
+
+      /* Button styles */
+      .btn-primary {
+        background-color: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .btn-primary:hover {
+        background-color: #2563eb;
+      }
+
+      .btn-success {
+        background-color: #10b981;
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .btn-success:hover {
+        background-color: #059669;
+      }
+
+      .btn-secondary {
+        background-color: #6b7280;
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .btn-secondary:hover {
+        background-color: #4b5563;
+      }
+
+      /* Loading state */
+      .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        border-radius: 0.75rem;
+      }
+
+      .dark .loading-overlay {
+        background: rgba(0, 0, 0, 0.8);
+      }
+
+      /* Error state */
+      .error-state {
+        text-align: center;
+        padding: 3rem;
+        color: #ef4444;
+      }
+
+      .error-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }

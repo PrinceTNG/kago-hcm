@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request Account Access | Kago HC - TNG Solutions</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Custom styles for the access request form */
+      .access-request-header {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+      }
+
+      .access-form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .form-section {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .required-field::after {
+        content: " *";
+        color: #ef4444;
+      }
+
+      .submit-btn {
+        background: #3b82f6;
+        color: white;
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .submit-btn:hover {
+        background: #2563eb;
+      }
+
+      .success-message {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: none;
+      }
+
+      .error-message {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: none;
+      }
+
+      /* Dark mode support */
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #111827;
+          color: #f9fafb;
+        }
+
+        .form-section {
+          background: #1f2937;
+        }
+
+        .form-label {
+          color: #e5e7eb;
+        }
+
+        .form-input {
+          background: #374151;
+          border-color: #4b5563;
+          color: #f9fafb;
+        }
+
+        .form-input:focus {
+          border-color: #3b82f6;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Page Content Start ===== -->
+    <div class="access-form-container">
+      <!-- Header Section -->
+      <div class="access-request-header">
+        <div style="text-align: center">
+          <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 1rem">
+            Request Kago HC Account Access
+          </h1>
+          <p style="font-size: 1.125rem; opacity: 0.9">
+            Can't access your account? Fill out this form and we'll help you
+            regain access.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Messages -->
+      <div id="successMessage" class="success-message">
+        Your access request has been submitted successfully! You'll receive a
+        confirmation email shortly.
+      </div>
+
+      <div id="errorMessage" class="error-message">
+        There was an error submitting your request. Please try again or contact
+        support directly.
+      </div>
+
+      <!-- Access Request Form -->
+      <form
+        id="accessRequestForm"
+        action="send-access-request.php"
+        method="POST"
+      >
+        <!-- Personal Information Section -->
+        <div class="form-section">
+          <h2
+            style="
+              font-size: 1.25rem;
+              font-weight: 600;
+              margin-bottom: 1.5rem;
+              color: inherit;
+            "
+          >
+            Personal Information
+          </h2>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 1rem;
+              margin-bottom: 1rem;
+            "
+          >
+            <div class="form-group">
+              <label class="form-label required-field">First Name</label>
+              <input
+                type="text"
+                name="first_name"
+                class="form-input"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required-field">Last Name</label>
+              <input type="text" name="last_name" class="form-input" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required-field">Email Address</label>
+            <input type="email" name="email" class="form-input" required />
+            <small
+              style="
+                color: #6b7280;
+                font-size: 0.875rem;
+                margin-top: 0.25rem;
+                display: block;
+              "
+            >
+              We'll send confirmation and updates to this email
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input
+              type="tel"
+              name="phone"
+              class="form-input"
+              placeholder="+27 11 123 4567"
+            />
+          </div>
+        </div>
+
+        <!-- Company & Employment Information -->
+        <div class="form-section">
+          <h2
+            style="
+              font-size: 1.25rem;
+              font-weight: 600;
+              margin-bottom: 1.5rem;
+              color: inherit;
+            "
+          >
+            Company & Employment Information
+          </h2>
+
+          <div class="form-group">
+            <label class="form-label required-field"
+              >Company/Organization Name</label
+            >
+            <input type="text" name="company" class="form-input" required />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem">
+            <div class="form-group">
+              <label class="form-label required-field"
+                >Employee ID / IR Number</label
+              >
+              <input
+                type="text"
+                name="employee_id"
+                class="form-input"
+                required
+              />
+              <small
+                style="
+                  color: #6b7280;
+                  font-size: 0.875rem;
+                  margin-top: 0.25rem;
+                  display: block;
+                "
+              >
+                Your company-issued employee number
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label required-field"
+                >South African ID Number</label
+              >
+              <input
+                type="text"
+                name="id_number"
+                class="form-input"
+                required
+                pattern="[0-9]{13}"
+                title="Please enter a valid 13-digit South African ID number"
+              />
+              <small
+                style="
+                  color: #6b7280;
+                  font-size: 0.875rem;
+                  margin-top: 0.25rem;
+                  display: block;
+                "
+              >
+                13-digit South African ID
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <select name="department" class="form-input">
+              <option value="">Select Department</option>
+              <option value="hr">Human Resources</option>
+              <option value="finance">Finance</option>
+              <option value="it">IT</option>
+              <option value="operations">Operations</option>
+              <option value="sales">Sales</option>
+              <option value="marketing">Marketing</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Access Issues Section -->
+        <div class="form-section">
+          <h2
+            style="
+              font-size: 1.25rem;
+              font-weight: 600;
+              margin-bottom: 1.5rem;
+              color: inherit;
+            "
+          >
+            Access Issue Details
+          </h2>
+
+          <div class="form-group">
+            <label class="form-label required-field"
+              >What type of access issue are you experiencing?</label
+            >
+            <select name="issue_type" class="form-input" required>
+              <option value="">Select Issue Type</option>
+              <option value="forgot_password">Forgot Password</option>
+              <option value="account_locked">Account Locked</option>
+              <option value="no_access">No Access Granted</option>
+              <option value="login_error">Login Error/Technical Issue</option>
+              <option value="other">Other Issue</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required-field"
+              >Describe your access issue</label
+            >
+            <textarea
+              name="issue_description"
+              class="form-input"
+              rows="4"
+              required
+              placeholder="Please describe what happens when you try to access your account, any error messages you see, and when this issue started."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">When do you need access?</label>
+            <select name="urgency" class="form-input">
+              <option value="normal">Normal (Within 24-48 hours)</option>
+              <option value="urgent">Urgent (Within 4-8 hours)</option>
+              <option value="emergency">
+                Emergency (Immediate attention required)
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="form-section">
+          <h2
+            style="
+              font-size: 1.25rem;
+              font-weight: 600;
+              margin-bottom: 1.5rem;
+              color: inherit;
+            "
+          >
+            Additional Information
+          </h2>
+
+          <div class="form-group">
+            <label class="form-label"
+              >Any additional information that might help us verify your
+              identity?</label
+            >
+            <textarea
+              name="additional_info"
+              class="form-input"
+              rows="3"
+              placeholder="e.g., Previous email addresses used, last successful login date, manager's name, etc."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: flex-start; gap: 0.5rem">
+              <input
+                type="checkbox"
+                name="terms"
+                required
+                style="margin-top: 0.25rem"
+              />
+              <span style="font-size: 0.875rem; color: inherit">
+                I confirm that the information provided is accurate and that I
+                am requesting access to the Kago HC system as an authorized
+                employee of the organization mentioned above. I understand that
+                TNG Solutions will verify this information with my company
+                before granting access.
+              </span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: flex-start; gap: 0.5rem">
+              <input
+                type="checkbox"
+                name="contact_consent"
+                required
+                style="margin-top: 0.25rem"
+              />
+              <span style="font-size: 0.875rem; color: inherit">
+                I consent to TNG Solutions contacting me and my organization to
+                verify my identity and process this access request.
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Section -->
+        <div class="form-section" style="text-align: center">
+          <button type="submit" class="submit-btn">
+            Submit Access Request
+          </button>
+          <p style="margin-top: 1rem; font-size: 0.875rem; color: #6b7280">
+            By submitting this form, you agree to our
+            <a href="#" style="color: #3b82f6; text-decoration: none"
+              >Privacy Policy</a
+            >
+            and
+            <a href="#" style="color: #3b82f6; text-decoration: none"
+              >Terms of Service</a
+            >.
+          </p>
+          <p style="margin-top: 0.5rem; font-size: 0.875rem; color: #6b7280">
+            Average processing time: 2-4 business hours during office hours
+            (Mon-Fri, 8am-5pm SAST)
+          </p>
+        </div>
+      </form>
+
+      <!-- Contact Information -->
+      <div class="form-section" style="text-align: center">
+        <h3
+          style="
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: inherit;
+          "
+        >
+          Need Immediate Assistance?
+        </h3>
+        <p style="margin-bottom: 1rem">Contact TNG Solutions Support:</p>
+        <div
+          style="
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+          "
+        >
+          <div>
+            <strong>Email:</strong><br />
+            <a
+              href="mailto:support@tngsolutions.co.za"
+              style="color: #3b82f6; text-decoration: none"
+            >
+              support@tngsolutions.co.za
+            </a>
+          </div>
+          <div>
+            <strong>Phone:</strong><br />
+            <a
+              href="tel:+27114567890"
+              style="color: #3b82f6; text-decoration: none"
+            >
+              +27 11 456 7890
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ===== Page Content End ===== -->
+
+    <!-- JavaScript for form handling -->
+    <script>
+      document
+        .getElementById("accessRequestForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          // Show loading state
+          const submitBtn = this.querySelector(".submit-btn");
+          const originalText = submitBtn.textContent;
+          submitBtn.textContent = "Submitting...";
+          submitBtn.disabled = true;
+
+          // Hide any previous messages
+          document.getElementById("successMessage").style.display = "none";
+          document.getElementById("errorMessage").style.display = "none";
+
+          // Submit form via AJAX
+          const formData = new FormData(this);
+
+          fetch(this.action, {
+            method: "POST",
+            body: formData,
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                // Show success message
+                document.getElementById("successMessage").style.display =
+                  "block";
+                document.getElementById("accessRequestForm").reset();
+                // Scroll to success message
+                document
+                  .getElementById("successMessage")
+                  .scrollIntoView({ behavior: "smooth" });
+              } else {
+                // Show error message
+                document.getElementById("errorMessage").textContent =
+                  data.message || "There was an error submitting your request.";
+                document.getElementById("errorMessage").style.display = "block";
+                document
+                  .getElementById("errorMessage")
+                  .scrollIntoView({ behavior: "smooth" });
+              }
+            })
+            .catch((error) => {
+              document.getElementById("errorMessage").textContent =
+                "Network error. Please try again.";
+              document.getElementById("errorMessage").style.display = "block";
+              document
+                .getElementById("errorMessage")
+                .scrollIntoView({ behavior: "smooth" });
+            })
+            .finally(() => {
+              // Reset button
+              submitBtn.textContent = originalText;
+              submitBtn.disabled = false;
+            });
+        });
+
+      // ID number validation
+      document
+        .querySelector('input[name="id_number"]')
+        .addEventListener("blur", function (e) {
+          const id = e.target.value.replace(/\D/g, "");
+          if (id.length === 13) {
+            // Basic SA ID validation (checksum)
+            const digits = id.split("").map(Number);
+            let sum = 0;
+            for (let i = 0; i < 12; i++) {
+              sum += digits[i] * (i % 2 === 0 ? 1 : 2);
+            }
+            const checksum = (10 - (sum % 10)) % 10;
+
+            if (checksum !== digits[12]) {
+              alert(
+                "Please check your ID number. The verification digit appears to be incorrect.",
+              );
+              e.target.focus();
+            }
+          } else if (id.length > 0 && id.length !== 13) {
+            alert("South African ID numbers must be 13 digits long.");
+            e.target.focus();
+          }
+        });
+    </script>
+    <script src="bundle.js"></script>
+  </body>
+</html>

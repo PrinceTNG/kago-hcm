@@ -1,0 +1,131 @@
+PAYE TAX GUIDE 2024
+Document ID: TL001
+Version: v4.2
+Published: January 20, 2024
+
+=================================================================
+
+SCOPE OF PAYROLL INCOME TAX
+
+This guide explains Pay-As-You-Earn (PAYE) tax obligations for employers and 
+employees in South Africa for the 2023/2024 tax year.
+
+TAX CALCULATIONS
+
+Personal Income Tax Rates 2024:
+- R1 - R95,750: 18%
+- R95,751 - R237,100: 25%
+- R237,101 - R369,688: 30%
+- R369,689 - R513,200: 35%
+- R513,201 - R672,700: 38%
+- R672,701 - R1,353,600: 40%
+- R1,353,601+: 45%
+
+Tax Brackets subject to indexation.
+
+REBATES AND ALLOWANCES
+
+Primary Rebate 2024: R16,425
+Additional Rebates:
+- Employment income: Up to R9,200
+- Medical expenses: Up to R3,600
+
+PAYE ADMINISTRATION
+
+Employer Responsibilities:
+1. Register with SARS for PAYE
+2. Deduct correct tax from employees
+3. Submit monthly returns (PAYE034)
+4. Issue payslips with tax details
+5. Maintain payroll records
+6. Annual reconciliation
+
+Employee Responsibilities:
+1. Provide tax number at employment
+2. Update tax directives with employer
+3. Submit annual tax returns if required
+4. Report additional income sources
+
+PAYMENT SCHEDULES
+
+Monthly PAYE payments due:
+- By 7th of following month
+- Large employers: Earlier deadlines apply
+- Penalties for late payment: 5% to 15%
+
+EXEMPTIONS AND EXCLUSIONS
+
+Non-taxable income includes:
+- Government grants
+- Certain disability benefits
+- Employer-paid insurance premiums
+- Legitimate employment benefits
+
+DEDUCTIBLE EXPENSES
+
+Personal deductions:
+- Medical contributions
+- Retirement annuities
+- Education costs (certain)
+- Donations (charitable)
+
+SUBMISSION REQUIREMENTS
+
+PAYE034 Form - Monthly deductions and payments
+IRP6/IR5 - Tax certificates for employees
+Annual reconciliation - By end of tax year
+
+SARS CONTACT DETAILS
+
+SARS Employer Services: 012 428 1000
+Email: info@sars.gov.za
+Website: www.sars.gov.za
+
+PENALTIES AND INTEREST
+
+Late Payment:
+- First 30 days: 5%
+- 31-60 days: 10%
+- 61+ days: 15%
+
+Non-submission: Up to 25% penalty
+
+UPDATES FOR 2024
+
+- New minimum tax brackets
+- Enhanced reporting requirements
+- Digital submission mandatory
+- Real-time information system (RTIS) preparation
+
+FREQUENTLY ASKED QUESTIONS
+
+Q: When must PAYE be submitted?
+A: By the 7th of the following month for normal employers
+
+Q: What if employee claims tax exemptions?
+A: Employer must apply declared exemption rates
+
+Q: Can I adjust previous months?
+A: Yes, through reconciliation process
+
+COMPLIANCE CHECKLIST
+
+□ SARS registration current
+□ Correct tax rates applied
+□ Monthly returns submitted
+□ Payments made on time
+□ Payslips issued to employees
+□ Records maintained (6 years)
+□ Annual reconciliation completed
+
+DISCLAIMER
+
+Tax regulations change regularly. This guide reflects 2024 rates and is for 
+informational purposes only. Consult a tax professional for specific advice.
+
+Contact Professional Tax Advisors
+Department of Revenue or Licensed Tax Practitioners
+
+Next Update: 2025 Tax Guide
+
+=================================================================

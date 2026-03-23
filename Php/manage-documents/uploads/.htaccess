@@ -1,0 +1,14 @@
+# Prevent direct access to uploads folder
+Order Deny,Allow
+Deny from all
+
+# Allow access only from our domain (adjust as needed)
+<FilesMatch "\.(pdf|doc|docx|zip)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Prevent PHP execution
+<Files *.php>
+    Deny from all
+</Files>

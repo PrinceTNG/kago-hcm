@@ -1,0 +1,607 @@
+
+      /* Add x-cloak style */
+      [x-cloak] {
+        display: none !important;
+      }
+
+      /* New styles for meeting management */
+      .meeting-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .meeting-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+      }
+
+      .meeting-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      .dark .meeting-card:hover {
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      }
+
+      .meeting-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .meeting-status.live {
+        background-color: #dcfce7;
+        color: #166534;
+      }
+
+      .dark .meeting-status.live {
+        background-color: #14532d;
+        color: #bbf7d0;
+      }
+
+      .meeting-status.upcoming {
+        background-color: #dbeafe;
+        color: #1e40af;
+      }
+
+      .dark .meeting-status.upcoming {
+        background-color: #1e3a8a;
+        color: #93c5fd;
+      }
+
+      .meeting-status.ended {
+        background-color: #f3f4f6;
+        color: #4b5563;
+      }
+
+      .dark .meeting-status.ended {
+        background-color: #374151;
+        color: #d1d5db;
+      }
+
+      /* Jitsi Container */
+      #jitsi-container {
+        width: 100%;
+        height: 600px;
+        background: #1f2937;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        margin-bottom: 1rem;
+      }
+
+      .jitsi-controls {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.95);
+        padding: 1rem 2rem;
+        border-radius: 9999px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        z-index: 50;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .dark .jitsi-controls {
+        background: rgba(31, 41, 55, 0.95);
+      }
+
+      .jitsi-control-btn {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .jitsi-control-btn:hover {
+        transform: scale(1.1);
+      }
+
+      .jitsi-control-btn.mute {
+        background: #ef4444;
+        color: white;
+      }
+
+      .jitsi-control-btn.mute.active {
+        background: #10b981;
+      }
+
+      .jitsi-control-btn.video {
+        background: #3b82f6;
+        color: white;
+      }
+
+      .jitsi-control-btn.video.active {
+        background: #10b981;
+      }
+
+      .jitsi-control-btn.end {
+        background: #ef4444;
+        color: white;
+      }
+
+      .jitsi-control-btn.chat {
+        background: #8b5cf6;
+        color: white;
+      }
+
+      .jitsi-control-btn.recording {
+        background: #f59e0b;
+        color: white;
+      }
+
+      .jitsi-control-btn.participants {
+        background: #10b981;
+        color: white;
+      }
+
+      .jitsi-control-btn.settings {
+        background: #6b7280;
+        color: white;
+      }
+
+      .participants-panel {
+        position: fixed;
+        right: 2rem;
+        top: 10rem;
+        width: 300px;
+        height: 400px;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        z-index: 100;
+      }
+
+      .dark .participants-panel {
+        background: #1f2937;
+      }
+
+      .participants-header {
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 600;
+        color: #111827;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .dark .participants-header {
+        border-bottom-color: #374151;
+        color: #f9fafb;
+      }
+
+      .participants-list {
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+      }
+
+      .participant-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem;
+        margin-bottom: 0.5rem;
+        border-radius: 0.5rem;
+        background: #f9fafb;
+      }
+
+      .dark .participant-item {
+        background: #374151;
+      }
+
+      .participant-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+      }
+
+      .participant-info {
+        flex: 1;
+      }
+
+      .participant-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #111827;
+      }
+
+      .dark .participant-name {
+        color: #f9fafb;
+      }
+
+      .participant-status {
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+
+      .dark .participant-status {
+        color: #9ca3af;
+      }
+
+      .participant-host {
+        background: #dbeafe;
+        color: #1e40af;
+        font-size: 0.625rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+        margin-left: 0.5rem;
+      }
+
+      .dark .participant-host {
+        background: #1e3a8a;
+        color: #93c5fd;
+      }
+
+      .meeting-info-panel {
+        position: fixed;
+        left: 2rem;
+        top: 10rem;
+        width: 300px;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        z-index: 100;
+      }
+
+      .dark .meeting-info-panel {
+        background: #1f2937;
+      }
+
+      .meeting-info-content {
+        padding: 1rem;
+      }
+
+      .meeting-info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-size: 0.875rem;
+      }
+
+      .meeting-info-label {
+        color: #6b7280;
+        font-weight: 500;
+      }
+
+      .dark .meeting-info-label {
+        color: #9ca3af;
+      }
+
+      .meeting-info-value {
+        color: #111827;
+        font-weight: 600;
+      }
+
+      .dark .meeting-info-value {
+        color: #f9fafb;
+      }
+
+      .copy-invite-btn {
+        width: 100%;
+        margin-top: 1rem;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      .copy-invite-btn:hover {
+        background: #2563eb;
+      }
+
+      .transcript-item {
+        border-left: 4px solid #3b82f6;
+        padding-left: 1rem;
+      }
+
+      .dark .transcript-item {
+        border-left-color: #60a5fa;
+      }
+
+      /* MODAL STYLES - MULTI-STEP DESIGN */
+      .modal-fixed-size {
+        max-width: 800px !important;
+        max-height: 90vh !important;
+        width: 100%;
+        height: auto;
+      }
+
+      .modal-alert-size {
+        max-width: 500px !important;
+        max-height: 90vh !important;
+        width: 100%;
+      }
+
+      /* Multi-step content with fixed height - NO SCROLL WHEEL */
+      .modal-step-content {
+        min-height: 300px;
+        max-height: 400px;
+        overflow: visible !important;
+      }
+
+      /* Ensure modal container doesn't overflow */
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Force modal positioning */
+      .fixed.inset-0.z-99999 {
+        z-index: 99999 !important;
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+      }
+
+      /* Modal backdrop */
+      .modal-close-btn {
+        position: fixed !important;
+        inset: 0 !important;
+        height: 100vh !important;
+        width: 100vw !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        backdrop-filter: blur(8px) !important;
+        z-index: 99998 !important;
+      }
+
+      /* Modal container forced positioning */
+      .relative.w-full {
+        position: relative !important;
+        margin: auto !important;
+        z-index: 99999 !important;
+      }
+
+      /* Progress Steps */
+      .progress-steps {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        position: relative;
+      }
+
+      .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 16px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #e5e7eb;
+        z-index: 0;
+      }
+
+      .dark .progress-steps::before {
+        background-color: #374151;
+      }
+
+      .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .step-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+        background-color: #e5e7eb;
+        color: #6b7280;
+        border: 2px solid transparent;
+      }
+
+      .dark .step-circle {
+        background-color: #374151;
+        color: #9ca3af;
+      }
+
+      .step-circle.active {
+        background-color: #16a34a;
+        color: white;
+        border-color: #16a34a;
+      }
+
+      .step-circle.completed {
+        background-color: #16a34a;
+        color: white;
+        border-color: #16a34a;
+      }
+
+      .step-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #6b7280;
+        text-align: center;
+      }
+
+      .dark .step-label {
+        color: #9ca3af;
+      }
+
+      .step-label.active {
+        color: #16a34a;
+        font-weight: 600;
+      }
+
+      .dark .step-label.active {
+        color: #22c55e;
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        #jitsi-container {
+          height: 400px;
+        }
+
+        .jitsi-controls {
+          padding: 0.75rem 1.5rem;
+          bottom: 1rem;
+        }
+
+        .jitsi-control-btn {
+          width: 2.5rem;
+          height: 2.5rem;
+        }
+
+        .participants-panel,
+        .meeting-info-panel {
+          width: 90%;
+          right: 5%;
+          left: 5%;
+        }
+
+        /* Modal responsive fixes */
+        .modal-fixed-size {
+          margin: 1rem !important;
+          max-height: 85vh !important;
+          max-width: calc(100vw - 2rem) !important;
+        }
+        
+        .modal-alert-size {
+          margin: 1rem !important;
+          max-height: 85vh !important;
+          max-width: calc(100vw - 2rem) !important;
+        }
+
+        .modal-step-content {
+          max-height: 350px;
+        }
+
+        .p-6.lg\:p-8 {
+          padding: 1rem !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .modal-fixed-size {
+          margin: 0.5rem !important;
+          max-height: 80vh !important;
+          max-width: calc(100vw - 1rem) !important;
+          border-radius: 1rem !important;
+        }
+        
+        .modal-alert-size {
+          margin: 0.5rem !important;
+          max-height: 80vh !important;
+          max-width: calc(100vw - 1rem) !important;
+          border-radius: 1rem !important;
+        }
+
+        .modal-step-content {
+          max-height: 300px;
+        }
+
+        .grid-cols-1.lg\:grid-cols-2 {
+          grid-template-columns: 1fr !important;
+        }
+      }
+
+      /* Fix for transcript modal content */
+      .transcript-item {
+        border-left: 4px solid #3b82f6;
+        padding-left: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .dark .transcript-item {
+        border-left-color: #60a5fa;
+      }
+
+      /* Recording indicator */
+      .recording-indicator {
+        position: fixed;
+        top: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #ef4444;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        z-index: 1000;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .recording-pulse {
+        width: 8px;
+        height: 8px;
+        background: white;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* Toast notifications */
+      .toast-message {
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }

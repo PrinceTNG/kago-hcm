@@ -1,0 +1,123 @@
+      /* Support Contact Styles */
+      .support-contact {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        color: white;
+      }
+
+      .contact-methods {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .contact-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        text-align: center;
+        backdrop-filter: blur(10px);
+      }
+
+      .contact-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 1rem;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .urgent-badge {
+        background: #ef4444;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+      }
+
+      .priority-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .priority-high {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      }
+
+      .priority-medium {
+        background: #fffbeb;
+        color: #d97706;
+        border: 1px solid #fed7aa;
+      }
+
+      .priority-low {
+        background: #f0f9ff;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+      }
+
+      /* Form Status Messages */
+      .form-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        color: white;
+        display: none;
+      }
+
+      .form-error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        color: white;
+        display: none;
+      }
+
+      .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Required field indicator */
+      .required-field::after {
+        content: " *";
+        color: #ef4444;
+      }

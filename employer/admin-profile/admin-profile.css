@@ -1,0 +1,271 @@
+/* Admin Profile Specific Styles */
+
+/* ===== Edit Profile inline section ===== */
+#editProfileSection {
+  animation: editSectionSlideIn 0.35s ease-out;
+}
+@keyframes editSectionSlideIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.edit-profile-card {
+  position: relative;
+  overflow: hidden;
+}
+.edit-profile-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+}
+.dark .edit-profile-card::before {
+  background: linear-gradient(90deg, #60a5fa 0%, #818cf8 50%, #a78bfa 100%);
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.badge-super-admin {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.badge-admin {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.badge-viewer {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.stat-card {
+  background: #f9fafb;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #e5e7eb;
+}
+
+.stat-card.dark {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: #374151;
+}
+
+.last-active {
+  color: #059669;
+  font-weight: 500;
+}
+
+.activity-timeline {
+  border-left: 2px solid #e5e7eb;
+  padding-left: 1.5rem;
+  margin-left: 0.75rem;
+}
+
+.activity-timeline.dark {
+  border-left-color: #374151;
+}
+
+.activity-item {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.activity-item:before {
+  content: "";
+  position: absolute;
+  left: -1.9rem;
+  top: 0.25rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+/* Loading state */
+.loading-placeholder {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+  min-height: 1em;
+}
+
+.dark .loading-placeholder {
+  background: linear-gradient(90deg, #333 25%, #444 50%, #333 75%);
+  background-size: 200% 100%;
+}
+
+/* Notification animation */
+.notification {
+  transform: translateX(100%);
+  opacity: 0;
+  transition:
+    transform 0.3s ease-out,
+    opacity 0.3s ease-out;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+
+
+
+/* Permissions Styling */
+.permission-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.permission-status {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+}
+
+.permission-status.active {
+  background-color: #10b981;
+  color: white;
+}
+
+.permission-status.inactive {
+  background-color: #9ca3af;
+  color: white;
+}
+
+.admin-management-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-management-table th {
+  text-align: left;
+  padding: 12px;
+  background-color: #f9fafb;
+  font-weight: 600;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.admin-management-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Dark mode styles */
+@media (prefers-color-scheme: dark) {
+  .permission-status.active {
+    background-color: #059669;
+  }
+  
+  .permission-status.inactive {
+    background-color: #4b5563;
+  }
+  
+  .admin-management-table th {
+    background-color: #1f2937;
+    border-bottom-color: #374151;
+  }
+  
+  .admin-management-table td {
+    border-bottom-color: #374151;
+  }
+}
+
+/* Role badges */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-badge.super-admin {
+  background-color: #f3e8ff;
+  color: #7c3aed;
+}
+
+.role-badge.hr-admin {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.role-badge.payroll-admin {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.role-badge.viewer {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+/* Dark mode role badges */
+@media (prefers-color-scheme: dark) {
+  .role-badge.super-admin {
+    background-color: #4c1d95;
+    color: #c4b5fd;
+  }
+  
+  .role-badge.hr-admin {
+    background-color: #1e3a8a;
+    color: #93c5fd;
+  }
+  
+  .role-badge.payroll-admin {
+    background-color: #14532d;
+    color: #86efac;
+  }
+  
+  .role-badge.viewer {
+    background-color: #374151;
+    color: #9ca3af;
+  }
+}
+
+/* Loading placeholders */
+.loading-placeholder {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

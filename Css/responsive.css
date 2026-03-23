@@ -1,0 +1,806 @@
+/**
+ * build12 - Mobile responsive overrides
+ * Include this after your main stylesheet site-wide for consistent mobile UX.
+ */
+
+/* ---------------------------------------------------------------------------
+   Base: viewport, touch, safe areas
+----------------------------------------------------------------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Safe area for notched devices */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Layout: main content and containers
+----------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .container-grid,
+  .container,
+  main .mx-auto,
+  [class*="max-w-"] {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .container-grid,
+  .container,
+  main .mx-auto {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sidebar: ensure off-canvas on small screens (backup for Tailwind)
+----------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .sidebar.open,
+  .sidebar[class*="translate-x-0"] {
+    transform: translateX(0);
+  }
+  /* Overlay when sidebar open */
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 9998;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Tables: horizontal scroll on mobile
+----------------------------------------------------------------------------- */
+.table-container,
+.data-table-wrapper,
+[style*="overflow-x: auto"] {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .data-table,
+  table.data-table,
+  table[class*="data-table"] {
+    min-width: 600px; /* keep readable; scroll horizontally */
+  }
+  .table-container {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Forms: full width and touch-friendly on mobile
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  input.form-input,
+  select.form-input,
+  textarea.form-input,
+  .form-input,
+  input[class*="form-input"],
+  select[class*="form-input"] {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px; /* avoids zoom on iOS */
+  }
+  .form-group,
+  .form-group label + div {
+    width: 100%;
+  }
+  .grid-cols-2,
+  .lg\:grid-cols-2,
+  [class*="grid-cols-2"] {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons: minimum touch target 44x44px
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-success,
+  .btn-danger,
+  button[class*="btn"],
+  a[class*="btn"]:not(.btn-icon) {
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cards and panels: stack and full width
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .grid.grid-cols-1.gap-6.lg\:grid-cols-2,
+  .grid.lg\:grid-cols-2,
+  .grid.xl\:grid-cols-3,
+  .grid.xl\:grid-cols-4 {
+    grid-template-columns: 1fr;
+  }
+  .flex.gap-4.lg\:flex-row,
+  .flex.lg\:flex-row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 639px) {
+  .card,
+  .p-6,
+  [class*="rounded-xl"].p-6 {
+    padding: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Typography: scale down on small screens
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  h1, .text-3xl, .text-2xl {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+  h2, .text-2xl {
+    font-size: 1.25rem;
+  }
+  .text-xl {
+    font-size: 1.125rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Header / top bar: compact on mobile
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  header .flex.w-full,
+  [class*="header"] .flex {
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem;
+  }
+  .search-form input,
+  input[placeholder*="Search"] {
+    max-width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Modals and dropdowns: full width on mobile
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .modal-fixed-size,
+  .modal-alert-size,
+  [class*="modal"][class*="max-w"] {
+    max-width: 100% !important;
+    margin: 0.5rem;
+    max-height: calc(100vh - 1rem);
+  }
+  [class*="dropdown"] {
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    max-width: calc(100vw - 1rem);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Login / index: form and card
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .login-card,
+  [class*="login"],
+  .rounded-2xl.border.border-gray-200 {
+    margin: 0.75rem;
+    padding: 1.25rem;
+  }
+  .notification {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utility: hide on mobile / show on mobile
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .hide-mobile {
+    display: none !important;
+  }
+  .show-mobile {
+    display: block !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .show-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hide-mobile {
+    display: block !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Enhanced Mobile Responsive Styles
+----------------------------------------------------------------------------- */
+
+/* Mobile-first: Base styles for all screen sizes */
+* {
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------------------
+   Navigation & Header Improvements
+----------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  /* Ensure header is sticky and doesn't overflow */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+  }
+  
+  /* Mobile menu button spacing */
+  button[class*="hamburger"],
+  button[class*="menu-toggle"],
+  button[aria-label*="menu"],
+  button[aria-label*="Menu"] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+  }
+  
+  /* Search bar full width on mobile */
+  header input[type="search"],
+  header input[placeholder*="Search"],
+  header input[placeholder*="search"] {
+    width: 100%;
+    max-width: 100%;
+    margin: 0.5rem 0;
+  }
+  
+  /* User dropdown full width on mobile */
+  header [class*="dropdown"],
+  header [x-data*="dropdown"] {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sidebar Enhancements
+----------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  /* Sidebar overlay */
+  .sidebar-overlay,
+  [class*="sidebar-overlay"] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9997;
+    backdrop-filter: blur(2px);
+  }
+  
+  /* Sidebar width on mobile */
+  .sidebar {
+    width: 280px !important;
+    max-width: 85vw;
+    z-index: 9999;
+  }
+  
+  /* Close sidebar when clicking overlay */
+  .sidebar-overlay.active {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Content Area & Main Layout
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Main content padding */
+  main,
+  [role="main"],
+  .main-content {
+    padding: 0.75rem;
+  }
+  
+  /* Page titles */
+  h1.page-title,
+  .page-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* Breadcrumbs wrap */
+  nav[aria-label="breadcrumb"],
+  [class*="breadcrumb"] {
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Tables: Enhanced Mobile Support
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Table wrapper with scroll indicator */
+  .table-container::after {
+    content: '→';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    color: rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  /* Table cells padding */
+  table td,
+  table th {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  
+  /* Responsive table - card view option */
+  @media (max-width: 639px) {
+    .table-responsive-cards {
+      display: block;
+    }
+    
+    .table-responsive-cards thead {
+      display: none;
+    }
+    
+    .table-responsive-cards tbody,
+    .table-responsive-cards tr {
+      display: block;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      padding: 1rem;
+    }
+    
+    .table-responsive-cards td {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border: none;
+    }
+    
+    .table-responsive-cards td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      margin-right: 1rem;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Forms: Enhanced Mobile Experience
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Form groups stack vertically */
+  .form-group,
+  [class*="form-group"] {
+    margin-bottom: 1rem;
+  }
+  
+  /* Labels above inputs */
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  
+  /* Input groups */
+  .input-group {
+    flex-direction: column;
+  }
+  
+  .input-group > * {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* File inputs */
+  input[type="file"] {
+    width: 100%;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Date inputs */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Textareas */
+  textarea {
+    min-height: 120px;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Select dropdowns */
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons: Touch-Friendly Sizing
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Button groups stack vertically */
+  .btn-group,
+  [class*="btn-group"],
+  .flex.gap-2 button,
+  .flex.gap-3 button {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Icon buttons maintain size */
+  button.btn-icon,
+  .btn-icon,
+  button[class*="icon"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  /* Full width buttons on mobile */
+  .btn-block,
+  button[class*="btn-block"],
+  .w-full button {
+    width: 100%;
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cards & Panels: Mobile Optimization
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Card spacing */
+  .card + .card,
+  [class*="card"] + [class*="card"] {
+    margin-top: 1rem;
+  }
+  
+  /* Card headers */
+  .card-header,
+  [class*="card-header"] {
+    padding: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  /* Card actions */
+  .card-actions,
+  [class*="card-actions"] {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  /* Stats cards */
+  .stat-card,
+  [class*="stat"] {
+    margin-bottom: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Modals: Full Mobile Optimization
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Modal container */
+  [x-show][class*="modal"],
+  .modal,
+  [class*="fixed"][class*="inset-0"][class*="z-"] {
+    padding: 0.5rem;
+    align-items: flex-start;
+    padding-top: 1rem;
+  }
+  
+  /* Modal content */
+  .modal-content,
+  [class*="modal"][class*="rounded"] {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Modal header */
+  .modal-header,
+  [class*="modal-header"] {
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    background: inherit;
+    z-index: 1;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  /* Modal body */
+  .modal-body,
+  [class*="modal-body"] {
+    padding: 1rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+  }
+  
+  /* Modal footer */
+  .modal-footer,
+  [class*="modal-footer"] {
+    padding: 1rem;
+    position: sticky;
+    bottom: 0;
+    background: inherit;
+    border-top: 1px solid #e5e7eb;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+  
+  .modal-footer button {
+    width: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dropdowns & Menus
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Dropdown menus */
+  [x-show][class*="dropdown"],
+  [class*="dropdown-menu"],
+  [role="menu"] {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  
+  /* Menu items */
+  [role="menuitem"],
+  [class*="menu-item"] {
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Images & Media
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Responsive images */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  
+  /* Video containers */
+  .video-container,
+  iframe[src*="youtube"],
+  iframe[src*="vimeo"] {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  
+  /* Avatar sizes */
+  .avatar,
+  [class*="avatar"] {
+    max-width: 60px;
+    max-height: 60px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Typography: Mobile Readability
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Body text */
+  body {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  
+  /* Headings */
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: 1.125rem; }
+  h5, h6 { font-size: 1rem; }
+  
+  /* Small text */
+  small,
+  .text-sm {
+    font-size: 0.875rem;
+  }
+  
+  /* Line height adjustments */
+  p {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Spacing: Mobile Adjustments
+----------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  /* Reduce large padding */
+  .p-8 { padding: 1rem; }
+  .p-6 { padding: 0.75rem; }
+  .px-8 { padding-left: 1rem; padding-right: 1rem; }
+  .py-8 { padding-top: 1rem; padding-bottom: 1rem; }
+  
+  /* Reduce margins */
+  .mb-8 { margin-bottom: 1.5rem; }
+  .mt-8 { margin-top: 1.5rem; }
+  .gap-8 { gap: 1rem; }
+  .gap-6 { gap: 0.75rem; }
+  
+  /* Stack spacing */
+  .space-y-8 > * + * { margin-top: 1rem; }
+  .space-y-6 > * + * { margin-top: 0.75rem; }
+}
+
+/* ---------------------------------------------------------------------------
+   Grid: Mobile Stacking
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* All multi-column grids become single column */
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4,
+  .grid-cols-5,
+  .grid-cols-6,
+  [class*="grid-cols-2"],
+  [class*="grid-cols-3"],
+  [class*="grid-cols-4"] {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Tablet: 2 columns max */
+  .xl\:grid-cols-3,
+  .xl\:grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Flexbox: Mobile Stacking
+----------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  /* Flex rows become columns */
+  .flex-row,
+  .lg\:flex-row,
+  .xl\:flex-row {
+    flex-direction: column;
+  }
+  
+  /* Flex wrap */
+  .flex-nowrap {
+    flex-wrap: wrap;
+  }
+  
+  /* Justify content */
+  .justify-between {
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities: Mobile Helpers
+----------------------------------------------------------------------------- */
+/* Hide on mobile */
+@media (max-width: 639px) {
+  .hidden-mobile,
+  .md\:block {
+    display: none !important;
+  }
+}
+
+/* Show only on mobile */
+@media (min-width: 640px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .mobile-only {
+    display: block !important;
+  }
+}
+
+/* Touch target helpers */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Safe scrolling */
+.scroll-smooth {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Prevent text selection on buttons */
+button,
+.btn,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Print Styles
+----------------------------------------------------------------------------- */
+@media print {
+  .sidebar,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  
+  main {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}

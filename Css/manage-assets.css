@@ -1,0 +1,73 @@
+.status-badge {
+  @apply inline-flex rounded-full px-3 py-1 text-xs leading-5 font-semibold;
+}
+.status-available {
+  @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400;
+}
+.status-assigned {
+  @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400;
+}
+.status-maintenance {
+  @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400;
+}
+.status-retired {
+  @apply bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400;
+}
+.status-lost {
+  @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400;
+}
+
+.condition-badge {
+  @apply inline-flex rounded-full px-2 py-0.5 text-xs font-medium;
+}
+.condition-new {
+  @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400;
+}
+.condition-good {
+  @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400;
+}
+.condition-fair {
+  @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400;
+}
+.condition-poor {
+  @apply bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400;
+}
+.condition-damaged {
+  @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400;
+}
+
+.asset-card {
+  @apply rounded-lg border border-gray-200 bg-white p-4 transition-all hover:shadow-md dark:border-gray-700 dark:bg-gray-800;
+}
+
+.step-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.step-indicator:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -16px;
+  top: 50%;
+  width: 32px;
+  height: 2px;
+  background-color: #e5e7eb;
+}
+.step-indicator.active:not(:last-child)::after,
+.step-indicator.completed:not(:last-child)::after {
+  background-color: #3b82f6;
+}
+.step-number {
+  transition: all 0.3s ease;
+}
+.step-indicator.completed .step-number {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: white;
+}
+.step-indicator.active .step-number {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: white;
+}

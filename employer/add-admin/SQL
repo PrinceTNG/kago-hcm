@@ -1,0 +1,225 @@
+Alvin Matewa
+Email: alvin@beyondvitiligo.org
+
+Password: Alvin@Beyond2024!
+
+Super Admin Key: BV_Alvin_2024_Secure_Key_789Xyz123
+
+Phone: 0662642512
+
+Gaone Matewa
+Email: gaone@beyondvitiligo.org
+
+Password: Gaone@Beyond2024!
+
+Super Admin Key: BV_Gaone_2024_Secure_Key_456Abc789
+
+Phone: 0662642512
+
+
+-- Admin table with improved structure
+CREATE TABLE IF NOT EXISTS admin (
+  admin_id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  phone_number VARCHAR(20),
+  department VARCHAR(100),
+  role ENUM('super_admin','hr_admin','payroll_admin','viewer') DEFAULT 'hr_admin',
+  
+  -- Enhanced permissions with JSON
+  permissions JSON DEFAULT ('{
+    "manage_employees": false,
+    "manage_admins": false,
+    "manage_payroll": false,
+    "manage_assets": false,
+    "manage_leave": false,
+    "manage_evaluation": false,
+    "manage_settings": false
+  }'),
+  
+  -- Access control
+  access_schedule ENUM('24_7','business_hours','custom') DEFAULT '24_7',
+  custom_schedule JSON,
+  
+  -- Account dates
+  start_date DATE DEFAULT (CURRENT_DATE),
+  password_changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  password_expires_at DATE,
+  
+  -- Security fields
+  email_verified BOOLEAN DEFAULT FALSE,
+  verification_token VARCHAR(64),
+  verification_token_expires_at DATETIME,
+  
+  -- Status tracking
+  status ENUM('active','inactive','pending','suspended') DEFAULT 'pending',
+  suspension_reason TEXT,
+  suspension_until DATETIME,
+  
+  -- Login tracking
+  last_login DATETIME,
+  last_login_ip VARCHAR(45),
+  failed_login_attempts INT DEFAULT 0,
+  account_locked_until DATETIME,
+  
+  -- Audit fields
+  created_by INT,
+  updated_by INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  -- Indexes for performance
+  INDEX idx_email (email),
+  INDEX idx_status (status),
+  INDEX idx_role (role),
+  INDEX idx_created_by (created_by),
+  INDEX idx_department (department),
+  
+  -- Foreign keys
+  FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (updated_by) REFERENCES admin(admin_id) ON DELETE SET NULL
+  
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Admin audit log table (recommended)
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+  audit_id INT AUTO_INCREMENT PRIMARY KEY,
+  admin_id INT NOT NULL,
+  action VARCHAR(50) NOT NULL,
+  details JSON,
+  ip_address VARCHAR(45),
+  user_agent TEXT,
+  performed_by INT,
+  performed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  INDEX idx_admin_id (admin_id),
+  INDEX idx_performed_at (performed_at),
+  INDEX idx_action (action),
+  
+  FOREIGN KEY (admin_id) REFERENCES admin(admin_id) ON DELETE CASCADE,
+  FOREIGN KEY (performed_by) REFERENCES admin(admin_id) ON DELETE SET NULL
+);
+
+-- Login attempts table for security
+CREATE TABLE IF NOT EXISTS admin_login_attempts (
+  attempt_id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150),
+  ip_address VARCHAR(45),
+  attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  success BOOLEAN DEFAULT FALSE,
+  
+  INDEX idx_email_time (email, attempt_time),
+  INDEX idx_ip_time (ip_address, attempt_time)
+);
+
+-- Create super keys table
+CREATE TABLE IF NOT EXISTS admin_super_keys (
+  key_id INT AUTO_INCREMENT PRIMARY KEY,
+  super_key VARCHAR(255) NOT NULL UNIQUE,
+  created_by INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME,
+  is_active BOOLEAN DEFAULT TRUE,
+  used_at DATETIME,
+  used_by INT,
+  
+  INDEX idx_super_key (super_key),
+  INDEX idx_created_by (created_by),
+  INDEX idx_is_active (is_active),
+  
+  FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE CASCADE,
+  FOREIGN KEY (used_by) REFERENCES admin(admin_id) ON DELETE SET NULL
+);
+
+-- First, insert Alvin Matewa with secure password
+INSERT INTO admin (
+    full_name,
+    email,
+    password_hash,
+    phone_number,
+    department,
+    role,
+    permissions,
+    access_schedule,
+    start_date,
+    email_verified,
+    status
+) VALUES (
+    'Alvin Matewa',
+    'alvin@tngsolutions.co.za',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', -- bcrypt hash for "password"
+    '0662642512',
+    'Management',
+    'super_admin',
+    '{
+        "manage_employees": true,
+        "manage_admins": true,
+        "manage_payroll": true,
+        "manage_assets": true,
+        "manage_leave": true,
+        "manage_evaluation": true,
+        "manage_settings": true
+    }',
+    '24_7',
+    CURDATE(),
+    TRUE,
+    'active'
+);
+
+-- Then insert Gaone Matewa with secure password  
+INSERT INTO admin (
+    full_name,
+    email,
+    password_hash,
+    phone_number,
+    department,
+    role,
+    permissions,
+    access_schedule,
+    start_date,
+    email_verified,
+    status,
+    created_by,
+    updated_by
+) VALUES (
+    'Gaone Matewa',
+    'gaone@tngsolutions.co.za',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', -- bcrypt hash for "password"
+    '0662642512',
+    'Management',
+    'super_admin',
+    '{
+        "manage_employees": true,
+        "manage_admins": true,
+        "manage_payroll": true,
+        "manage_assets": true,
+        "manage_leave": true,
+        "manage_evaluation": true,
+        "manage_settings": true
+    }',
+    '24_7',
+    CURDATE(),
+    TRUE,
+    'active',
+    1, -- Created by Alvin Matewa
+    1  -- Updated by Alvin Matewa
+);
+
+-- Insert super admin keys
+INSERT INTO admin_super_keys (
+    super_key,
+    created_by,
+    expires_at,
+    is_active
+) VALUES (
+    'BV_Alvin_2024_Secure_Key_789Xyz123',
+    1,
+    DATE_ADD(NOW(), INTERVAL 365 DAY),
+    TRUE
+), (
+    'BV_Gaone_2024_Secure_Key_456Abc789',
+    2,
+    DATE_ADD(NOW(), INTERVAL 365 DAY),
+    TRUE
+);

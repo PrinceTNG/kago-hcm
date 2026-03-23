@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Leave Requests | Kago HC - Employee Portal</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="../../Css/employee-profile.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+    <link rel="stylesheet" href="leave.css">
+  </head>
+  <body
+    x-data="pageState"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+          <!-- ===== Sidebar Start ===== -->
+      <aside
+        :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+        class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+      >
+        <!-- SIDEBAR HEADER -->
+        <div
+          :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+          class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+        >
+          <a href="index.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/kago-auth-logo.svg.svg"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+        </div>
+        <!-- SIDEBAR HEADER -->
+
+        <div
+          class="no-scrollbar flex flex-1 flex-col min-h-0 overflow-hidden duration-300 ease-linear"
+        >
+          <nav class="flex-1 overflow-y-auto min-h-0 no-scrollbar">
+            <div>
+              <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+                <span
+                  class="menu-group-title"
+                  :class="sidebarToggle ? 'lg:hidden' : ''"
+                >
+                  MENU
+                </span>
+                <i
+                  :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+                  class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+                ></i>
+              </h3>
+
+              <ul class="mb-6 flex flex-col gap-4">
+                <!-- Menu Item Dashboard -->
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Dashboard
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Menu Item Attendance -->
+                <li>
+                  <a
+                    href="../attandance/attandance.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'attendance') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'attendance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Attendance
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Menu Item Employee Profile -->
+                <li>
+                  <a
+                    href="../profile/profile.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'profile') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Profile
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Menu Item Request Leave -->
+                <li>
+                  <a
+                    href="../leave/leave.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'leave') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Request Leave
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Menu Item Payroll Documents -->
+                <li>
+                  <a
+                    href="../payroll/payroll.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'payroll') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Payroll Documents
+                    </span>
+                  </a>
+                </li>
+
+                <!-- Menu Item Evaluation -->
+                <li>
+                  <a
+                    href="../../Php/Evaluation/employee/dashboard.php"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'evaluation') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Evaluation
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item My Assets -->
+                <li>
+                  <a
+                    href="../MyAssets/my-assets.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(page === 'assets') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(page === 'assets') ? 'bi bi-briefcase-fill text-blue-600' : 'bi bi-briefcase text-gray-500'"
+                      class="text-lg"
+                    ></i>
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      My Assets
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item My Assets -->
+              </ul>
+            </div>
+          </nav>
+
+          <!-- Need Help -->
+          <div :class="sidebarToggle ? 'lg:hidden' : ''" class="flex-shrink-0 mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]">
+            <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">Need Help?</h3>
+            <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">Check our guide or contact HR</p>
+            <a href="../support/support.html" class="flex items-center justify-center rounded-lg bg-brand-500 p-3 text-sm font-medium text-white transition-colors hover:bg-brand-600">Get Help</a>
+          </div>
+        </div>
+      </aside>
+      <!-- ===== Sidebar End ===== -->
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+        x-data="employeeLeaveApp"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+              <!-- Hamburger Toggle BTN -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> ⌘ </span>
+                      <span> K </span>
+                    </button>
+
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2"></div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="toggleDarkMode()"
+                  >
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          My notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">
+                              Loading notifications...
+                            </p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <div
+                        class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-800"
+                      >
+                        <a
+                          href="leave.html"
+                          class="text-theme-sm shadow-theme-xs flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white p-3 font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                        >
+                          <i class="bi bi-clipboard"></i>
+                          View All Leave Requests
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <li>
+                      <a
+                        href="../profile/profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <li>
+                      <a
+                        href="../settings/settings.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-speedometer2 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Settings
+                      </a>
+                    </li>
+
+                    <li>
+                      <a
+                        href="../support/support.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Help & Support
+                      </a>
+                    </li>
+                  </ul>
+
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <main class="flex-1 overflow-y-auto">
+          <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+            <!-- Page Header with Action Button -->
+            <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white/90">
+                  My Leave Requests
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400">
+                  View and manage your leave applications
+                </p>
+              </div>
+              <button
+                @click="showNewLeaveModal = true"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+              >
+                <i class="bi bi-plus-lg"></i>
+                Request New Leave
+              </button>
+            </div>
+
+            <!-- Alert Messages -->
+            <div x-show="alert.message" x-transition class="mb-4">
+              <div
+                class="rounded-lg border px-4 py-3"
+                :class="{
+                  'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+                  'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+                  'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+                }"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <i
+                      class="mr-2"
+                      :class="{
+                        'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                        'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                        'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+                      }"
+                    ></i>
+                    <span x-text="alert.message" class="text-sm font-medium"></span>
+                  </div>
+                  <button
+                    @click="alert.message = ''"
+                    class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                  >
+                    <i class="bi-x"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leave Balance Summary -->
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div class="employee-leave-card rounded-xl p-5 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Annual Leave Balance</p>
+                    <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                      <span x-text="leaveBalance.annual"></span> days
+                    </p>
+                  </div>
+                  <div class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30">
+                    <i class="bi bi-calendar text-xl text-blue-600 dark:text-blue-400"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="employee-leave-card rounded-xl p-5 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Sick Leave Balance</p>
+                    <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                      <span x-text="leaveBalance.sick"></span> days
+                    </p>
+                  </div>
+                  <div class="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
+                    <i class="bi bi-heart-pulse text-xl text-green-600 dark:text-green-400"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="employee-leave-card rounded-xl p-5 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Pending Requests</p>
+                    <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                      <span x-text="stats.pending"></span>
+                    </p>
+                  </div>
+                  <div class="rounded-full bg-yellow-100 p-3 dark:bg-yellow-900/30">
+                    <i class="bi bi-clock text-xl text-yellow-600 dark:text-yellow-400"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="employee-leave-card rounded-xl p-5 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Approved This Year</p>
+                    <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                      <span x-text="stats.approved"></span>
+                    </p>
+                  </div>
+                  <div class="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
+                    <i class="bi bi-check-circle text-xl text-green-600 dark:text-green-400"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="employee-leave-card mb-6 rounded-xl p-5 dark:border-gray-700">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">My Leave History</h3>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Showing <span x-text="leaves.length"></span> requests
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                  <select
+                    x-model="filters.status"
+                    @change="loadLeaves()"
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  >
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+
+                  <select
+                    x-model="filters.leave_type"
+                    @change="loadLeaves()"
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  >
+                    <option value="">All Types</option>
+                    <option value="annual">Annual Leave</option>
+                    <option value="sick">Sick Leave</option>
+                    <option value="maternity">Maternity</option>
+                    <option value="paternity">Paternity</option>
+                    <option value="study">Study Leave</option>
+                    <option value="unpaid">Unpaid Leave</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leave Requests Table -->
+            <div class="employee-leave-card rounded-xl dark:border-gray-700">
+              <div class="overflow-x-auto">
+                <table class="w-full min-w-full">
+                  <thead>
+                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Leave Type
+                      </th>
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Date Range
+                      </th>
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Days
+                      </th>
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Status
+                      </th>
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Submitted
+                      </th>
+                      <th class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Loading State -->
+                    <template x-if="loading">
+                      <tr>
+                        <td colspan="6" class="px-4 py-8 text-center">
+                          <div class="flex items-center justify-center">
+                            <div class="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-600"></div>
+                            <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading your leave requests...</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+
+                    <!-- Empty State -->
+                    <template x-if="!loading && leaves.length === 0">
+                      <tr>
+                        <td colspan="6" class="px-4 py-12 text-center">
+                          <div class="mx-auto max-w-md">
+                            <i class="bi bi-calendar-x mx-auto text-4xl text-gray-400"></i>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+                              No leave requests found
+                            </h3>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                              You haven't submitted any leave requests yet.
+                            </p>
+                            <button
+                              @click="showNewLeaveModal = true"
+                              class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                            >
+                              <i class="bi bi-plus-lg"></i>
+                              Request Your First Leave
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+
+                    <!-- Leave Requests -->
+                    <template x-for="leave in leaves" :key="leave.leave_id">
+                      <tr class="border-b border-gray-100 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/50">
+                        <td class="px-4 py-4">
+                          <div class="flex items-center gap-2">
+                            <span
+                              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+                              :class="{
+                                'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400': leave.leave_type === 'annual',
+                                'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': leave.leave_type === 'sick',
+                                'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400': leave.leave_type === 'maternity',
+                                'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400': leave.leave_type === 'paternity',
+                                'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400': leave.leave_type === 'study',
+                                'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300': leave.leave_type === 'unpaid',
+                                'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': leave.leave_type === 'other'
+                              }"
+                            >
+                              <span x-text="getLeaveTypeLabel(leave.leave_type)"></span>
+                            </span>
+                          </div>
+                        </td>
+                        <td class="px-4 py-4">
+                          <div class="text-sm text-gray-800 dark:text-white/90">
+                            <div x-text="formatDate(leave.start_date) + ' - ' + formatDate(leave.end_date)"></div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400" x-text="'Duration: ' + leave.total_days + ' day(s)'"></div>
+                          </div>
+                        </td>
+                        <td class="px-4 py-4">
+                          <div class="text-center">
+                            <div class="text-lg font-semibold text-gray-900 dark:text-white" x-text="leave.total_days"></div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">day(s)</div>
+                          </div>
+                        </td>
+                        <td class="px-4 py-4">
+                          <span
+                            class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+                            :class="{
+                              'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': leave.status === 'pending',
+                              'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': leave.status === 'approved',
+                              'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400': leave.status === 'rejected',
+                              'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300': leave.status === 'cancelled'
+                            }"
+                          >
+                            <i
+                              class="bi"
+                              :class="{
+                                'bi-clock': leave.status === 'pending',
+                                'bi-check-circle': leave.status === 'approved',
+                                'bi-x-circle': leave.status === 'rejected',
+                                'bi-slash-circle': leave.status === 'cancelled'
+                              }"
+                            ></i>
+                            <span class="capitalize" x-text="leave.status"></span>
+                          </span>
+                        </td>
+                        <td class="px-4 py-4">
+                          <div class="text-sm text-gray-800 dark:text-white/90" x-text="formatDateTime(leave.submitted_at)"></div>
+                        </td>
+                        <td class="px-4 py-4">
+                          <div class="flex items-center gap-2">
+                            <!-- View Details Button -->
+                            <button
+                              @click="viewLeaveDetails(leave)"
+                              class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                            >
+                              <i class="bi-eye text-xs"></i>
+                              View
+                            </button>
+
+                            <!-- Cancel Button (only for pending requests) -->
+                            <button
+                              x-show="leave.status === 'pending'"
+                              @click="cancelLeave(leave.leave_id)"
+                              class="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-600 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-800/30"
+                            >
+                              <i class="bi-x-circle text-xs"></i>
+                              Cancel
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </main>
+        <!-- ===== Main Content End ===== -->
+
+    <!-- ===== NEW LEAVE REQUEST MODAL ===== -->
+    <div
+      x-show="showNewLeaveModal"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      style="display:none"
+      class="employee-leave-modal-overlay fixed inset-0"
+    >
+      <!-- Dark blurred backdrop -->
+      <div class="employee-leave-backdrop absolute inset-0 bg-black/50 backdrop-blur-md" @click="closeNewLeaveModal()"></div>
+
+      <!-- Modal box -->
+      <div class="absolute inset-0 flex items-center justify-center p-4" @click="closeNewLeaveModal()">
+        <div
+          class="employee-leave-form-modal relative w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col"
+          style="max-height: 85vh"
+          @click.stop
+        >
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4 shrink-0">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Request New Leave</h3>
+            <button type="button" @click="closeNewLeaveModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-300">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+
+          <!-- Scrollable form body -->
+          <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <div>
+              <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Leave Type <span class="text-red-500">*</span></label>
+              <select x-model="newLeave.leave_type" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                <option value="">Select leave type</option>
+                <option value="annual">Annual Leave</option>
+                <option value="sick">Sick Leave</option>
+                <option value="maternity">Maternity Leave</option>
+                <option value="paternity">Paternity Leave</option>
+                <option value="study">Study Leave</option>
+                <option value="unpaid">Unpaid Leave</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date <span class="text-red-500">*</span></label>
+                <input type="date" x-model="newLeave.start_date" @change="calculateDays()" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+              <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">End Date <span class="text-red-500">*</span></label>
+                <input type="date" x-model="newLeave.end_date" @change="calculateDays()" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              </div>
+            </div>
+
+            <div x-show="newLeave.total_days > 0" class="rounded-lg bg-blue-50 dark:bg-blue-900/20 px-3 py-2 flex items-center justify-between text-sm">
+              <span class="text-blue-700 dark:text-blue-300"><span x-text="newLeave.total_days"></span> day(s) requested</span>
+              <span class="font-medium text-blue-900 dark:text-blue-200">Balance: <span x-text="getAvailableBalance()"></span></span>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Reason <span class="text-red-500">*</span></label>
+              <textarea x-model="newLeave.reason" rows="3" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="Brief reason for leave..."></textarea>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Supporting document <span class="text-gray-400 text-xs">(optional)</span></label>
+              <p class="mb-1.5 text-xs text-gray-500 dark:text-gray-400">e.g. sick note, medical certificate — PDF, JPG, PNG up to 10MB</p>
+              <div class="relative rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 px-3 py-3 cursor-pointer hover:border-blue-400 transition-colors">
+                <input type="file" id="leaveAttachmentInput" x-ref="attachmentInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" @change="attachmentFile = $event.target.files[0] || null; attachmentFileName = $event.target.files[0]?.name || ''" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 pointer-events-none">
+                  <i class="bi bi-paperclip text-base"></i>
+                  <span x-text="attachmentFileName || 'Choose file...'"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer buttons -->
+          <div class="shrink-0 flex gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700">
+            <button type="button" @click="closeNewLeaveModal()" class="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">
+              Cancel
+            </button>
+            <button type="button" @click="submitLeaveRequest()" :disabled="submitting" class="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span x-show="!submitting">Submit Request</span>
+              <span x-show="submitting" class="flex items-center justify-center gap-2">
+                <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                Submitting...
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LEAVE DETAILS MODAL ===== -->
+    <div
+      x-show="showDetailsModal"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0"
+      x-transition:enter-end="opacity-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0"
+      style="display:none"
+      class="employee-leave-modal-overlay fixed inset-0"
+    >
+      <div class="employee-leave-backdrop absolute inset-0 bg-black/50 backdrop-blur-md" @click="showDetailsModal = false"></div>
+      <div class="absolute inset-0 flex items-center justify-center p-4" @click="showDetailsModal = false">
+        <div class="employee-leave-details-modal relative w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl" style="max-height: 85vh; overflow-y: auto" @click.stop>
+          <!-- Header -->
+          <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4 bg-white dark:bg-gray-800 rounded-t-2xl">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Leave Request Details</h3>
+            <button type="button" @click="showDetailsModal = false" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-300">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+
+          <template x-if="selectedLeave">
+          <div class="p-5 space-y-4">
+            <div class="rounded-lg border border-gray-100 dark:border-gray-700 p-4">
+              <h4 class="mb-3 text-sm font-medium text-gray-900 dark:text-white">Leave Information</h4>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Leave Type</p>
+                  <p class="font-medium text-gray-900 dark:text-white" x-text="getLeaveTypeLabel(selectedLeave.leave_type)"></p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Duration</p>
+                  <p class="font-medium text-gray-900 dark:text-white" x-text="selectedLeave.total_days + ' day(s)'"></p>
+                </div>
+                <div class="col-span-2">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Date Range</p>
+                  <p class="font-medium text-gray-900 dark:text-white">
+                    <span x-text="formatDate(selectedLeave.start_date)"></span> — <span x-text="formatDate(selectedLeave.end_date)"></span>
+                  </p>
+                </div>
+                <div class="col-span-2">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Reason</p>
+                  <p class="mt-1 text-gray-900 dark:text-white" x-text="selectedLeave.reason"></p>
+                </div>
+                <div class="col-span-2" x-show="selectedLeave.attachment_path">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Supporting document</p>
+                  <a :href="'../../Php/leave/view-attachment.php?leave_id=' + selectedLeave.leave_id" target="_blank" class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                    <i class="bi bi-file-earmark-pdf"></i> View document
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-gray-100 dark:border-gray-700 p-4">
+              <h4 class="mb-3 text-sm font-medium text-gray-900 dark:text-white">Status & Timeline</h4>
+              <div class="space-y-2 text-sm">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Status</p>
+                    <p class="font-medium capitalize" :class="{'text-yellow-600': selectedLeave.status==='pending','text-green-600': selectedLeave.status==='approved','text-red-600': selectedLeave.status==='rejected','text-gray-600': selectedLeave.status==='cancelled'}" x-text="selectedLeave.status"></p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Submitted</p>
+                    <p class="font-medium text-gray-900 dark:text-white" x-text="formatDateTime(selectedLeave.submitted_at)"></p>
+                  </div>
+                </div>
+                <div x-show="selectedLeave.status !== 'pending'" class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 space-y-2">
+                  <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Reviewed By</p>
+                    <p class="font-medium text-gray-900 dark:text-white" x-text="selectedLeave.reviewer_name || 'Administrator'"></p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Reviewed At</p>
+                    <p class="font-medium text-gray-900 dark:text-white" x-text="formatDateTime(selectedLeave.reviewed_at)"></p>
+                  </div>
+                  <div x-show="selectedLeave.rejection_reason">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Rejection Reason</p>
+                    <p class="mt-1 text-gray-900 dark:text-white" x-text="selectedLeave.rejection_reason"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" @click="showDetailsModal = false" class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+              Close
+            </button>
+          </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+      </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+      // Page State Component - use function for Alpine x-data compatibility
+      function pageState() { return {
+        darkMode: false,
+        sidebarToggle: false,
+        loaded: true,
+        selected: 'Leave',
+        page: 'leave',
+        notificationCount: 0,
+        
+        init() {
+          console.log('Employee portal component initialized');
+          
+          if (localStorage.getItem('darkMode') === 'true' || 
+              (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            this.darkMode = true;
+            document.documentElement.classList.add('dark');
+          } else {
+            this.darkMode = false;
+            document.documentElement.classList.remove('dark');
+          }
+          
+          setTimeout(() => {
+            this.loaded = false;
+          }, 500);
+          
+          // Set user as employee if not already set
+          if (!localStorage.getItem('user_type')) {
+            localStorage.setItem('user_type', 'employee');
+          }
+          if (!localStorage.getItem('user_name')) {
+            localStorage.setItem('user_name', '');
+          }
+          if (!localStorage.getItem('user_email')) {
+            localStorage.setItem('user_email', '');
+          }
+          if (!localStorage.getItem('employee_id')) {
+            localStorage.setItem('employee_id', '8');
+          }
+        },
+        
+        toggleDarkMode() {
+          this.darkMode = !this.darkMode;
+          localStorage.setItem('darkMode', this.darkMode);
+          if (this.darkMode) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        },
+        
+        logoutUser() {
+          if (confirm('Are you sure you want to sign out?')) {
+            fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = '../../index.html';
+          }
+        }
+      }; }
+
+    </script>
+
+    <script src="leave.js"></script>
+    <script src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+    <script src="../JS/search.js"></script>
+  </body>
+</html>

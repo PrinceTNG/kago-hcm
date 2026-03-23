@@ -1,0 +1,2118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HC Meetings & Conference | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="../Css/employee-profile.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js if not already included -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Jitsi Meet API -->
+    <script src="https://meet.jit.si/external_api.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Meetings',
+      page: 'meetings',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('HC Meetings component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- SIDEBAR REMOVED -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <!-- 
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        -->
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <!-- HEADER REMOVED -->
+       <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="employer-dashboard" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="meetingApp"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
+                  HC Meetings & Conference
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400" href="index.html">
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Virtual Meetings
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Alert Messages -->
+              <div x-show="alert.message" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+                    'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+                    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+                  }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                          'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                          'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                          'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+                        }"
+                      ></i>
+                      <span x-text="alert.message" class="text-sm font-medium"></span>
+                    </div>
+                    <button @click="alert.message = ''" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300">
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Cards -->
+              <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <!-- Active Meetings -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Active Meetings</p>
+                      <p class="mt-1 text-2xl font-bold text-blue-600 dark:text-blue-400">
+                        <span x-text="stats.active_meetings"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Live now</p>
+                    </div>
+                    <div class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30">
+                      <i class="bi-camera-video text-xl text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scheduled Today -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Scheduled Today</p>
+                      <p class="mt-1 text-2xl font-bold text-green-600 dark:text-green-400">
+                        <span x-text="stats.scheduled_today"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Upcoming</p>
+                    </div>
+                    <div class="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
+                      <i class="bi-calendar-check text-xl text-green-600 dark:text-green-400"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Total Participants -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Total Participants</p>
+                      <p class="mt-1 text-2xl font-bold text-purple-600 dark:text-purple-400">
+                        <span x-text="stats.total_participants"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">This month</p>
+                    </div>
+                    <div class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30">
+                      <i class="bi-people text-xl text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Meeting Duration -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">Avg. Duration</p>
+                      <p class="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">
+                        <span x-text="stats.avg_duration"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Minutes per meeting</p>
+                    </div>
+                    <div class="rounded-full bg-amber-100 p-3 dark:bg-amber-900/30">
+                      <i class="bi-clock-history text-xl text-amber-600 dark:text-amber-400"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <!-- Start Meeting Card -->
+                <div class="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20">
+                  <div class="flex items-center gap-4">
+                    <div class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30">
+                      <i class="bi-camera-video text-2xl text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div class="flex-1">
+                      <h3 class="font-semibold text-blue-800 dark:text-blue-300">Start Instant Meeting</h3>
+                      <p class="text-sm text-blue-700/80 dark:text-blue-400/80">Launch a meeting immediately</p>
+                    </div>
+                  </div>
+                  <div class="mt-4 space-y-3">
+                    <button @click="startInstantMeeting()" class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                      <i class="bi-play-fill mr-2"></i> Start Meeting Now
+                    </button>
+                    <button @click="showScheduleModal = true" class="w-full rounded-lg border border-blue-300 bg-white px-4 py-2.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-700 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-blue-900/20">
+                      <i class="bi-calendar-plus mr-2"></i> Schedule for Later
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Meeting Controls -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <h3 class="mb-4 font-semibold text-gray-800 dark:text-white/90">Meeting Controls</h3>
+                  <div class="grid grid-cols-2 gap-3">
+                    <button @click="copyMeetingLink()" class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                      <i class="bi-link-45deg"></i> Copy Link
+                    </button>
+                    <button @click="showInviteModal = true" class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                      <i class="bi-envelope"></i> Invite
+                    </button>
+                    <button @click="startScreenShare()" class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                      <i class="bi-display"></i> Share Screen
+                    </button>
+                    <button @click="toggleRecording()" class="flex items-center justify-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 hover:bg-red-100 dark:border-red-700 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-800/30">
+                      <i class="bi-record-circle" :class="{'animate-pulse': isRecording}"></i>
+                      <span x-text="isRecording ? 'Stop Recording' : 'Record'"></span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Active Meeting Info -->
+                <div x-show="activeMeeting" class="rounded-xl border border-green-200 bg-green-50 p-5 dark:border-green-800 dark:bg-green-900/20">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="font-semibold text-green-800 dark:text-green-300">Active Meeting</h3>
+                      <p class="text-sm text-green-700/80 dark:text-green-400/80" x-text="activeMeeting?.title"></p>
+                    </div>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                      <span class="h-2 w-2 animate-pulse rounded-full bg-green-500"></span>
+                      Live
+                    </span>
+                  </div>
+                  <div class="mt-4 space-y-2">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-green-700 dark:text-green-400">Participants:</span>
+                      <span class="font-medium text-green-800 dark:text-green-300" x-text="activeMeeting?.participants"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-green-700 dark:text-green-400">Duration:</span>
+                      <span class="font-medium text-green-800 dark:text-green-300" x-text="formatDuration(activeMeeting?.duration)"></span>
+                    </div>
+                    <button @click="joinActiveMeeting()" class="mt-3 w-full rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-700">
+                      <i class="bi-box-arrow-in-right mr-2"></i> Join Meeting
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Search Section -->
+              <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Invite Employees to Meeting</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Search and select employees to invite</p>
+                  </div>
+                  
+                  <div class="flex-1 max-w-2xl">
+                    <div class="relative">
+                      <input
+                        type="text"
+                        x-model="searchQuery"
+                        @input.debounce.500ms="searchEmployees()"
+                        placeholder="Search employees (ID, name, department)..."
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 pl-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90 dark:placeholder:text-gray-400"
+                      />
+                      <i class="bi-search absolute top-3 left-3 text-gray-400"></i>
+                    </div>
+                    
+                    <!-- Selected Employees -->
+                    <div x-show="selectedEmployees.length > 0" class="mt-3 flex flex-wrap gap-2">
+                      <template x-for="employee in selectedEmployees" :key="employee.id">
+                        <div class="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-700">
+                          <span class="text-gray-800 dark:text-white/90" x-text="employee.name"></span>
+                          <button @click="removeSelectedEmployee(employee.id)" class="text-gray-500 hover:text-red-500">
+                            <i class="bi-x"></i>
+                          </button>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                  
+                  <div class="flex gap-2">
+                    <button @click="sendInvites()" :disabled="selectedEmployees.length === 0" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                      <i class="bi-envelope mr-2"></i> Send Invites
+                    </button>
+                    <button @click="selectAllEmployees()" class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                      <i class="bi-check-all mr-2"></i> Select All
+                    </button>
+                  </div>
+                </div>
+                
+                <!-- Search Results -->
+                <div x-show="searchResults.length > 0 && searchQuery" class="mt-3">
+                  <div class="rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <div class="max-h-60 overflow-y-auto">
+                      <table class="w-full">
+                        <tbody>
+                          <template x-for="employee in searchResults" :key="employee.id">
+                            <tr class="border-b border-gray-100 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700">
+                              <td class="px-4 py-3">
+                                <div class="flex items-center">
+                                  <input
+                                    type="checkbox"
+                                    x-model="employee.selected"
+                                    @change="toggleEmployeeSelection(employee)"
+                                    class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                                  />
+                                  <div class="ml-3 flex items-center gap-3">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                                      <span class="text-xs font-bold text-gray-700 dark:text-gray-300" x-text="getInitials(employee.name)"></span>
+                                    </div>
+                                    <div>
+                                      <div class="font-medium text-gray-800 dark:text-white/90" x-text="employee.name"></div>
+                                      <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.department"></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="px-4 py-3">
+                                <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.position"></div>
+                              </td>
+                              <td class="px-4 py-3">
+                                <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.employee_id"></div>
+                              </td>
+                              <td class="px-4 py-3">
+                                <button @click="sendInstantInvite(employee)" class="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
+                                  <i class="bi-send"></i> Invite
+                                </button>
+                              </td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meeting Grid -->
+              <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <!-- Jitsi Meeting Container -->
+                <div class="rounded-xl border border-gray-200 bg-gray-900 p-2 dark:border-gray-700">
+                  <div class="mb-3 flex items-center justify-between px-2">
+                    <h3 class="font-semibold text-white">Virtual Meeting Room</h3>
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1 rounded-full bg-green-500/20 px-2.5 py-0.5 text-xs font-medium text-green-400">
+                        <span class="h-2 w-2 animate-pulse rounded-full bg-green-500"></span>
+                        Jitsi Meet
+                      </span>
+                      <button @click="toggleFullscreen()" class="text-gray-400 hover:text-white">
+                        <i class="bi-fullscreen"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="jitsi-meeting-container" class="h-[400px] overflow-hidden rounded-lg bg-black">
+                    <!-- Jitsi Meeting will be embedded here -->
+                    <div x-show="!meetingStarted" class="flex h-full flex-col items-center justify-center bg-gradient-to-br from-gray-900 to-black p-4">
+                      <div class="mb-4 rounded-full bg-blue-900/30 p-4">
+                        <i class="bi-camera-video text-4xl text-blue-500"></i>
+                      </div>
+                      <h3 class="mb-2 text-xl font-semibold text-white">Meeting Room Ready</h3>
+                      <p class="mb-6 text-center text-sm text-gray-400">
+                        Start a meeting to begin video conference. 
+                        Share the link with participants to invite them.
+                      </p>
+                      <div class="space-x-3">
+                        <button @click="startInstantMeeting()" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                          <i class="bi-play-fill mr-2"></i> Start Meeting
+                        </button>
+                        <button @click="showMeetingInfo()" class="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-700">
+                          <i class="bi-info-circle mr-2"></i> Meeting Info
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-3 flex items-center justify-between px-2">
+                    <div class="flex items-center gap-4">
+                      <button @click="toggleAudio()" class="flex items-center gap-2 rounded-lg bg-gray-800 px-3 py-1.5 text-sm text-white hover:bg-gray-700">
+                        <i class="bi" :class="audioEnabled ? 'bi-mic' : 'bi-mic-mute'"></i>
+                        <span x-text="audioEnabled ? 'Mute' : 'Unmute'"></span>
+                      </button>
+                      <button @click="toggleVideo()" class="flex items-center gap-2 rounded-lg bg-gray-800 px-3 py-1.5 text-sm text-white hover:bg-gray-700">
+                        <i class="bi" :class="videoEnabled ? 'bi-camera-video' : 'bi-camera-video-off'"></i>
+                        <span x-text="videoEnabled ? 'Stop Video' : 'Start Video'"></span>
+                      </button>
+                    </div>
+                    <div class="text-xs text-gray-400">
+                      <span x-text="participantCount"></span> participants
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Upcoming Meetings -->
+                <div class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+                  <div class="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Upcoming Meetings</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      <span x-text="upcomingMeetings.length"></span> scheduled meetings
+                    </p>
+                  </div>
+                  
+                  <div class="overflow-y-auto" style="max-height: 400px;">
+                    <template x-if="loadingMeetings">
+                      <div class="flex items-center justify-center py-8">
+                        <div class="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-600"></div>
+                        <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading meetings...</span>
+                      </div>
+                    </template>
+                    
+                    <template x-if="!loadingMeetings && upcomingMeetings.length === 0">
+                      <div class="py-12 text-center">
+                        <i class="bi-calendar-x mx-auto text-4xl text-gray-400"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No upcoming meetings</h3>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                          Schedule a meeting to get started
+                        </p>
+                      </div>
+                    </template>
+                    
+                    <template x-for="meeting in upcomingMeetings" :key="meeting.id">
+                      <div class="border-b border-gray-100 px-6 py-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/50">
+                        <div class="flex items-start justify-between">
+                          <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                              <h4 class="font-medium text-gray-800 dark:text-white/90" x-text="meeting.title"></h4>
+                              <span
+                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                                :class="{
+                                  'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400': meeting.type === 'team',
+                                  'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400': meeting.type === 'client',
+                                  'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': meeting.type === 'training'
+                                }"
+                                x-text="meeting.type.charAt(0).toUpperCase() + meeting.type.slice(1)"
+                              ></span>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" x-text="meeting.description"></p>
+                            <div class="mt-2 flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                              <div class="flex items-center gap-1">
+                                <i class="bi-calendar"></i>
+                                <span x-text="formatDate(meeting.date)"></span>
+                              </div>
+                              <div class="flex items-center gap-1">
+                                <i class="bi-clock"></i>
+                                <span x-text="meeting.time"></span>
+                              </div>
+                              <div class="flex items-center gap-1">
+                                <i class="bi-people"></i>
+                                <span x-text="meeting.participants + ' participants'"></span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="flex flex-col gap-2">
+                            <button @click="joinMeeting(meeting)" class="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
+                              <i class="bi-box-arrow-in-right"></i> Join
+                            </button>
+                            <button @click="shareMeetingLink(meeting)" class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                              <i class="bi-share"></i> Share
+                            </button>
+                          </div>
+                        </div>
+                        <div class="mt-3 flex items-center gap-2">
+                          <template x-for="participant in meeting.invited.slice(0, 3)" :key="participant">
+                            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                              <span x-text="getInitials(participant)"></span>
+                            </div>
+                          </template>
+                          <span x-show="meeting.invited.length > 3" class="text-xs text-gray-500 dark:text-gray-400">
+                            +<span x-text="meeting.invited.length - 3"></span> more
+                          </span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meeting Features -->
+              <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="mb-3 flex items-center gap-3">
+                    <div class="rounded-full bg-blue-100 p-2 dark:bg-blue-900/30">
+                      <i class="bi-shield-check text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 dark:text-white/90">Secure & Encrypted</h4>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                    End-to-end encryption ensures your meetings are private and secure.
+                  </p>
+                </div>
+                
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="mb-3 flex items-center gap-3">
+                    <div class="rounded-full bg-green-100 p-2 dark:bg-green-900/30">
+                      <i class="bi-record-circle text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 dark:text-white/90">Record Meetings</h4>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Record important meetings and save them for future reference.
+                  </p>
+                </div>
+                
+                <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                  <div class="mb-3 flex items-center gap-3">
+                    <div class="rounded-full bg-purple-100 p-2 dark:bg-purple-900/30">
+                      <i class="bi-chat-left-text text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 dark:text-white/90">Real-time Chat</h4>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Chat with participants during meetings and share important links.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== Main Content End ===== -->
+      </div>
+      <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <!-- ===== Modals ===== -->
+    <!-- Schedule Meeting Modal -->
+    <div x-show="showScheduleModal" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+      <div class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm" @click="showScheduleModal = false"></div>
+      <div class="relative w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
+        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Schedule New Meeting</h3>
+          <button @click="showScheduleModal = false" class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="p-6">
+          <form @submit.prevent="scheduleMeeting()">
+            <div class="space-y-4">
+              <div>
+                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Meeting Title *</label>
+                <input
+                  type="text"
+                  x-model="newMeeting.title"
+                  required
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  placeholder="Enter meeting title"
+                />
+              </div>
+              
+              <div>
+                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                <textarea
+                  x-model="newMeeting.description"
+                  rows="3"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  placeholder="Meeting agenda or description"
+                ></textarea>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Date *</label>
+                  <input
+                    type="date"
+                    x-model="newMeeting.date"
+                    required
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  />
+                </div>
+                <div>
+                  <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Time *</label>
+                  <input
+                    type="time"
+                    x-model="newMeeting.time"
+                    required
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Meeting Type *</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" x-model="newMeeting.type" value="team" class="peer sr-only" required />
+                    <div class="rounded-lg border border-gray-300 bg-white p-3 text-center peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:border-gray-600 dark:bg-gray-700 peer-checked:dark:border-blue-500">
+                      <i class="bi-people mx-auto mb-1 block text-lg text-blue-500"></i>
+                      <span class="text-sm font-medium">Team</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" x-model="newMeeting.type" value="client" class="peer sr-only" required />
+                    <div class="rounded-lg border border-gray-300 bg-white p-3 text-center peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:border-gray-600 dark:bg-gray-700 peer-checked:dark:border-blue-500">
+                      <i class="bi-person-check mx-auto mb-1 block text-lg text-purple-500"></i>
+                      <span class="text-sm font-medium">Client</span>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" x-model="newMeeting.type" value="training" class="peer sr-only" required />
+                    <div class="rounded-lg border border-gray-300 bg-white p-3 text-center peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:border-gray-600 dark:bg-gray-700 peer-checked:dark:border-blue-500">
+                      <i class="bi-mortarboard mx-auto mb-1 block text-lg text-green-500"></i>
+                      <span class="text-sm font-medium">Training</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              
+              <div>
+                <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Duration (minutes) *</label>
+                <select x-model="newMeeting.duration" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90">
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="90">1.5 hours</option>
+                  <option value="120">2 hours</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end gap-3">
+              <button type="button" @click="showScheduleModal = false" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                Cancel
+              </button>
+              <button type="submit" :disabled="schedulingMeeting" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                <span x-show="!schedulingMeeting">Schedule Meeting</span>
+                <span x-show="schedulingMeeting">Scheduling...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invite Employees Modal -->
+    <div x-show="showInviteModal" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+      <div class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm" @click="showInviteModal = false"></div>
+      <div class="relative w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
+        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Invite Employees to Meeting</h3>
+          <button @click="showInviteModal = false" class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="p-6">
+          <div class="mb-4">
+            <h4 class="mb-2 font-medium text-gray-900 dark:text-white">Meeting Link</h4>
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                readonly
+                :value="meetingLink"
+                class="flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+              />
+              <button @click="copyMeetingLink()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                <i class="bi-copy"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="mb-3 font-medium text-gray-900 dark:text-white">Select Employees</h4>
+            <div class="max-h-60 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
+              <template x-for="employee in sampleEmployees" :key="employee.id">
+                <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 last:border-b-0 dark:border-gray-700">
+                  <div class="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      :id="'emp-' + employee.id"
+                      x-model="employee.invited"
+                      class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600"
+                    />
+                    <label :for="'emp-' + employee.id" class="flex items-center gap-3">
+                      <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                        <span class="text-xs font-bold text-gray-700 dark:text-gray-300" x-text="getInitials(employee.name)"></span>
+                      </div>
+                      <div>
+                        <div class="font-medium text-gray-800 dark:text-white/90" x-text="employee.name"></div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.department"></div>
+                      </div>
+                    </label>
+                  </div>
+                  <button @click="sendDirectInvite(employee)" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    <i class="bi-envelope mr-1"></i> Send
+                  </button>
+                </div>
+              </template>
+            </div>
+          </div>
+          
+          <div class="mt-6 flex justify-end gap-3">
+            <button type="button" @click="showInviteModal = false" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+              Cancel
+            </button>
+            <button @click="sendBulkInvites()" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+              <i class="bi-send mr-2"></i> Send Invites
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+      // Auth guard loaded via auth-guard.js
+
+      // Meeting Management Alpine.js Component
+      function meetingApp() {
+        return {
+          loading: false,
+          loadingMeetings: false,
+          meetingStarted: false,
+          showScheduleModal: false,
+          showInviteModal: false,
+          schedulingMeeting: false,
+          jitsiApi: null,
+          audioEnabled: true,
+          videoEnabled: true,
+          isRecording: false,
+          isFullscreen: false,
+          participantCount: 0,
+          meetingLink: "https://meet.jit.si/kago-hc-" + Math.random().toString(36).substr(2, 9),
+          alert: {
+            message: "",
+            type: "info",
+          },
+          stats: {
+            active_meetings: 1,
+            scheduled_today: 3,
+            total_participants: 42,
+            avg_duration: "35 min",
+          },
+          newMeeting: {
+            title: "",
+            description: "",
+            date: "",
+            time: "",
+            type: "team",
+            duration: "30",
+          },
+          selectedEmployees: [],
+          searchQuery: "",
+          searchResults: [],
+          activeMeeting: {
+            id: "meet-001",
+            title: "Weekly Team Sync",
+            participants: 8,
+            duration: 25,
+            link: "https://meet.jit.si/kago-weekly-sync"
+          },
+          upcomingMeetings: [
+            {
+              id: "meet-002",
+              title: "Project Kickoff",
+              description: "Q1 Project planning and resource allocation",
+              date: new Date().toISOString().split('T')[0],
+              time: "14:00",
+              type: "team",
+              duration: 60,
+              participants: 12,
+              invited: ["John Smith", "Sarah Johnson", "Michael Brown", "Emily Davis"]
+            },
+            {
+              id: "meet-003",
+              title: "Client Presentation",
+              description: "Quarterly review with ABC Corp",
+              date: new Date().toISOString().split('T')[0],
+              time: "16:30",
+              type: "client",
+              duration: 45,
+              participants: 6,
+              invited: ["David Wilson", "Sarah Johnson", "John Smith"]
+            },
+            {
+              id: "meet-004",
+              title: "Training Session",
+              description: "New software platform training",
+              date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+              time: "10:00",
+              type: "training",
+              duration: 90,
+              participants: 20,
+              invited: ["All Employees"]
+            }
+          ],
+          sampleEmployees: [
+            {
+              id: "EMP001",
+              employee_id: "EMP001",
+              name: "John Smith",
+              department: "Engineering",
+              position: "Senior Developer",
+              email: "john.smith@kagohc.tng",
+              invited: false,
+              selected: false
+            },
+            {
+              id: "EMP002",
+              employee_id: "EMP002",
+              name: "Sarah Johnson",
+              department: "Marketing",
+              position: "Marketing Manager",
+              email: "sarah.j@kagohc.tng",
+              invited: false,
+              selected: false
+            },
+            {
+              id: "EMP003",
+              employee_id: "EMP003",
+              name: "Michael Brown",
+              department: "Sales",
+              position: "Sales Executive",
+              email: "michael.b@kagohc.tng",
+              invited: false,
+              selected: false
+            },
+            {
+              id: "EMP004",
+              employee_id: "EMP004",
+              name: "Emily Davis",
+              department: "HR",
+              position: "HR Coordinator",
+              email: "emily.d@kagohc.tng",
+              invited: false,
+              selected: false
+            },
+            {
+              id: "EMP005",
+              employee_id: "EMP005",
+              name: "David Wilson",
+              department: "Finance",
+              position: "Accountant",
+              email: "david.w@kagohc.tng",
+              invited: false,
+              selected: false
+            },
+          ],
+
+          init() {
+            console.log("Meeting management app initialized");
+            this.loadStats();
+            
+            // Set default date to today
+            this.newMeeting.date = new Date().toISOString().split('T')[0];
+            this.newMeeting.time = this.getNextHourTime();
+          },
+
+          async searchEmployees() {
+            if (!this.searchQuery.trim()) {
+              this.searchResults = [];
+              return;
+            }
+            
+            const query = this.searchQuery.toLowerCase();
+            this.searchResults = this.sampleEmployees.filter(employee =>
+              employee.name.toLowerCase().includes(query) ||
+              employee.employee_id.toLowerCase().includes(query) ||
+              employee.department.toLowerCase().includes(query)
+            );
+          },
+
+          toggleEmployeeSelection(employee) {
+            if (employee.selected && !this.selectedEmployees.find(e => e.id === employee.id)) {
+              this.selectedEmployees.push(employee);
+            } else if (!employee.selected) {
+              this.selectedEmployees = this.selectedEmployees.filter(e => e.id !== employee.id);
+            }
+          },
+
+          removeSelectedEmployee(employeeId) {
+            this.selectedEmployees = this.selectedEmployees.filter(e => e.id !== employeeId);
+            const employee = this.sampleEmployees.find(e => e.id === employeeId);
+            if (employee) {
+              employee.selected = false;
+            }
+          },
+
+          selectAllEmployees() {
+            this.sampleEmployees.forEach(employee => {
+              employee.selected = true;
+              if (!this.selectedEmployees.find(e => e.id === employee.id)) {
+                this.selectedEmployees.push(employee);
+              }
+            });
+          },
+
+          startInstantMeeting() {
+            this.meetingLink = "https://meet.jit.si/kago-hc-" + Date.now();
+            this.initializeJitsiMeeting();
+            this.showAlert("Meeting started! Share the link to invite participants.", "success");
+          },
+
+          initializeJitsiMeeting() {
+            try {
+              const domain = 'meet.jit.si';
+              const options = {
+                roomName: this.meetingLink.split('/').pop(),
+                width: '100%',
+                height: '100%',
+                parentNode: document.querySelector('#jitsi-meeting-container'),
+                userInfo: {
+                  displayName: localStorage.getItem('user_name') || 'Admin',
+                  email: localStorage.getItem('user_email') || ''
+                },
+                configOverwrite: {
+                  startWithAudioMuted: !this.audioEnabled,
+                  startWithVideoMuted: !this.videoEnabled,
+                  enableWelcomePage: false,
+                  disableModeratorIndicator: false,
+                  enableClosePage: false,
+                  disableInviteFunctions: false,
+                  disableProfile: false,
+                  requireDisplayName: true,
+                  enableEmailInStats: false
+                },
+                interfaceConfigOverwrite: {
+                  DISABLE_JOIN_LEAVE_NOTIFICATIONS: false,
+                  FILM_STRIP_MAX_HEIGHT: 80,
+                  HIDE_INVITE_MORE_HEADER: false,
+                  MOBILE_APP_PROMO: false,
+                  SETTINGS_SECTIONS: ['devices', 'language', 'moderator', 'profile', 'calendar'],
+                  SHOW_CHROME_EXTENSION_BANNER: false,
+                  TOOLBAR_BUTTONS: [
+                    'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen',
+                    'fodeviceselection', 'hangup', 'profile', 'chat', 'recording',
+                    'livestreaming', 'settings', 'raisehand', 'videoquality', 'filmstrip',
+                    'invite', 'feedback', 'stats', 'shortcuts', 'tileview', 'videobackgroundblur',
+                    'download', 'help', 'mute-everyone', 'security'
+                  ],
+                  VIDEO_LAYOUT_FIT: 'both'
+                },
+                onload: () => {
+                  console.log('Jitsi Meet API loaded');
+                }
+              };
+
+              this.jitsiApi = new JitsiMeetExternalAPI(domain, options);
+              this.meetingStarted = true;
+              
+              // Event listeners
+              this.jitsiApi.addListener('participantJoined', (data) => {
+                this.participantCount++;
+                console.log('Participant joined:', data);
+              });
+
+              this.jitsiApi.addListener('participantLeft', (data) => {
+                this.participantCount = Math.max(0, this.participantCount - 1);
+                console.log('Participant left:', data);
+              });
+
+              this.jitsiApi.addListener('recordingStatusChanged', (data) => {
+                this.isRecording = data.on;
+                console.log('Recording status:', data);
+              });
+
+            } catch (error) {
+              console.error('Error initializing Jitsi:', error);
+              this.showAlert('Failed to start meeting. Please try again.', 'error');
+            }
+          },
+
+          toggleAudio() {
+            if (this.jitsiApi) {
+              this.jitsiApi.executeCommand('toggleAudio');
+              this.audioEnabled = !this.audioEnabled;
+            }
+          },
+
+          toggleVideo() {
+            if (this.jitsiApi) {
+              this.jitsiApi.executeCommand('toggleVideo');
+              this.videoEnabled = !this.videoEnabled;
+            }
+          },
+
+          startScreenShare() {
+            if (this.jitsiApi) {
+              this.jitsiApi.executeCommand('toggleShareScreen');
+            } else {
+              this.showAlert('Please start a meeting first', 'info');
+            }
+          },
+
+          toggleRecording() {
+            if (this.jitsiApi) {
+              this.jitsiApi.executeCommand('toggleRecording');
+            } else {
+              this.showAlert('Please start a meeting first', 'info');
+            }
+          },
+
+          toggleFullscreen() {
+            if (this.jitsiApi) {
+              this.jitsiApi.executeCommand('toggleFullScreen');
+              this.isFullscreen = !this.isFullscreen;
+            }
+          },
+
+          copyMeetingLink() {
+            navigator.clipboard.writeText(this.meetingLink).then(() => {
+              this.showAlert('Meeting link copied to clipboard!', 'success');
+            });
+          },
+
+          sendInvites() {
+            if (this.selectedEmployees.length === 0) {
+              this.showAlert('Please select employees to invite', 'error');
+              return;
+            }
+            
+            const employeeNames = this.selectedEmployees.map(e => e.name).join(', ');
+            this.showAlert(`Invites sent to ${employeeNames}`, 'success');
+            this.selectedEmployees = [];
+            this.sampleEmployees.forEach(e => e.selected = false);
+          },
+
+          sendInstantInvite(employee) {
+            this.showAlert(`Meeting invite sent to ${employee.name} (${employee.email})`, 'success');
+          },
+
+          sendDirectInvite(employee) {
+            employee.invited = true;
+            this.showAlert(`Invite sent to ${employee.name}`, 'success');
+          },
+
+          sendBulkInvites() {
+            const invitedEmployees = this.sampleEmployees.filter(e => e.invited);
+            if (invitedEmployees.length === 0) {
+              this.showAlert('Please select employees to invite', 'error');
+              return;
+            }
+            
+            this.showAlert(`Invites sent to ${invitedEmployees.length} employees`, 'success');
+            this.showInviteModal = false;
+            this.sampleEmployees.forEach(e => e.invited = false);
+          },
+
+          async scheduleMeeting() {
+            this.schedulingMeeting = true;
+            try {
+              // Simulate API call
+              await new Promise(resolve => setTimeout(resolve, 800));
+              
+              const newMeeting = {
+                id: `meet-${Date.now()}`,
+                title: this.newMeeting.title,
+                description: this.newMeeting.description,
+                date: this.newMeeting.date,
+                time: this.newMeeting.time,
+                type: this.newMeeting.type,
+                duration: parseInt(this.newMeeting.duration),
+                participants: 0,
+                invited: this.selectedEmployees.map(e => e.name)
+              };
+              
+              this.upcomingMeetings.unshift(newMeeting);
+              this.showScheduleModal = false;
+              this.showAlert('Meeting scheduled successfully!', 'success');
+              
+              // Reset form
+              this.newMeeting = {
+                title: "",
+                description: "",
+                date: new Date().toISOString().split('T')[0],
+                time: this.getNextHourTime(),
+                type: "team",
+                duration: "30",
+              };
+              
+            } catch (error) {
+              console.error("Error scheduling meeting:", error);
+              this.showAlert("Failed to schedule meeting", "error");
+            } finally {
+              this.schedulingMeeting = false;
+            }
+          },
+
+          joinMeeting(meeting) {
+            this.meetingLink = `https://meet.jit.si/kago-${meeting.id}`;
+            this.initializeJitsiMeeting();
+            this.showAlert(`Joining meeting: ${meeting.title}`, 'info');
+          },
+
+          joinActiveMeeting() {
+            window.open(this.activeMeeting.link, '_blank');
+          },
+
+          shareMeetingLink(meeting) {
+            const shareText = `Join ${meeting.title} at ${meeting.time} on ${this.formatDate(meeting.date)}`;
+            const shareUrl = `https://meet.jit.si/kago-${meeting.id}`;
+            
+            if (navigator.share) {
+              navigator.share({
+                title: meeting.title,
+                text: shareText,
+                url: shareUrl
+              });
+            } else {
+              navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).then(() => {
+                this.showAlert('Meeting details copied to clipboard!', 'success');
+              });
+            }
+          },
+
+          showMeetingInfo() {
+            alert(`Meeting Room Information:\n\nRoom Name: kago-hc-meeting\nLink: ${this.meetingLink}\n\nShare this link with participants to invite them to the meeting.`);
+          },
+
+          loadStats() {
+            // Calculate stats from sample data
+            this.stats.active_meetings = this.meetingStarted ? 1 : 0;
+            this.stats.scheduled_today = this.upcomingMeetings.filter(m => 
+              m.date === new Date().toISOString().split('T')[0]
+            ).length;
+            this.stats.total_participants = 42;
+            this.stats.avg_duration = "35 min";
+          },
+
+          formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString("en-US", {
+              weekday: 'short',
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+          },
+
+          formatDuration(minutes) {
+            if (minutes < 60) {
+              return `${minutes} min`;
+            }
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+          },
+
+          getInitials(name) {
+            return name
+              .split(" ")
+              .map(part => part[0])
+              .join("")
+              .toUpperCase();
+          },
+
+          getNextHourTime() {
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            now.setMinutes(0);
+            return now.toTimeString().slice(0, 5);
+          },
+
+          showAlert(message, type = "info") {
+            this.alert = { message, type };
+            setTimeout(() => {
+              this.alert.message = "";
+            }, 5000);
+          },
+        };
+      }
+    </script>
+    <script src="meet.js"></script>
+    <script src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+  </body>
+</html>

@@ -1,0 +1,2087 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Logs | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="admin-logs.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js if not already included -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Admin logs component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader , Sidebar  ===== -->
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- SIDEBAR REMOVED -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <!-- 
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        -->
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <!-- HEADER REMOVED -->
+   <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="employer-dashboard" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <!-- =============================== -->
+        <!-- ADMIN LOGS MAIN CONTENT -->
+        <!-- =============================== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+
+        <!-- ===== Content Area Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="adminLogsApp"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div
+                class="mb-6 flex flex-wrap items-center justify-between gap-3"
+              >
+                <h2
+                  class="text-xl font-semibold text-gray-800 dark:text-white/90"
+                >
+                  Admin Activity Logs
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        href="index.html"
+                      >
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Admin Logs
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Alert Messages -->
+              <div x-show="alert.message" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+          'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+          'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+          'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+        }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+              }"
+                      ></i>
+                      <span
+                        x-text="alert.message"
+                        class="text-sm font-medium"
+                      ></span>
+                    </div>
+                    <button
+                      @click="alert.message = ''"
+                      class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                    >
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Cards -->
+              <div
+                class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                <!-- Total Actions -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Actions
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="stats.total_actions"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30"
+                    >
+                      <i
+                        class="bi-check-circle text-xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Today's Actions -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Today's Actions
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="stats.today_actions"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-green-100 p-3 dark:bg-green-900/30"
+                    >
+                      <i
+                        class="bi-clock text-xl text-green-600 dark:text-green-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active Admins -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Active Admins
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="stats.active_admins"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30"
+                    >
+                      <i
+                        class="bi-people text-xl text-purple-600 dark:text-purple-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Most Active Admin -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Most Active Admin
+                      </p>
+                      <p
+                        class="mt-1 text-lg font-bold text-gray-900 dark:text-white"
+                        x-text="stats.most_active_admin"
+                      ></p>
+                    </div>
+                    <div
+                      class="rounded-full bg-orange-100 p-3 dark:bg-orange-900/30"
+                    >
+                      <i
+                        class="bi-star text-xl text-orange-600 dark:text-orange-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Filters and Controls -->
+              <div
+                class="mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+              >
+                <div
+                  class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div>
+                    <h3
+                      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+                    >
+                      Activity Logs
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Showing <span x-text="filteredCount"></span> of
+                      <span x-text="totalLogs"></span> actions
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <!-- Admin Filter -->
+                    <div>
+                      <select
+                        x-model="filters.admin"
+                        @change="loadLogs()"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                      >
+                        <option value="">All Admins</option>
+                        <template x-for="admin in adminNames" :key="admin">
+                          <option x-text="admin" :value="admin"></option>
+                        </template>
+                      </select>
+                    </div>
+
+                    <!-- Action Type Filter -->
+                    <div>
+                      <select
+                        x-model="filters.action_type"
+                        @change="loadLogs()"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                      >
+                        <option value="">All Actions</option>
+                        <template x-for="action in actionTypes" :key="action">
+                          <option
+                            x-text="formatActionType(action)"
+                            :value="action"
+                          ></option>
+                        </template>
+                      </select>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="flex gap-2">
+                      <input
+                        type="date"
+                        x-model="filters.start_date"
+                        @change="loadLogs()"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        placeholder="Start Date"
+                      />
+                      <input
+                        type="date"
+                        x-model="filters.end_date"
+                        @change="loadLogs()"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                        placeholder="End Date"
+                      />
+                    </div>
+
+                    <!-- Search -->
+                    <div>
+                      <input
+                        type="text"
+                        x-model="filters.search"
+                        @input.debounce.500ms="loadLogs()"
+                        placeholder="Search logs..."
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90 dark:placeholder:text-gray-400"
+                      />
+                    </div>
+
+                    <!-- Export Button -->
+                    <button
+                      @click="exportLogs()"
+                      class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                    >
+                      <i class="bi-download"></i>
+                      Export CSV
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Admin Logs Table -->
+              <div
+                class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+              >
+                <div class="overflow-x-auto">
+                  <table class="w-full min-w-full">
+                    <thead>
+                      <tr class="border-b border-gray-200 dark:border-gray-700">
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          Timestamp
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          Admin
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          Action Type
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          Description
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          Table/Record
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"
+                        >
+                          IP Address
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Loading State -->
+                      <template x-if="loading">
+                        <tr>
+                          <td colspan="6" class="px-4 py-8 text-center">
+                            <div class="flex items-center justify-center">
+                              <div
+                                class="h-6 w-6 animate-spin rounded-full border-b-2 border-blue-600"
+                              ></div>
+                              <span
+                                class="ml-2 text-sm text-gray-600 dark:text-gray-400"
+                                >Loading admin logs...</span
+                              >
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+
+                      <!-- Empty State -->
+                      <template x-if="!loading && logs.length === 0">
+                        <tr>
+                          <td colspan="6" class="px-4 py-12 text-center">
+                            <div class="mx-auto max-w-md">
+                              <i
+                                class="bi-file-text mx-auto text-4xl text-gray-400"
+                              ></i>
+                              <h3
+                                class="mt-2 text-sm font-medium text-gray-900 dark:text-white"
+                              >
+                                No activity logs found
+                              </h3>
+                              <p
+                                class="mt-1 text-sm text-gray-500 dark:text-gray-400"
+                              >
+                                <span x-show="hasActiveFilters"
+                                  >Try adjusting your search or filter to find
+                                  what you're looking for.</span
+                                >
+                                <span x-show="!hasActiveFilters"
+                                  >No admin activity has been recorded yet.</span
+                                >
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+
+                      <!-- Admin Logs -->
+                      <template x-for="log in logs" :key="log.log_id">
+                        <tr
+                          class="border-b border-gray-100 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/50"
+                        >
+                          <td class="px-4 py-4">
+                            <div class="text-sm text-gray-800 dark:text-white/90">
+                              <div x-text="formatDateTime(log.created_at)"></div>
+                              <div
+                                class="text-xs text-gray-500 dark:text-gray-400"
+                                x-text="timeAgo(log.created_at)"
+                              ></div>
+                            </div>
+                          </td>
+                          <td class="px-4 py-4">
+                            <div class="flex items-center gap-3">
+                              <div
+                                class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700"
+                              >
+                                <span
+                                  class="text-sm font-bold text-gray-700 dark:text-gray-300"
+                                  x-text="getInitials(log.admin_name)"
+                                ></span>
+                              </div>
+                              <div>
+                                <div
+                                  class="font-medium text-gray-800 dark:text-white/90"
+                                  x-text="log.admin_name"
+                                ></div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="px-4 py-4">
+                            <span
+                              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+                              :class="{
+                            'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': log.action_type === 'create',
+                            'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400': log.action_type === 'update',
+                            'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400': log.action_type === 'delete',
+                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': log.action_type === 'login',
+                            'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400': log.action_type === 'logout',
+                            'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400': log.action_type === 'export',
+                            'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300': ['read', 'view', 'access'].includes(log.action_type)
+                          }"
+                            >
+                              <i
+                                class="bi"
+                                :class="{
+                          'bi-plus-circle': log.action_type === 'create',
+                          'bi-pencil': log.action_type === 'update',
+                          'bi-trash': log.action_type === 'delete',
+                          'bi-box-arrow-in-right': log.action_type === 'login',
+                          'bi-box-arrow-right': log.action_type === 'logout',
+                          'bi-download': log.action_type === 'export',
+                          'bi-eye': ['read', 'view', 'access'].includes(log.action_type)
+                        }"
+                              ></i>
+                              <span
+                                class="capitalize"
+                                x-text="formatActionType(log.action_type)"
+                              ></span>
+                            </span>
+                          </td>
+                          <td class="px-4 py-4">
+                            <div
+                              class="text-sm text-gray-800 dark:text-white/90"
+                              x-text="log.action_description"
+                            ></div>
+                          </td>
+                          <td class="px-4 py-4">
+                            <div class="text-sm text-gray-800 dark:text-white/90">
+                              <template x-if="log.table_affected">
+                                <div class="flex items-center gap-1">
+                                  <i class="bi-table text-xs text-gray-400"></i>
+                                  <span x-text="log.table_affected"></span>
+                                  <template x-if="log.record_id">
+                                    <span class="text-xs text-gray-500 dark:text-gray-400"
+                                      >(ID:
+                                      <span x-text="log.record_id"></span>)</span
+                                    >
+                                  </template>
+                                </div>
+                              </template>
+                              <template x-if="!log.table_affected">
+                                <span class="text-gray-400 dark:text-gray-500">-</span>
+                              </template>
+                            </div>
+                          </td>
+                          <td class="px-4 py-4">
+                            <div>
+                              <div
+                                class="text-sm text-gray-800 dark:text-white/90"
+                                x-text="log.ip_address"
+                              ></div>
+                              <div
+                                class="max-w-[200px] truncate text-xs text-gray-500 dark:text-gray-400"
+                                x-text="log.user_agent"
+                                title="User Agent"
+                              ></div>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination -->
+                <div
+                  x-show="totalLogs > 0"
+                  class="border-t border-gray-200 px-4 py-3 dark:border-gray-700"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-700 dark:text-gray-400">
+                      Showing
+                      <span
+                        class="font-medium"
+                        x-text="(currentPage - 1) * pageSize + 1"
+                      ></span>
+                      to
+                      <span
+                        class="font-medium"
+                        x-text="Math.min(currentPage * pageSize, totalLogs)"
+                      ></span>
+                      of
+                      <span class="font-medium" x-text="totalLogs"></span>
+                      records
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button
+                        @click="prevPage()"
+                        :disabled="currentPage === 1"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                      >
+                        Previous
+                      </button>
+                      <div class="flex items-center gap-1">
+                        <template x-for="page in pages" :key="page">
+                          <button
+                            @click="goToPage(page)"
+                            :aria-current="page === currentPage ? 'page' : false"
+                            class="h-8 w-8 rounded-lg text-sm font-medium"
+                            :class="page === currentPage ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300'"
+                          >
+                            <span x-text="page"></span>
+                          </button>
+                        </template>
+                      </div>
+                      <button
+                        @click="nextPage()"
+                        :disabled="currentPage * pageSize >= totalLogs"
+                        class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== Main Content End ===== -->
+
+        <!-- =============================== -->
+        <!-- END OF MAIN CONTENT AREA -->
+        <!-- =============================== -->
+      </div>
+    </div>
+
+    <!-- ===== Modals ===== -->
+    <!-- Log Details Modal -->
+    <div
+      x-show="showDetailsModal"
+      class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
+    >
+      <div
+        class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm"
+        @click="showDetailsModal = false"
+      ></div>
+      <div
+        class="relative w-full max-w-2xl rounded-xl bg-white shadow-xl dark:bg-gray-800"
+      >
+        <!-- Modal Header -->
+        <div
+          class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700"
+        >
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Log Details
+          </h3>
+          <button
+            @click="showDetailsModal = false"
+            class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
+          >
+            <svg
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6" x-show="selectedLog">
+          <div class="space-y-6">
+            <!-- Log Info -->
+            <div
+              class="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
+            >
+              <h4
+                class="mb-3 text-sm font-medium text-gray-900 dark:text-white"
+              >
+                Log Information
+              </h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Timestamp
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 dark:text-white"
+                    x-text="formatDateTime(selectedLog.created_at)"
+                  ></p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Action Type
+                  </p>
+                  <span
+                    class="mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+                    :class="{
+                      'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': selectedLog.action_type === 'create',
+                      'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400': selectedLog.action_type === 'update',
+                      'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400': selectedLog.action_type === 'delete',
+                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': selectedLog.action_type === 'login',
+                      'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400': selectedLog.action_type === 'logout',
+                      'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400': selectedLog.action_type === 'export',
+                      'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300': ['read', 'view', 'access'].includes(selectedLog.action_type)
+                    }"
+                  >
+                    <i
+                      class="bi"
+                      :class="{
+                        'bi-plus-circle': selectedLog.action_type === 'create',
+                        'bi-pencil': selectedLog.action_type === 'update',
+                        'bi-trash': selectedLog.action_type === 'delete',
+                        'bi-box-arrow-in-right': selectedLog.action_type === 'login',
+                        'bi-box-arrow-right': selectedLog.action_type === 'logout',
+                        'bi-download': selectedLog.action_type === 'export',
+                        'bi-eye': ['read', 'view', 'access'].includes(selectedLog.action_type)
+                      }"
+                    ></i>
+                    <span
+                      class="capitalize"
+                      x-text="formatActionType(selectedLog.action_type)"
+                    ></span>
+                  </span>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Admin</p>
+                  <p
+                    class="text-sm font-medium text-gray-900 dark:text-white"
+                    x-text="selectedLog.admin_name"
+                  ></p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    IP Address
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 dark:text-white"
+                    x-text="selectedLog.ip_address"
+                  ></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Details -->
+            <div
+              class="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
+            >
+              <h4
+                class="mb-3 text-sm font-medium text-gray-900 dark:text-white"
+              >
+                Action Details
+              </h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Description
+                  </p>
+                  <p
+                    class="mt-1 text-sm text-gray-900 dark:text-white"
+                    x-text="selectedLog.action_description"
+                  ></p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Table Affected
+                  </p>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <template x-if="selectedLog.table_affected">
+                      <span x-text="selectedLog.table_affected"></span>
+                    </template>
+                    <template x-if="!selectedLog.table_affected">-</template>
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Record ID
+                  </p>
+                  <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <template x-if="selectedLog.record_id">
+                      <span x-text="selectedLog.record_id"></span>
+                    </template>
+                    <template x-if="!selectedLog.record_id">-</template>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Agent -->
+            <div
+              class="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
+            >
+              <h4
+                class="mb-3 text-sm font-medium text-gray-900 dark:text-white"
+              >
+                Browser Information
+              </h4>
+              <div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  User Agent
+                </p>
+                <p
+                  class="mt-1 text-sm text-gray-900 dark:text-white"
+                  x-text="selectedLog.user_agent"
+                ></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="border-t border-gray-200 px-6 py-4 dark:border-gray-700">
+          <div class="flex justify-end gap-3">
+            <button
+              @click="showDetailsModal = false"
+              class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+            >
+              Close
+            </button>
+            <button
+              @click="exportSingleLog(selectedLog)"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              Export Log
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+      // Auth guard loaded via auth-guard.js
+
+      // Admin Logs Alpine.js Component
+      function adminLogsApp() {
+        return {
+          loading: false,
+          logs: [],
+          selectedLog: null,
+          showDetailsModal: false,
+          alert: {
+            message: "",
+            type: "info",
+          },
+          stats: {
+            total_actions: 1247,
+            today_actions: 42,
+            active_admins: 5,
+            most_active_admin: "John Smith",
+          },
+          filters: {
+            admin: "",
+            action_type: "",
+            start_date: "",
+            end_date: "",
+            search: "",
+          },
+          currentPage: 1,
+          pageSize: 10,
+          totalLogs: 0,
+          adminNames: ["John Smith", "Sarah Johnson", "Michael Brown", "Emily Davis", "Admin User"],
+          actionTypes: ["create", "update", "delete", "login", "logout", "export", "read", "view", "access"],
+
+          init() {
+            console.log("Admin logs app initialized");
+            this.loadLogs();
+          },
+
+          async loadLogs() {
+            this.loading = true;
+            try {
+              // Simulate API call delay
+              await new Promise((resolve) => setTimeout(resolve, 600));
+
+              // Sample data - replace with actual API call
+              this.logs = [
+                {
+                  log_id: "LOG001",
+                  admin_name: "John Smith",
+                  action_type: "create",
+                  action_description: "Created new employee record",
+                  table_affected: "employees",
+                  record_id: "EMP045",
+                  ip_address: "192.168.1.100",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+                  created_at: new Date().toISOString(),
+                },
+                {
+                  log_id: "LOG002",
+                  admin_name: "Sarah Johnson",
+                  action_type: "update",
+                  action_description: "Updated employee salary information",
+                  table_affected: "payroll",
+                  record_id: "PRL012",
+                  ip_address: "192.168.1.101",
+                  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari/605.1.15",
+                  created_at: new Date(Date.now() - 3600000).toISOString(),
+                },
+                {
+                  log_id: "LOG003",
+                  admin_name: "Michael Brown",
+                  action_type: "delete",
+                  action_description: "Deleted inactive user account",
+                  table_affected: "users",
+                  record_id: "USR023",
+                  ip_address: "192.168.1.102",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/121.0",
+                  created_at: new Date(Date.now() - 7200000).toISOString(),
+                },
+                {
+                  log_id: "LOG004",
+                  admin_name: "Emily Davis",
+                  action_type: "login",
+                  action_description: "Admin logged into the system",
+                  table_affected: null,
+                  record_id: null,
+                  ip_address: "192.168.1.103",
+                  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/120.0.0.0",
+                  created_at: new Date(Date.now() - 10800000).toISOString(),
+                },
+                {
+                  log_id: "LOG005",
+                  admin_name: "Admin User",
+                  action_type: "export",
+                  action_description: "Exported attendance report",
+                  table_affected: "reports",
+                  record_id: "RPT056",
+                  ip_address: "192.168.1.104",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/120.0.0.0",
+                  created_at: new Date(Date.now() - 14400000).toISOString(),
+                },
+                {
+                  log_id: "LOG006",
+                  admin_name: "John Smith",
+                  action_type: "view",
+                  action_description: "Viewed compliance reports",
+                  table_affected: "compliance",
+                  record_id: null,
+                  ip_address: "192.168.1.100",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+                  created_at: new Date(Date.now() - 18000000).toISOString(),
+                },
+                {
+                  log_id: "LOG007",
+                  admin_name: "Sarah Johnson",
+                  action_type: "update",
+                  action_description: "Updated leave request status",
+                  table_affected: "leave_requests",
+                  record_id: "LV012",
+                  ip_address: "192.168.1.101",
+                  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X) Safari/605.1.15",
+                  created_at: new Date(Date.now() - 21600000).toISOString(),
+                },
+                {
+                  log_id: "LOG008",
+                  admin_name: "Michael Brown",
+                  action_type: "logout",
+                  action_description: "Admin logged out of the system",
+                  table_affected: null,
+                  record_id: null,
+                  ip_address: "192.168.1.102",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/121.0",
+                  created_at: new Date(Date.now() - 25200000).toISOString(),
+                },
+                {
+                  log_id: "LOG009",
+                  admin_name: "Emily Davis",
+                  action_type: "create",
+                  action_description: "Created new department",
+                  table_affected: "departments",
+                  record_id: "DEPT008",
+                  ip_address: "192.168.1.103",
+                  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X) Chrome/120.0.0.0",
+                  created_at: new Date(Date.now() - 28800000).toISOString(),
+                },
+                {
+                  log_id: "LOG010",
+                  admin_name: "Admin User",
+                  action_type: "access",
+                  action_description: "Accessed admin logs",
+                  table_affected: "admin_logs",
+                  record_id: null,
+                  ip_address: "192.168.1.104",
+                  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edge/120.0.0.0",
+                  created_at: new Date(Date.now() - 32400000).toISOString(),
+                },
+              ];
+
+              // Apply filters
+              let filteredLogs = this.logs;
+              
+              if (this.filters.admin) {
+                filteredLogs = filteredLogs.filter(log => 
+                  log.admin_name.toLowerCase().includes(this.filters.admin.toLowerCase())
+                );
+              }
+              
+              if (this.filters.action_type) {
+                filteredLogs = filteredLogs.filter(log => log.action_type === this.filters.action_type);
+              }
+              
+              if (this.filters.start_date) {
+                filteredLogs = filteredLogs.filter(log => 
+                  new Date(log.created_at) >= new Date(this.filters.start_date)
+                );
+              }
+              
+              if (this.filters.end_date) {
+                filteredLogs = filteredLogs.filter(log => 
+                  new Date(log.created_at) <= new Date(this.filters.end_date)
+                );
+              }
+              
+              if (this.filters.search) {
+                const searchTerm = this.filters.search.toLowerCase();
+                filteredLogs = filteredLogs.filter(log => 
+                  log.action_description.toLowerCase().includes(searchTerm) ||
+                  log.admin_name.toLowerCase().includes(searchTerm) ||
+                  (log.table_affected && log.table_affected.toLowerCase().includes(searchTerm))
+                );
+              }
+              
+              this.logs = filteredLogs;
+              this.totalLogs = this.logs.length;
+              
+              this.updateStats();
+              this.showAlert("Admin logs loaded successfully", "success");
+            } catch (error) {
+              console.error("Error loading logs:", error);
+              this.showAlert("Failed to load admin logs", "error");
+            } finally {
+              this.loading = false;
+            }
+          },
+
+          updateStats() {
+            // Update stats based on filtered data
+            const today = new Date().toDateString();
+            const todayLogs = this.logs.filter(log => 
+              new Date(log.created_at).toDateString() === today
+            );
+            
+            const uniqueAdmins = [...new Set(this.logs.map(log => log.admin_name))];
+            
+            // Find most active admin
+            const adminCounts = {};
+            this.logs.forEach(log => {
+              adminCounts[log.admin_name] = (adminCounts[log.admin_name] || 0) + 1;
+            });
+            
+            let mostActiveAdmin = "None";
+            let maxActions = 0;
+            Object.entries(adminCounts).forEach(([admin, count]) => {
+              if (count > maxActions) {
+                maxActions = count;
+                mostActiveAdmin = admin;
+              }
+            });
+            
+            this.stats.total_actions = this.logs.length;
+            this.stats.today_actions = todayLogs.length;
+            this.stats.active_admins = uniqueAdmins.length;
+            this.stats.most_active_admin = mostActiveAdmin;
+          },
+
+          viewLogDetails(log) {
+            this.selectedLog = log;
+            this.showDetailsModal = true;
+          },
+
+          exportLogs() {
+            this.showAlert("Exporting logs to CSV...", "info");
+            // Simulate export
+            setTimeout(() => {
+              this.showAlert("Logs exported successfully", "success");
+            }, 1500);
+          },
+
+          exportSingleLog(log) {
+            this.showAlert(`Exporting log ${log.log_id}...`, "info");
+            // Simulate export
+            setTimeout(() => {
+              this.showAlert("Log exported successfully", "success");
+            }, 1000);
+          },
+
+          formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            return date.toLocaleString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          },
+
+          timeAgo(dateTimeString) {
+            const date = new Date(dateTimeString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return "just now";
+            
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            
+            const days = Math.floor(hours / 24);
+            if (days < 7) return `${days}d ago`;
+            
+            const weeks = Math.floor(days / 7);
+            if (weeks < 4) return `${weeks}w ago`;
+            
+            return "long ago";
+          },
+
+          formatActionType(actionType) {
+            const actionMap = {
+              create: "Create",
+              update: "Update",
+              delete: "Delete",
+              login: "Login",
+              logout: "Logout",
+              export: "Export",
+              read: "Read",
+              view: "View",
+              access: "Access"
+            };
+            return actionMap[actionType] || actionType;
+          },
+
+          getInitials(name) {
+            return name
+              .split(" ")
+              .map(part => part[0])
+              .join("")
+              .toUpperCase();
+          },
+
+          get filteredCount() {
+            return this.logs.length;
+          },
+
+          get hasActiveFilters() {
+            return Object.values(this.filters).some((value) => value !== "");
+          },
+
+          get pages() {
+            const totalPages = Math.ceil(this.totalLogs / this.pageSize);
+            return Array.from({ length: totalPages }, (_, i) => i + 1);
+          },
+
+          prevPage() {
+            if (this.currentPage > 1) {
+              this.currentPage--;
+            }
+          },
+
+          nextPage() {
+            if (this.currentPage * this.pageSize < this.totalLogs) {
+              this.currentPage++;
+            }
+          },
+
+          goToPage(page) {
+            this.currentPage = page;
+          },
+
+          showAlert(message, type = "info") {
+            this.alert = { message, type };
+            setTimeout(() => {
+              this.alert.message = "";
+            }, 5000);
+          },
+        };
+      }
+    </script>
+    <script src="admin-logs.js"></script>
+    <script src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment & Credentials
+.env
+.env.*
+passwords.md
+*.pem
+*.key
+
+# Logs
+*.log
+download-logs/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cursor/
+
+# AI / Automation config
+.clinerules
+.cline/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Uploads (user-generated content)
+Php/manage-documents/uploads/*
+!Php/manage-documents/uploads/.htaccess
+
+# Debug & test files
+**/debug/
+**/test_*.php
+**/debug_*.php
+**/quick_test.php
+**/*_old.php
+
+# Build artifacts
+*.map
+
+# Temporary files
+*.tmp
+*.bak
+*.orig

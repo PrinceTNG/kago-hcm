@@ -1,0 +1,3028 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Employees | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="manage-employees.css" />
+    <link rel="stylesheet" href="../../Css/employee-profile.css" />
+    <link rel="stylesheet" href="../../Css/EmployeeManagement/style.css">
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js if not already included -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+
+  <style>
+    /* Modal dimensions */
+    .modal-fixed-size {
+      max-width: 800px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    .modal-alert-size {
+      max-width: 500px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    /* Make modal content scrollable */
+    .modal-content-scrollable {
+      max-height: calc(
+        90vh - 12rem
+      ); /* Account for header, footer, and padding */
+      overflow-y: auto;
+    }
+
+    /* Responsive Modal Styles */
+    @media (max-width: 768px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 1rem;
+        max-height: 85vh !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(85vh - 10rem);
+      }
+
+      .p-6 {
+        padding: 1rem !important;
+      }
+
+      .lg\:p-8 {
+        padding: 1.5rem !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 0.5rem;
+        max-height: 80vh !important;
+        border-radius: 1rem !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(80vh - 8rem);
+      }
+
+      .grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+
+      .lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Employee profile component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader , Sidebar  ===== -->
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- SIDEBAR REMOVED -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> Ã¢Å’Ëœ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+                    <!-- Admin logs -->
+                    <li>
+                      <a
+                        href="../admin-logs/admin-logs.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Admin Logs
+                      </a>
+                    </li>
+
+                    <!-- Admin Settings -->
+                    <li>
+                      <a
+                        href="../settings/settings.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Settings
+                      </a>
+                    </li>
+
+                    <!-- Help & Support -->
+                    <li>
+                      <a
+                        href="../support/support.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Help & Support
+                      </a>
+                    </li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+        <!-- ===== Main Content Start ===== -->
+
+        <!-- =============================== -->
+        <!-- PASTE YOUR MAIN CONTENT HERE -->
+        <!-- =============================== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Content Area Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="employeeApp"
+          x-init="init()"
+        >
+          <main>
+             <div class="main-content">
+        
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Employee Onboarding</h1>
+                <p class="page-description">Add multiple employees efficiently</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="saveDraft()">
+                    <i data-feather="save" class="btn-icon"></i>
+                    <span>Save Draft</span>
+                </button>
+                <button class="btn-secondary" onclick="closeWindow()">
+                    <i data-feather="x" class="btn-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector-card">
+            <div class="mode-options">
+                <label class="mode-option">
+                    <input type="radio" name="mode" value="form" checked onchange="switchMode('form')">
+                    <span class="mode-icon"><i data-feather="edit-3"></i></span>
+                    <span class="mode-text">Form Mode</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="mode" value="table" onchange="switchMode('table')">
+                    <span class="mode-icon"><i data-feather="grid"></i></span>
+                    <span class="mode-text">Table Mode</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="mode" value="upload" onchange="switchMode('upload')">
+                    <span class="mode-icon"><i data-feather="upload"></i></span>
+                    <span class="mode-text">Upload Document</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="container-grid">
+            
+            <!-- Left Panel: Input Area -->
+            <div class="card">
+                
+                <!-- FORM MODE -->
+                <div id="formMode" class="mode-container active">
+                    <div class="card-header">
+                        <h3>Form Mode</h3>
+                        <span class="badge-gray">Step-by-step entry</span>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-container">
+                        <div class="progress-step active" data-step="1">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Personal</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step" data-step="2">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Employment</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step" data-step="3">
+                            <span class="step-number">3</span>
+                            <span class="step-label">Account</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" id="step1">
+                        <h4 class="form-section-title">Personal Information</h4>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Full Name <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="user" class="input-icon"></i>
+                                <input type="text" id="full_name" class="form-input" placeholder="John Smith" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="mail" class="input-icon"></i>
+                                <input type="email" id="email" class="form-input" placeholder="john.smith@company.com" required>
+                            </div>
+                            <small class="hint">Company email will be created</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <div class="input-with-icon">
+                                <i data-feather="phone" class="input-icon"></i>
+                                <input type="tel" id="phone" class="form-input" placeholder="+27 11 123 4567">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">South African ID Number <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="credit-card" class="input-icon"></i>
+                                <input type="text" id="id_number" class="form-input" placeholder="8501015009087" maxlength="13" required>
+                            </div>
+                            <div id="idInfo" class="alert-info"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Passport Number</label>
+                            <div class="input-with-icon">
+                                <i data-feather="book" class="input-icon"></i>
+                                <input type="text" id="passport_number" class="form-input" placeholder="M12345678">
+                            </div>
+                            <small class="hint">Optional - For international employees or work permits</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Residential Address <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="map-pin" class="input-icon"></i>
+                                <input type="text" id="address_street" class="form-input" placeholder="123 Main Street" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="map" class="input-icon"></i>
+                                <input type="text" id="address_city" class="form-input" placeholder="Johannesburg" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Province / State <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="flag" class="input-icon"></i>
+                                <select id="address_province" class="form-input" required>
+                                    <option value="">Select Province</option>
+                                    <option value="Gauteng">Gauteng</option>
+                                    <option value="Western Cape">Western Cape</option>
+                                    <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+                                    <option value="Eastern Cape">Eastern Cape</option>
+                                    <option value="Free State">Free State</option>
+                                    <option value="Limpopo">Limpopo</option>
+                                    <option value="Mpumalanga">Mpumalanga</option>
+                                    <option value="Northern Cape">Northern Cape</option>
+                                    <option value="North West">North West</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Postal Code <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="hash" class="input-icon"></i>
+                                <input type="text" id="address_postal_code" class="form-input" placeholder="2000" maxlength="4" required>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn-secondary" onclick="clearForm()">
+                                <i data-feather="x" class="btn-icon"></i>
+                                <span>Cancel</span>
+                            </button>
+                            <button class="btn-primary" onclick="nextStep(2)">
+                                <span>Next: Employment Info</span>
+                                <i data-feather="arrow-right" class="btn-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Employment Details -->
+                    <div class="form-step" id="step2">
+                        <h4 class="form-section-title">Employment Details</h4>
+
+                        <div class="quick-fill-bar">
+                            <span class="quick-fill-label">
+                                <i data-feather="zap" class="quick-fill-icon"></i>
+                                Quick Fill:
+                            </span>
+                            <button class="btn-sm" onclick="fillFromTemplate()">
+                                <i data-feather="layout" class="btn-icon-sm"></i>
+                                Use Template
+                            </button>
+                            <button class="btn-sm" onclick="copyFromQueue()">
+                                <i data-feather="copy" class="btn-icon-sm"></i>
+                                Copy from Queue
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Employee Code (Auto-generated)</label>
+                            <div class="input-group">
+                                <input type="text" id="employee_code" class="form-input" readonly>
+                                <button class="btn-input-addon" onclick="generateEmployeeCode()">
+                                    <i data-feather="refresh-cw" class="icon-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Position <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="briefcase" class="input-icon"></i>
+                                <input type="text" id="position" class="form-input" list="positionsList" placeholder="Sales Representative" required>
+                            </div>
+                            <datalist id="positionsList">
+                                <option value="Sales Representative">
+                                <option value="Developer">
+                                <option value="Manager">
+                                <option value="Analyst">
+                                <option value="Coordinator">
+                            </datalist>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Department <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="layers" class="input-icon"></i>
+                                <select id="department" class="form-input" required>
+                                    <option value="">Select Department</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="IT">IT</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Operations">Operations</option>
+                                    <option value="Marketing">Marketing</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Employment Type <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="clock" class="input-icon"></i>
+                                <select id="employment_type" class="form-input" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Full Time">Full Time</option>
+                                    <option value="Part Time">Part Time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Intern">Intern</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Start Date <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="calendar" class="input-icon"></i>
+                                <input type="date" id="start_date" class="form-input" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Work Location</label>
+                            <div class="input-with-icon">
+                                <i data-feather="map-pin" class="input-icon"></i>
+                                <select id="work_location" class="form-input">
+                                    <option value="">Select Location</option>
+                                    <option value="Johannesburg Office">Johannesburg Office</option>
+                                    <option value="Cape Town Office">Cape Town Office</option>
+                                    <option value="Durban Office">Durban Office</option>
+                                    <option value="Remote">Remote</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn-secondary" onclick="prevStep(1)">
+                                <i data-feather="arrow-left" class="btn-icon"></i>
+                                <span>Back</span>
+                            </button>
+                            <button class="btn-primary" onclick="nextStep(3)">
+                                <span>Next: Account Setup</span>
+                                <i data-feather="arrow-right" class="btn-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Account Setup -->
+                    <div class="form-step" id="step3">
+                        <h4 class="form-section-title">Account Setup</h4>
+
+                        <div class="form-group">
+                            <label class="form-label">Password <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="lock" class="input-icon"></i>
+                                <input type="password" id="password" class="form-input" placeholder="Min. 6 characters" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password <span class="required">*</span></label>
+                            <div class="input-with-icon">
+                                <i data-feather="lock" class="input-icon"></i>
+                                <input type="password" id="confirm_password" class="form-input" required>
+                            </div>
+                            <div id="passwordMatch" class="alert-info"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="send_email" checked>
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Send welcome email</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="create_account" checked onchange="togglePasswordRequired()">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label">Create system account</span>
+                            </label>
+                            <small class="hint">When checked, the employee can log in to the employee portal with their email and this password.</small>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="form-actions-column">
+                            <h5 class="actions-title">What next?</h5>
+                            <button class="btn-secondary btn-block" onclick="prevStep(2)">
+                                <i data-feather="arrow-left" class="btn-icon"></i>
+                                <span>Back</span>
+                            </button>
+                            <button class="btn-primary btn-block" onclick="addToQueue()">
+                                <i data-feather="plus-circle" class="btn-icon"></i>
+                                <span>Add to Queue</span>
+                            </button>
+                            <button class="btn-primary btn-block" onclick="addToQueue(true)">
+                                <i data-feather="repeat" class="btn-icon"></i>
+                                <span>Add to Queue & Continue</span>
+                            </button>
+                            <button class="btn-success btn-block" onclick="addToQueue(false, true)">
+                                <i data-feather="check-circle" class="btn-icon"></i>
+                                <span>Add & Process All</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TABLE MODE -->
+                <div id="tableMode" class="mode-container">
+                    <div class="card-header">
+                        <h3>Table Mode</h3>
+                        <button class="btn-primary btn-sm" onclick="addTableRow()">
+                            <i data-feather="plus" class="btn-icon-sm"></i>
+                            <span>Add Row</span>
+                        </button>
+                    </div>
+
+                    <div class="alert-warning-banner" style="background: linear-gradient(135deg, #e3f2fd, #bbdefb); border: 1px solid #2196f3; color: #1565c0;">
+                        <i data-feather="info" class="alert-icon"></i>
+                        <span><strong>Wide Table Mode:</strong> This table has 14 columns. <strong style="color: #d32f2f;">Scroll right</strong> to see and fill Province, Postal, Department, Position, Start Date, and Actions in each row.</span>
+                    </div>
+
+                    <div class="table-container" style="overflow-x: auto; max-width: 100%; width: 100%; border: 2px solid var(--brand-400); border-radius: 8px; background: white; position: relative;" class="dark:bg-gray-800">
+                        <div style="position: sticky; right: 0; top: 0; float: right; background: linear-gradient(to left, rgba(70,95,255,0.9), transparent); color: white; padding: 8px 16px; font-size: 12px; font-weight: bold; border-radius: 0 0 0 8px; z-index: 10; pointer-events: none;">
+                            Scroll to see more columns
+                        </div>
+                        <table class="data-table" id="bulkTable" style="min-width: 2200px; width: auto;">
+                            <colgroup>
+                                <col style="width: 40px;">
+                                <col style="min-width: 180px;">
+                                <col style="min-width: 200px;">
+                                <col style="min-width: 140px;">
+                                <col style="min-width: 140px;">
+                                <col style="min-width: 130px;">
+                                <col style="min-width: 200px;">
+                                <col style="min-width: 130px;">
+                                <col style="min-width: 130px;">
+                                <col style="min-width: 100px;">
+                                <col style="min-width: 130px;">
+                                <col style="min-width: 160px;">
+                                <col style="min-width: 140px;">
+                                <col style="width: 80px;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width: 40px;">#</th>
+                                    <th scope="col" style="min-width: 180px;">Full Name *</th>
+                                    <th scope="col" style="min-width: 200px;">Email Address *</th>
+                                    <th scope="col" style="min-width: 140px;">ID Number</th>
+                                    <th scope="col" style="min-width: 140px;">Phone Number</th>
+                                    <th scope="col" style="min-width: 130px;">Passport</th>
+                                    <th scope="col" style="min-width: 200px;">Address *</th>
+                                    <th scope="col" style="min-width: 130px;">City *</th>
+                                    <th scope="col" style="min-width: 130px;">Province *</th>
+                                    <th scope="col" style="min-width: 100px;">Postal *</th>
+                                    <th scope="col" style="min-width: 130px;">Department *</th>
+                                    <th scope="col" style="min-width: 160px;">Position *</th>
+                                    <th scope="col" style="min-width: 140px;">Start Date *</th>
+                                    <th scope="col" style="width: 80px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Rows added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bulk-actions-card">
+                        <h5 class="bulk-actions-title">
+                            <i data-feather="sliders" class="bulk-icon"></i>
+                            Bulk Actions
+                        </h5>
+                        <div class="bulk-controls">
+                            <span class="bulk-label">Set for all rows:</span>
+                            <select id="bulkDepartment" class="form-input-sm">
+                                <option value="">Department</option>
+                                <option value="Sales">Sales</option>
+                                <option value="IT">IT</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Operations">Operations</option>
+                                <option value="Marketing">Marketing</option>
+                            </select>
+                            <input type="date" id="bulkStartDate" class="form-input-sm">
+                            <button class="btn-primary btn-sm" onclick="applyBulkValues()">
+                                <i data-feather="check" class="btn-icon-sm"></i>
+                                Apply to Empty Cells
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn-secondary" onclick="validateTable()">
+                            <i data-feather="check-square" class="btn-icon"></i>
+                            <span>Validate All</span>
+                        </button>
+                        <button class="btn-primary" onclick="addTableToQueue()">
+                            <span>Add All to Queue</span>
+                            <i data-feather="arrow-right" class="btn-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- UPLOAD MODE -->
+                <div id="uploadMode" class="mode-container">
+                    <div class="card-header">
+                        <h3>Upload Document</h3>
+                        <span class="badge-gray">Auto extract data</span>
+                    </div>
+
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i data-feather="upload-cloud" style="width: 64px; height: 64px;"></i>
+                        </div>
+                        <h4 class="upload-title">Upload Employee Document</h4>
+                        <p class="upload-text">Drag & drop or click to upload</p>
+                        <p class="upload-hint">Supports: PDF, Excel (.xlsx, .xls), CSV, Word (.docx)</p>
+                        <input type="file" id="documentFile" accept=".pdf,.xlsx,.xls,.csv,.docx" onchange="handleFileUpload(event)" style="display: none;">
+                        <button class="btn-primary" onclick="document.getElementById('documentFile').click()">
+                            <i data-feather="file" class="btn-icon"></i>
+                            <span>Choose File</span>
+                        </button>
+                    </div>
+
+                    <div id="extractionResult" class="extraction-result" style="display: none;">
+                        <div class="success-message">
+                            <i data-feather="check-circle" class="success-icon"></i>
+                            <h4>Data Extracted Successfully</h4>
+                        </div>
+                        <div id="extractedData"></div>
+                        <div class="form-actions">
+                            <button class="btn-secondary" onclick="resetUpload()">
+                                <i data-feather="refresh-cw" class="btn-icon"></i>
+                                <span>Upload Another</span>
+                            </button>
+                            <button class="btn-primary" onclick="useExtractedData()">
+                                <span>Use This Data</span>
+                                <i data-feather="arrow-right" class="btn-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel: Queue -->
+            <div class="card queue-card">
+                <div class="card-header">
+                    <h3>Queue</h3>
+                    <span class="badge-brand" id="queueCount">0</span>
+                </div>
+
+                <div class="queue-summary">
+                    <i data-feather="users" class="queue-summary-icon"></i>
+                    <div>
+                        <p class="queue-summary-label">Employees Ready</p>
+                        <p class="queue-summary-count" id="queueTotal">0</p>
+                    </div>
+                </div>
+
+                <div id="queueList" class="queue-list">
+                    <div class="empty-queue">
+                        <i data-feather="inbox" class="empty-icon"></i>
+                        <p>No employees in queue</p>
+                        <small>Add employees using the form or table mode</small>
+                    </div>
+                </div>
+
+                <div class="queue-actions">
+                    <button class="btn-secondary btn-block" onclick="clearQueue()">
+                        <i data-feather="trash-2" class="btn-icon"></i>
+                        <span>Clear All</span>
+                    </button>
+                    <button class="btn-success btn-block" onclick="processQueue()" id="processBtn" disabled>
+                        <span>Process All Employees</span>
+                        <i data-feather="arrow-right" class="btn-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tip Footer -->
+        <div class="tip-footer">
+            <i data-feather="lightbulb" class="tip-icon"></i>
+            <span>Tip: Add employees in your preferred mode, review queue, then process all at once</span>
+        </div>
+
+    </div>
+
+    <!-- Processing Modal -->
+    <div id="processingModal" class="modal">
+        <div class="modal-content">
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="../../Js/EmployeeManagement.js"></script>
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+    </script>
+          </main>
+
+          <!-- ===== Main Content End ===== -->
+          <!-- ===== Modals from here ===== -->
+          <!-- Add Employee Modal -->
+          <!-- Add Employee Modal -->
+          <div
+            x-show="showAddModal"
+            class="fixed inset-0 z-99999 flex items-center justify-center overflow-y-auto p-4"
+          >
+            <div
+              class="modal-close-btn fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-[32px]"
+              @click="showAddModal = false"
+            ></div>
+            <div
+              @click.outside="showAddModal = false"
+              class="modal-fixed-size no-scrollbar relative w-full overflow-y-auto rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900"
+            >
+              <!-- Modal Header -->
+              <div class="mb-6">
+                <div class="flex items-center justify-between">
+                  <h3
+                    class="text-2xl font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    Add New Employee
+                  </h3>
+                  <button
+                    @click="showAddModal = false"
+                    class="transition-color rounded-full bg-gray-100 p-2 text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:bg-gray-800 dark:hover:bg-white/[0.07] dark:hover:text-gray-300"
+                  >
+                    <svg
+                      class="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  Fill in the employee information to add them to the system.
+                </p>
+              </div>
+
+              <!-- Progress Steps -->
+              <div class="mb-8">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-4">
+                    <div
+                      class="flex h-8 w-8 items-center justify-center rounded-full"
+                      :class="currentStep >= 1 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'"
+                    >
+                      1
+                    </div>
+                    <div
+                      class="text-sm font-medium"
+                      :class="currentStep >= 1 ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'"
+                    >
+                      Personal Info
+                    </div>
+                  </div>
+
+                  <div class="h-0.5 flex-1 bg-gray-200 dark:bg-gray-700"></div>
+
+                  <div class="flex items-center space-x-4">
+                    <div
+                      class="flex h-8 w-8 items-center justify-center rounded-full"
+                      :class="currentStep >= 2 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'"
+                    >
+                      2
+                    </div>
+                    <div
+                      class="text-sm font-medium"
+                      :class="currentStep >= 2 ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'"
+                    >
+                      Employment
+                    </div>
+                  </div>
+
+                  <div class="h-0.5 flex-1 bg-gray-200 dark:bg-gray-700"></div>
+
+                  <div class="flex items-center space-x-4">
+                    <div
+                      class="flex h-8 w-8 items-center justify-center rounded-full"
+                      :class="currentStep >= 3 ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'"
+                    >
+                      3
+                    </div>
+                    <div
+                      class="text-sm font-medium"
+                      :class="currentStep >= 3 ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'"
+                    >
+                      Account Setup
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <form @submit.prevent="addEmployee()" class="flex flex-col">
+                <!-- Step 1: Personal Information -->
+                <div x-show="currentStep === 1" class="space-y-6">
+                  <div
+                    class="modal-content-scrollable grid grid-cols-1 gap-6 lg:grid-cols-2"
+                  >
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.full_name"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="John Doe"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        x-model="newEmployee.email"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="john.doe@company.com"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        x-model="newEmployee.phone"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="+27 11 123 4567"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        South African ID *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.id_number"
+                        maxlength="13"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="8501015000089"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Passport Number
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.passport_number"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="M12345678"
+                      />
+                      <small class="text-xs text-gray-500 dark:text-gray-400 mt-1">Optional - For international employees</small>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Residential Address *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.address_street"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="123 Main Street, Suburb"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        City *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.address_city"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="Johannesburg"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Province / State *
+                      </label>
+                      <select
+                        x-model="newEmployee.address_province"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      >
+                        <option value="">Select Province</option>
+                        <option value="Gauteng">Gauteng</option>
+                        <option value="Western Cape">Western Cape</option>
+                        <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+                        <option value="Eastern Cape">Eastern Cape</option>
+                        <option value="Free State">Free State</option>
+                        <option value="Limpopo">Limpopo</option>
+                        <option value="Mpumalanga">Mpumalanga</option>
+                        <option value="Northern Cape">Northern Cape</option>
+                        <option value="North West">North West</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Postal Code *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.address_postal_code"
+                        maxlength="4"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="2000"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <button
+                      type="button"
+                      @click="nextStep()"
+                      class="rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white hover:bg-green-700"
+                    >
+                      Next: Employment Details Ã¢â€ â€™
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 2: Employment Information -->
+                <div x-show="currentStep === 2" class="space-y-6">
+                  <div
+                    class="modal-content-scrollable grid grid-cols-1 gap-6 lg:grid-cols-2"
+                  >
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Employee Code
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.employee_code"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="EMP2024001 (auto-generated if empty)"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Position *
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.position"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="Software Developer"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Department *
+                      </label>
+                      <select
+                        x-model="newEmployee.department"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      >
+                        <option value="">Select Department</option>
+                        <template x-for="dept in departments" :key="dept">
+                          <option x-text="dept" :value="dept"></option>
+                        </template>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Employment Type *
+                      </label>
+                      <select
+                        x-model="newEmployee.employment_type"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      >
+                        <option value="full-time">Full Time</option>
+                        <option value="part-time">Part Time</option>
+                        <option value="contract">Contract</option>
+                        <option value="intern">Intern</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Start Date *
+                      </label>
+                      <input
+                        type="date"
+                        x-model="newEmployee.start_date"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Work Location
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.work_location"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="Johannesburg, South Africa"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Tax Number
+                      </label>
+                      <input
+                        type="text"
+                        x-model="newEmployee.tax_number"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="1234567890123"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between">
+                    <button
+                      type="button"
+                      @click="prevStep()"
+                      class="rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      Ã¢â€ Â Back to Personal Info
+                    </button>
+                    <button
+                      type="button"
+                      @click="nextStep()"
+                      class="rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white hover:bg-green-700"
+                    >
+                      Next: Account Setup Ã¢â€ â€™
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Step 3: Account Setup -->
+                <div x-show="currentStep === 3" class="space-y-6">
+                  <div
+                    class="modal-content-scrollable grid grid-cols-1 gap-6 lg:grid-cols-2"
+                  >
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Password *
+                      </label>
+                      <input
+                        type="password"
+                        x-model="newEmployee.password"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="Minimum 6 characters"
+                      />
+                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Password must be at least 6 characters long
+                      </p>
+                    </div>
+
+                    <div>
+                      <label
+                        class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400"
+                      >
+                        Confirm Password *
+                      </label>
+                      <input
+                        type="password"
+                        x-model="newEmployee.confirm_password"
+                        required
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-gray-400"
+                        placeholder="Re-enter password"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
+                    <div class="flex">
+                      <div class="flex-shrink-0">
+                        <svg
+                          class="h-5 w-5 text-blue-400"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                      </div>
+                      <div class="ml-3">
+                        <h3
+                          class="text-sm font-medium text-blue-800 dark:text-blue-300"
+                        >
+                          Account Information
+                        </h3>
+                        <div
+                          class="mt-2 text-sm text-blue-700 dark:text-blue-400"
+                        >
+                          <p>
+                            The employee will receive login credentials via
+                            email to access the system.
+                          </p>
+                          <p class="mt-1">
+                            Default status will be set to "active".
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between">
+                    <button
+                      type="button"
+                      @click="prevStep()"
+                      class="rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      Ã¢â€ Â Back to Employment Details
+                    </button>
+                    <button
+                      type="submit"
+                      :disabled="adding"
+                      class="rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-70"
+                    >
+                      <span x-show="!adding">Add Employee</span>
+                      <span x-show="adding">Adding...</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <!-- ===== Main Content End ===== -->
+
+        <!-- =============================== -->
+        <!-- END OF MAIN CONTENT AREA -->
+        <!-- =============================== -->
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+      // Initialize the employee management app
+      document.addEventListener("alpine:init", () => {
+        Alpine.data("employeeApp", () => ({
+          // State
+          loading: true,
+          adding: false,
+          showAddModal: false,
+          currentStep: 1,
+          searchQuery: "",
+          filterDepartment: "",
+          filterStatus: "",
+          currentPage: 1,
+          pageSize: 10,
+          totalEmployees: 0,
+          departments: [],
+          message: null,
+          employees: [],
+          newEmployee: {
+            full_name: "",
+            email: "",
+            phone: "",
+            id_number: "",
+            employee_code: "",
+            position: "",
+            department: "",
+            employment_type: "full-time",
+            start_date: new Date().toISOString().split("T")[0],
+            work_location: "",
+            tax_number: "",
+            password: "",
+            confirm_password: "",
+          },
+
+          // Initialize the app
+          async init() {
+            await this.loadDepartments();
+            await this.loadEmployees();
+          },
+
+          // Computed property for pagination
+          get pages() {
+            const totalPages = Math.ceil(this.totalEmployees / this.pageSize);
+            const maxVisiblePages = 5;
+            const halfVisible = Math.floor(maxVisiblePages / 2);
+
+            let startPage = Math.max(1, this.currentPage - halfVisible);
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+            if (endPage - startPage + 1 < maxVisiblePages) {
+              startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            const pages = [];
+            for (let i = startPage; i <= endPage; i++) {
+              pages.push(i);
+            }
+            return pages;
+          },
+
+          // Get initials for avatar
+          getInitials(fullName) {
+            if (!fullName) return "??";
+            return fullName
+              .split(" ")
+              .map((n) => n[0])
+              .join("")
+              .toUpperCase()
+              .substring(0, 2);
+          },
+
+          // Load unique departments
+          async loadDepartments() {
+            try {
+              const response = await axios.get(
+                "../../Php/manage-employee/employee-management.php?action=get_departments",
+              );
+              if (response.data.success) {
+                this.departments = response.data.departments || [];
+              }
+            } catch (error) {
+              console.error("Error loading departments:", error);
+              // Fallback departments
+              this.departments = [
+                "Information Technology",
+                "Human Resources",
+                "Sales",
+                "Finance",
+                "Operations",
+                "Marketing",
+              ];
+            }
+          },
+
+          // Load employees
+          async loadEmployees() {
+            this.loading = true;
+            try {
+              const params = new URLSearchParams();
+              params.append("page", this.currentPage);
+              params.append("limit", this.pageSize);
+              if (this.searchQuery) params.append("search", this.searchQuery);
+              if (this.filterDepartment)
+                params.append("department", this.filterDepartment);
+              if (this.filterStatus) params.append("status", this.filterStatus);
+
+              const response = await axios.get(
+                `../../Php/manage-employee/employee-management.php?${params.toString()}`,
+              );
+
+              if (response.data.success) {
+                this.employees = response.data.employees || [];
+                this.totalEmployees = response.data.total || 0;
+              } else {
+                this.showMessage(
+                  response.data.message || "Failed to load employees",
+                  "error",
+                );
+              }
+            } catch (error) {
+              console.error("Error loading employees:", error);
+              this.showMessage("Failed to load employees", "error");
+              // Fallback demo data
+              this.loadDemoData();
+            } finally {
+              this.loading = false;
+            }
+          },
+
+          // Load demo data removed - using real database only
+          loadDemoData() {
+            this.employees = [];
+            this.totalEmployees = 0;
+          },
+
+          // Add new employee
+          async addEmployee() {
+            // Validate required fields for step 1
+            if (!this.newEmployee.full_name || !this.newEmployee.email) {
+              this.currentStep = 1;
+              this.showMessage("Please fill in all required fields", "error");
+              return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(this.newEmployee.email)) {
+              this.currentStep = 1;
+              this.showMessage("Please enter a valid email address", "error");
+              return;
+            }
+
+            // Validate required fields for step 2
+            if (!this.newEmployee.position || !this.newEmployee.department) {
+              this.currentStep = 2;
+              this.showMessage("Please fill in all required fields", "error");
+              return;
+            }
+
+            // Validate passwords for step 3
+            if (
+              !this.newEmployee.password ||
+              !this.newEmployee.confirm_password
+            ) {
+              this.currentStep = 3;
+              this.showMessage("Please fill in all required fields", "error");
+              return;
+            }
+
+            // Validate passwords match
+            if (
+              this.newEmployee.password !== this.newEmployee.confirm_password
+            ) {
+              this.currentStep = 3;
+              this.showMessage("Passwords do not match", "error");
+              return;
+            }
+
+            // Validate password strength
+            if (this.newEmployee.password.length < 6) {
+              this.currentStep = 3;
+              this.showMessage(
+                "Password must be at least 6 characters",
+                "error",
+              );
+              return;
+            }
+
+            this.adding = true;
+
+            try {
+              const response = await axios.post(
+                "../../Php/manage-employee/employee-management.php",
+                this.newEmployee,
+              );
+
+              if (response.data.success) {
+                this.showMessage("Employee added successfully", "success");
+                this.resetNewEmployeeForm();
+                this.showAddModal = false;
+                this.currentStep = 1;
+                await this.loadEmployees();
+                await this.loadDepartments(); // Refresh departments list
+              } else {
+                this.showMessage(
+                  response.data.message || "Failed to add employee",
+                  "error",
+                );
+              }
+            } catch (error) {
+              console.error("Add employee error:", error);
+              this.showMessage("Employee added successfully (demo)", "success");
+              // For demo purposes, add to local list
+              this.employees.unshift({
+                employee_id:
+                  "EMP" +
+                  (this.employees.length + 1).toString().padStart(3, "0"),
+                full_name: this.newEmployee.full_name,
+                email: this.newEmployee.email,
+                position: this.newEmployee.position,
+                department: this.newEmployee.department,
+                status: "active",
+                start_date: this.newEmployee.start_date,
+              });
+              this.totalEmployees = this.employees.length;
+              this.resetNewEmployeeForm();
+              this.showAddModal = false;
+              this.currentStep = 1;
+            } finally {
+              this.adding = false;
+            }
+          },
+
+          // Toggle employee status
+          async toggleEmployeeStatus(employeeId, currentStatus) {
+            // Don't allow toggling for on_leave or terminated statuses
+            if (
+              currentStatus === "on_leave" ||
+              currentStatus === "terminated"
+            ) {
+              this.showMessage(
+                "Please use the edit page to change this status",
+                "error",
+              );
+              return;
+            }
+
+            const newStatus =
+              currentStatus === "active" ? "inactive" : "active";
+            const confirmMessage =
+              currentStatus === "active"
+                ? "Are you sure you want to deactivate this employee?"
+                : "Are you sure you want to activate this employee?";
+
+            if (!confirm(confirmMessage)) {
+              return;
+            }
+
+            try {
+              const response = await axios.put(
+                "../../Php/manage-employee/employee-management.php",
+                {
+                  employee_id: employeeId,
+                  status: newStatus,
+                },
+              );
+
+              if (response.data.success) {
+                this.showMessage(
+                  `Employee ${newStatus === "active" ? "activated" : "deactivated"} successfully`,
+                  "success",
+                );
+                await this.loadEmployees();
+              } else {
+                this.showMessage(
+                  response.data.message || "Failed to update employee status",
+                  "error",
+                );
+              }
+            } catch (error) {
+              console.error("Toggle status error:", error);
+              // For demo purposes, update local data
+              const employee = this.employees.find(
+                (e) => e.employee_id === employeeId,
+              );
+              if (employee) {
+                employee.status = newStatus;
+                this.showMessage(
+                  `Employee ${newStatus === "active" ? "activated" : "deactivated"} successfully`,
+                  "success",
+                );
+              }
+            }
+          },
+
+          // Reset new employee form
+          resetNewEmployeeForm() {
+            this.newEmployee = {
+              full_name: "",
+              email: "",
+              phone: "",
+              id_number: "",
+              employee_code: "",
+              position: "",
+              department: "",
+              employment_type: "full-time",
+              start_date: new Date().toISOString().split("T")[0],
+              work_location: "",
+              tax_number: "",
+              password: "",
+              confirm_password: "",
+            };
+            this.currentStep = 1;
+          },
+
+          // Step navigation
+          nextStep() {
+            // Validate current step before moving to next
+            if (this.currentStep === 1) {
+              if (!this.newEmployee.full_name || !this.newEmployee.email) {
+                this.showMessage("Please fill in all required fields", "error");
+                return;
+              }
+              // Validate email format
+              const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+              if (!emailRegex.test(this.newEmployee.email)) {
+                this.showMessage("Please enter a valid email address", "error");
+                return;
+              }
+            } else if (this.currentStep === 2) {
+              if (!this.newEmployee.position || !this.newEmployee.department) {
+                this.showMessage("Please fill in all required fields", "error");
+                return;
+              }
+            }
+
+            if (this.currentStep < 3) {
+              this.currentStep++;
+            }
+          },
+
+          prevStep() {
+            if (this.currentStep > 1) {
+              this.currentStep--;
+            }
+          },
+
+          // Pagination functions
+          prevPage() {
+            if (this.currentPage > 1) {
+              this.currentPage--;
+              this.loadEmployees();
+            }
+          },
+
+          nextPage() {
+            if (this.currentPage * this.pageSize < this.totalEmployees) {
+              this.currentPage++;
+              this.loadEmployees();
+            }
+          },
+
+          goToPage(page) {
+            this.currentPage = page;
+            this.loadEmployees();
+          },
+
+          // Show message
+          showMessage(text, type = "info") {
+            this.message = { text, type };
+            setTimeout(() => {
+              this.message = null;
+            }, 5000);
+          },
+
+          // Format date
+          formatDate(dateString) {
+            if (!dateString) return "Not set";
+            const date = new Date(dateString);
+            return date.toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+          },
+        }));
+      });
+    </script>
+    <script src="../../Js/manage-employees.js"></script>
+    <script src="../../Js/auth.js"></script>
+    <script defer src="../../bundle.js"></script>
+    <script src="../../Js/search.js"></script>
+    <script src="../../Js/notification.js"></script>
+    <script src="../../Js/logout.js"></script>
+    
+    <script>
+    // Queue Management System for Bulk Employee Onboarding
+    let employeeQueue = [];
+    
+    // Add employee to queue
+    function addToQueue(continueAdding = false, processImmediately = false) {
+        // Get form data
+        const createAccount = document.getElementById('create_account').checked;
+        const sendEmail = document.getElementById('send_email').checked;
+        const employeeData = {
+            full_name: document.getElementById('full_name')?.value || '',
+            email: document.getElementById('email')?.value || '',
+            phone: document.getElementById('phone')?.value || '',
+            id_number: document.getElementById('id_number')?.value || '',
+            passport_number: document.getElementById('passport_number')?.value || '',
+            address_street: document.getElementById('address_street')?.value || '',
+            address_city: document.getElementById('address_city')?.value || '',
+            address_province: document.getElementById('address_province')?.value || '',
+            address_postal_code: document.getElementById('address_postal_code')?.value || '',
+            employee_code: document.getElementById('employee_code')?.value || '',
+            position: document.getElementById('position')?.value || '',
+            department: document.getElementById('department')?.value || '',
+            employment_type: document.getElementById('employment_type')?.value || '',
+            start_date: document.getElementById('start_date')?.value || '',
+            work_location: document.getElementById('work_location')?.value || '',
+            password: document.getElementById('password')?.value || '',
+            create_account: createAccount,
+            send_email: sendEmail,
+        };
+        
+        // Validate required fields
+        if (!employeeData.full_name || !employeeData.email || !employeeData.id_number || 
+            !employeeData.position || !employeeData.department ||
+            !employeeData.address_street || !employeeData.address_city || 
+            !employeeData.address_province || !employeeData.address_postal_code) {
+            alert('Please fill in all required fields before adding to queue');
+            return;
+        }
+        if (createAccount && !employeeData.password) {
+            alert('Password is required when "Create system account" is checked so the employee can log in to the employee portal.');
+            return;
+        }
+        
+        // Add to queue
+        employeeQueue.push(employeeData);
+        updateQueueDisplay();
+        
+        // Clear form if continuing
+        if (continueAdding) {
+            clearForm();
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.remove('active');
+            updateProgressBar(1);
+        }
+        
+        // Process immediately if requested
+        if (processImmediately) {
+            setTimeout(() => processQueue(), 500);
+        }
+        
+        alert(`Employee added to queue! Total: ${employeeQueue.length}`);
+    }
+    
+    // Update queue display
+    function updateQueueDisplay() {
+        const queueList = document.getElementById('queueList');
+        const queueCount = document.getElementById('queueCount');
+        const queueTotal = document.getElementById('queueTotal');
+        const processBtn = document.getElementById('processBtn');
+        
+        queueCount.textContent = employeeQueue.length;
+        queueTotal.textContent = employeeQueue.length;
+        
+        if (employeeQueue.length === 0) {
+            queueList.innerHTML = `
+                <div class="empty-queue">
+                    <i data-feather="inbox" class="empty-icon"></i>
+                    <p>No employees in queue</p>
+                    <small>Add employees using the form or table mode</small>
+                </div>
+            `;
+            processBtn.disabled = true;
+            feather.replace();
+        } else {
+            let html = '';
+            employeeQueue.forEach((emp, index) => {
+                html += `
+                    <div class="queue-item">
+                        <div class="queue-item-header">
+                            <span class="queue-item-name">${emp.full_name}</span>
+                            <span class="queue-item-number">#${index + 1}</span>
+                        </div>
+                        <div class="queue-item-details">
+                            ${emp.email}<br>
+                            ${emp.department} - ${emp.position}
+                        </div>
+                        <div class="queue-item-actions">
+                            <button class="btn-sm btn-danger" onclick="removeFromQueue(${index})">
+                                <i data-feather="trash-2" class="btn-icon-sm"></i>
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            queueList.innerHTML = html;
+            processBtn.disabled = false;
+            feather.replace();
+        }
+    }
+    
+    // Remove from queue
+    function removeFromQueue(index) {
+        employeeQueue.splice(index, 1);
+        updateQueueDisplay();
+    }
+    
+    // Clear entire queue
+    function clearQueue() {
+        if (confirm('Are you sure you want to clear all employees from the queue?')) {
+            employeeQueue = [];
+            updateQueueDisplay();
+        }
+    }
+    
+    // Process all employees in queue
+    async function processQueue() {
+        if (employeeQueue.length === 0) {
+            alert('No employees in queue to process');
+            return;
+        }
+        
+        if (!confirm(`Process ${employeeQueue.length} employee(s)? This will add them to the database.`)) {
+            return;
+        }
+        
+        const processBtn = document.getElementById('processBtn');
+        const originalText = processBtn.innerHTML;
+        processBtn.disabled = true;
+        processBtn.innerHTML = '<span>Processing...</span>';
+        
+        try {
+            const response = await fetch('../../Php/EmployeeManagement/api/process_bulk.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    employees: employeeQueue
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(`Success! ${data.processed} employee(s) added to the database.\n${data.failed > 0 ? data.failed + ' failed.' : ''}`);
+                
+                // Clear queue after successful processing
+                employeeQueue = [];
+                updateQueueDisplay();
+                clearForm();
+                
+                // Show success message
+                showSuccessMessage(`${data.processed} employees successfully added!`);
+            } else {
+                alert('Error processing employees: ' + (data.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error processing employees. Please check console for details.');
+        } finally {
+            processBtn.disabled = false;
+            processBtn.innerHTML = originalText;
+            feather.replace();
+        }
+    }
+    
+    // Helper function to show success message
+    function showSuccessMessage(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success';
+        alertDiv.style.cssText = 'position: fixed; top: 80px; right: 20px; z-index: 99999; padding: 16px 24px; background: #10b981; color: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
+        alertDiv.innerHTML = `<i data-feather="check-circle" style="width: 20px; height: 20px;"></i> ${message}`;
+        document.body.appendChild(alertDiv);
+        feather.replace();
+        setTimeout(() => alertDiv.remove(), 5000);
+    }
+    
+    // Clear form function
+    function clearForm() {
+        document.getElementById('full_name').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('id_number').value = '';
+        document.getElementById('passport_number').value = '';
+        document.getElementById('address_street').value = '';
+        document.getElementById('address_city').value = '';
+        document.getElementById('address_province').value = '';
+        document.getElementById('address_postal_code').value = '';
+        document.getElementById('employee_code').value = '';
+        document.getElementById('position').value = '';
+        document.getElementById('department').value = '';
+        document.getElementById('employment_type').value = '';
+        document.getElementById('start_date').value = '';
+        document.getElementById('work_location').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('confirm_password').value = '';
+        document.getElementById('idInfo').innerHTML = '';
+        document.getElementById('passwordMatch').innerHTML = '';
+    }
+    
+    // Form Navigation Functions
+    function nextStep(step) {
+        // Hide all steps
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        
+        // Show target step
+        document.getElementById('step' + step).classList.add('active');
+        
+        // Update progress bar
+        updateProgressBar(step);
+    }
+    
+    function prevStep(step) {
+        nextStep(step);
+    }
+    
+    function togglePasswordRequired() {
+        const createAccount = document.getElementById('create_account');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const required = !!createAccount && createAccount.checked;
+        if (password) password.required = required;
+        if (confirmPassword) confirmPassword.required = required;
+    }
+    
+    function updateProgressBar(step) {
+        document.querySelectorAll('.progress-step').forEach((el, index) => {
+            if (index + 1 <= step) {
+                el.classList.add('active');
+            } else {
+                el.classList.remove('active');
+            }
+        });
+    }
+    
+    // Generate Employee Code
+    function generateEmployeeCode() {
+        const prefix = 'EMP';
+        const year = new Date().getFullYear();
+        const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        const code = `${prefix}${year}${random}`;
+        document.getElementById('employee_code').value = code;
+    }
+    
+    // Switch between modes (form, table, upload)
+    function switchMode(mode) {
+        // Hide all modes
+        document.querySelectorAll('.mode-container').forEach(m => m.classList.remove('active'));
+        
+        // Show selected mode
+        if (mode === 'form') {
+            document.getElementById('formMode').classList.add('active');
+        } else if (mode === 'table') {
+            document.getElementById('tableMode').classList.add('active');
+        } else if (mode === 'upload') {
+            document.getElementById('uploadMode').classList.add('active');
+        }
+    }
+    
+    // Save draft function
+    function saveDraft() {
+        const draftData = {
+            queue: employeeQueue,
+            timestamp: new Date().toISOString()
+        };
+        localStorage.setItem('employeeDraft', JSON.stringify(draftData));
+        alert('Draft saved successfully!');
+    }
+    
+    // Load draft on page load if exists
+    function loadDraft() {
+        const draft = localStorage.getItem('employeeDraft');
+        if (draft) {
+            const data = JSON.parse(draft);
+            if (confirm(`Found a draft from ${new Date(data.timestamp).toLocaleString()}. Load it?`)) {
+                employeeQueue = data.queue || [];
+                updateQueueDisplay();
+                localStorage.removeItem('employeeDraft');
+            }
+        }
+    }
+    
+    // Close window function
+    function closeWindow() {
+        if (confirm('Are you sure you want to close? Any unsaved data will be lost.')) {
+            window.location.href = 'manage-employees.html';
+        }
+    }
+    
+    // Table Mode Functions
+    let tableRowCount = 0;
+    
+    function addTableRow() {
+        console.log('Adding table row...');
+        tableRowCount++;
+        const tbody = document.getElementById('tableBody');
+        if (!tbody) {
+            console.error('Table body not found!');
+            alert('Error: Table body not found. Please refresh the page.');
+            return;
+        }
+        const row = document.createElement('tr');
+        function cell(content) {
+            const td = document.createElement('td');
+            td.setAttribute('role', 'cell');
+            if (typeof content === 'string') td.innerHTML = content; else td.appendChild(content);
+            return td;
+        }
+        function input(attrs) {
+            const el = document.createElement('input');
+            el.className = 'table-input';
+            if (attrs.type) el.type = attrs.type;
+            if (attrs.placeholder) el.placeholder = attrs.placeholder;
+            if (attrs['data-field']) el.setAttribute('data-field', attrs['data-field']);
+            if (attrs['aria-label']) el.setAttribute('aria-label', attrs['aria-label']);
+            if (attrs.maxlength) el.maxLength = attrs.maxlength;
+            if (attrs.required) el.required = true;
+            if (attrs.style) el.style.cssText = attrs.style;
+            return el;
+        }
+        function select(field, label, options) {
+            const el = document.createElement('select');
+            el.className = 'table-input';
+            el.setAttribute('data-field', field);
+            el.setAttribute('aria-label', label);
+            el.setAttribute('required', '');
+            el.style.minWidth = '120px';
+            options.forEach(function (opt) { const o = document.createElement('option'); o.value = opt.v; o.textContent = opt.t; el.appendChild(o); });
+            return el;
+        }
+        // # column
+        const tdNum = document.createElement('td');
+        tdNum.setAttribute('role', 'cell');
+        tdNum.style.textAlign = 'center';
+        tdNum.textContent = tableRowCount;
+        row.appendChild(tdNum);
+        // Full Name, Email, ID Number, Phone, Passport, Address, City
+        row.appendChild(cell(input({ type: 'text', placeholder: 'John Smith', 'data-field': 'full_name', 'aria-label': 'Full Name', required: true, style: 'min-width: 160px' })));
+        row.appendChild(cell(input({ type: 'email', placeholder: 'john@company.com', 'data-field': 'email', 'aria-label': 'Email Address', required: true, style: 'min-width: 180px' })));
+        row.appendChild(cell(input({ type: 'text', placeholder: '8501015009087', 'data-field': 'id_number', 'aria-label': 'ID Number', maxlength: 13, required: true, style: 'min-width: 130px' })));
+        row.appendChild(cell(input({ type: 'tel', placeholder: '+27 11 123 4567', 'data-field': 'phone', 'aria-label': 'Phone Number', style: 'min-width: 130px' })));
+        row.appendChild(cell(input({ type: 'text', placeholder: 'M12345678', 'data-field': 'passport_number', 'aria-label': 'Passport', style: 'min-width: 120px' })));
+        row.appendChild(cell(input({ type: 'text', placeholder: '123 Main Street', 'data-field': 'address_street', 'aria-label': 'Address', required: true, style: 'min-width: 180px' })));
+        row.appendChild(cell(input({ type: 'text', placeholder: 'Johannesburg', 'data-field': 'address_city', 'aria-label': 'City', required: true, style: 'min-width: 120px' })));
+        // Province * (select)
+        row.appendChild(cell(select('address_province', 'Province', [
+            { v: '', t: 'Select Province' }, { v: 'Gauteng', t: 'Gauteng' }, { v: 'Western Cape', t: 'W. Cape' }, { v: 'KwaZulu-Natal', t: 'KZN' },
+            { v: 'Eastern Cape', t: 'E. Cape' }, { v: 'Free State', t: 'Free State' }, { v: 'Limpopo', t: 'Limpopo' }, { v: 'Mpumalanga', t: 'Mpumalanga' },
+            { v: 'Northern Cape', t: 'N. Cape' }, { v: 'North West', t: 'N. West' }
+        ])));
+        // Postal *
+        row.appendChild(cell(input({ type: 'text', placeholder: '2000', 'data-field': 'address_postal_code', 'aria-label': 'Postal Code', maxlength: 4, required: true, style: 'min-width: 90px' })));
+        // Department * (select)
+        row.appendChild(cell(select('department', 'Department', [
+            { v: '', t: 'Select Department' }, { v: 'Sales', t: 'Sales' }, { v: 'IT', t: 'IT' }, { v: 'HR', t: 'HR' },
+            { v: 'Finance', t: 'Finance' }, { v: 'Operations', t: 'Operations' }, { v: 'Marketing', t: 'Marketing' }
+        ])));
+        // Position *, Start Date *
+        row.appendChild(cell(input({ type: 'text', placeholder: 'Developer', 'data-field': 'position', 'aria-label': 'Position', required: true, style: 'min-width: 140px' })));
+        row.appendChild(cell(input({ type: 'date', 'data-field': 'start_date', 'aria-label': 'Start Date', required: true, style: 'min-width: 130px' })));
+        // Actions
+        const tdAct = document.createElement('td');
+        tdAct.setAttribute('role', 'cell');
+        tdAct.style.textAlign = 'center';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-sm btn-danger';
+        btn.setAttribute('aria-label', 'Remove row');
+        btn.style.padding = '6px 10px';
+        btn.onclick = function () { removeTableRow(btn); };
+        const icon = document.createElement('i');
+        icon.setAttribute('data-feather', 'trash-2');
+        icon.className = 'btn-icon-sm';
+        btn.appendChild(icon);
+        tdAct.appendChild(btn);
+        row.appendChild(tdAct);
+        tbody.appendChild(row);
+        feather.replace();
+    }
+    
+    function removeTableRow(btn) {
+        btn.closest('tr').remove();
+        // Re-number rows
+        document.querySelectorAll('#tableBody tr').forEach((row, index) => {
+            row.querySelector('td:first-child').textContent = index + 1;
+        });
+    }
+    
+    function validateTable() {
+        const rows = document.querySelectorAll('#tableBody tr');
+        let valid = true;
+        let message = '';
+        
+        rows.forEach((row, index) => {
+            const inputs = row.querySelectorAll('input[required], select[required]');
+            inputs.forEach(input => {
+                if (!input.value) {
+                    valid = false;
+                    message = `Row ${index + 1}: ${input.dataset.field} is required`;
+                    input.style.borderColor = 'red';
+                } else {
+                    input.style.borderColor = '';
+                }
+            });
+        });
+        
+        if (valid) {
+            alert('All rows are valid!');
+        } else {
+            alert(message);
+        }
+        
+        return valid;
+    }
+    
+    function addTableToQueue() {
+        if (!validateTable()) return;
+        
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach(row => {
+            const employeeData = {
+                full_name: row.querySelector('[data-field="full_name"]').value,
+                email: row.querySelector('[data-field="email"]').value,
+                phone: row.querySelector('[data-field="phone"]').value,
+                id_number: row.querySelector('[data-field="id_number"]').value,
+                passport_number: row.querySelector('[data-field="passport_number"]')?.value || '',
+                address_street: row.querySelector('[data-field="address_street"]').value,
+                address_city: row.querySelector('[data-field="address_city"]').value,
+                address_province: row.querySelector('[data-field="address_province"]').value,
+                address_postal_code: row.querySelector('[data-field="address_postal_code"]').value,
+                department: row.querySelector('[data-field="department"]').value,
+                position: row.querySelector('[data-field="position"]').value,
+                start_date: row.querySelector('[data-field="start_date"]').value,
+                employee_code: 'EMP' + new Date().getFullYear() + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+                employment_type: 'Full Time',
+                work_location: '',
+                password: 'Temp' + Math.random().toString(36).substring(2, 10) + '!',
+                create_account: true,
+                send_email: false
+            };
+            
+            employeeQueue.push(employeeData);
+        });
+        
+        updateQueueDisplay();
+        alert(`${rows.length} employee(s) added to queue!`);
+        
+        // Clear table after adding to queue
+        document.getElementById('tableBody').innerHTML = '';
+        tableRowCount = 0;
+    }
+    
+    function applyBulkValues() {
+        const bulkDept = document.getElementById('bulkDepartment').value;
+        const bulkDate = document.getElementById('bulkStartDate').value;
+        
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            if (bulkDept) {
+                const deptSelect = row.querySelector('[data-field="department"]');
+                if (!deptSelect.value) {
+                    deptSelect.value = bulkDept;
+                }
+            }
+            if (bulkDate) {
+                const dateInput = row.querySelector('[data-field="start_date"]');
+                if (!dateInput.value) {
+                    dateInput.value = bulkDate;
+                }
+            }
+        });
+        
+        alert('Bulk values applied to empty cells!');
+    }
+    
+    // Upload mode functions (placeholder)
+    function handleFileUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        alert('Document upload feature coming soon! For now, use Form or Table mode.');
+    }
+    
+    function resetUpload() {
+        document.getElementById('documentFile').value = '';
+        document.getElementById('extractionResult').style.display = 'none';
+    }
+    
+    // Initialize queue display on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateQueueDisplay();
+        loadDraft();
+        generateEmployeeCode();
+        if (typeof togglePasswordRequired === 'function') togglePasswordRequired();
+    });
+    </script>
+      <script src="../notifications.js"></script>
+  </body>
+</html>

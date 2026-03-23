@@ -1,0 +1,257 @@
+    /* Modal dimensions - Add this at the top of your style section */
+    .modal-fixed-size {
+      max-width: 800px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    .modal-alert-size {
+      max-width: 500px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    /* Make modal content scrollable */
+    .modal-content-scrollable {
+      max-height: calc(
+        90vh - 12rem
+      ); /* Account for header, footer, and padding */
+      overflow-y: auto;
+    }
+
+    /* Responsive Modal Styles */
+    @media (max-width: 768px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 1rem;
+        max-height: 85vh !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(85vh - 10rem);
+      }
+
+      .p-6 {
+        padding: 1rem !important;
+      }
+
+      .lg\:p-8 {
+        padding: 1.5rem !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 0.5rem;
+        max-height: 80vh !important;
+        border-radius: 1rem !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(80vh - 8rem);
+      }
+
+      .grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+
+      .lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+
+
+
+    /* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    backdrop-filter: blur(4px);
+}
+
+.dark .loading-overlay {
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.loading-content {
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dark .loading-content {
+    background: #1f2937;
+}
+
+.spinner {
+    width: 3rem;
+    height: 3rem;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #10b981;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+.dark .spinner {
+    border-color: #374151;
+    border-top-color: #10b981;
+}
+
+.loading-message {
+    color: #4b5563;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.dark .loading-message {
+    color: #d1d5db;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 300px;
+    max-width: 400px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    z-index: 99999;
+    animation: slideIn 0.3s ease-out;
+}
+
+.toast-success {
+    background: #10b981;
+    color: white;
+    border-left: 4px solid #059669;
+}
+
+.toast-error {
+    background: #ef4444;
+    color: white;
+    border-left: 4px solid #dc2626;
+}
+
+.toast-info {
+    background: #3b82f6;
+    color: white;
+    border-left: 4px solid #2563eb;
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.toast-icon {
+    font-size: 1.25rem;
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: 0;
+    margin-left: 1rem;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.toast-close:hover {
+    opacity: 1;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Form Improvements */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.dark .form-label {
+    color: #d1d5db;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background: white;
+    color: #1f2937;
+    transition: all 0.2s;
+}
+
+.dark .form-input,
+.dark .form-select,
+.dark .form-textarea {
+    background: #1f2937;
+    border-color: #4b5563;
+    color: #f3f4f6;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+/* Required

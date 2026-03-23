@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR Compliance Documentation | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="../Css/employee-profile.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('HR Compliance Documentation component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <!-- 
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        -->
+        <!-- Small Device Overlay End -->
+
+   <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="employer-dashboard" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="complianceDocumentation"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
+                  HR Compliance Documentation
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        href="../../dashboard/dashboard.html"
+                      >
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Compliance Documentation
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Stats Cards -->
+              <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <!-- Total Documents -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Documents
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="totalDocuments"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30"
+                    >
+                      <i
+                        class="bi-files text-xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Labor Laws -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Labor Laws
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="laborLaws.length"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-green-100 p-3 dark:bg-green-900/30"
+                    >
+                      <i
+                        class="bi-shield-check text-xl text-green-600 dark:text-green-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tax Regulations -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Tax Regulations
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="taxLaws.length"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30"
+                    >
+                      <i
+                        class="bi-calculator text-xl text-purple-600 dark:text-purple-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CRM Guides -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        CRM Guides
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                      >
+                        <span x-text="crmGuides.length"></span>
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-orange-100 p-3 dark:bg-orange-900/30"
+                    >
+                      <i
+                        class="bi-book text-xl text-orange-600 dark:text-orange-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search and Filter Section -->
+              <div
+                class="mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+              >
+                <div
+                  class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      Compliance Documentation Library
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Access all HR compliance documents and guides
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <!-- Search -->
+                    <div class="flex-1 sm:max-w-xs">
+                      <div class="relative">
+                        <i class="bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input
+                          type="text"
+                          x-model="searchQuery"
+                          @input.debounce.500ms="filterDocuments()"
+                          placeholder="Search documents..."
+                          class="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90 dark:placeholder:text-gray-400"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div>
+                      <select
+                        x-model="docCategory"
+                        @change="filterDocuments()"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                      >
+                        <option value="all">All Categories</option>
+                        <option value="labor-law">Labor Laws</option>
+                        <option value="tax-law">Tax Regulations</option>
+                        <option value="crm-guide">CRM Guides</option>
+                        <option value="compliance">Compliance Guides</option>
+                      </select>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div>
+                      <select
+                        x-model="sortBy"
+                        @change="filterDocuments()"
+                        class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90"
+                      >
+                        <option value="date">Sort by Date</option>
+                        <option value="name">Sort by Name</option>
+                        <option value="size">Sort by Size</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Documentation Grid -->
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <!-- Labor Laws Section -->
+                <template x-if="showCategory('labor-law')">
+                  <template x-for="doc in filteredLaborLaws" :key="doc.id">
+                    <div
+                      class="rounded-xl border border-gray-200 bg-white p-6 transition-all hover:border-blue-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="mb-4 flex items-start justify-between">
+                        <div
+                          class="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30"
+                        >
+                          <i class="bi-shield-check text-xl text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <span
+                          class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                        >
+                          Labor Law
+                        </span>
+                      </div>
+                      <h4
+                        class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        x-text="doc.name"
+                      ></h4>
+                      <p
+                        class="mb-4 text-sm text-gray-600 dark:text-gray-400"
+                        x-text="doc.description"
+                      ></p>
+                      <div class="mb-4 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-2">
+                          <i class="bi-calendar"></i>
+                          <span x-text="formatDate(doc.date)"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <i class="bi-file-earmark-text"></i>
+                          <span x-text="doc.pages + ' pages'"></span>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                          <span x-text="doc.size"></span> â€¢ <span x-text="doc.version"></span>
+                        </div>
+                        <button
+                          @click="downloadDocument(doc)"
+                          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                          <i class="bi-download"></i>
+                          Download
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </template>
+
+                <!-- Tax Regulations Section -->
+                <template x-if="showCategory('tax-law')">
+                  <template x-for="doc in filteredTaxLaws" :key="doc.id">
+                    <div
+                      class="rounded-xl border border-gray-200 bg-white p-6 transition-all hover:border-green-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="mb-4 flex items-start justify-between">
+                        <div
+                          class="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30"
+                        >
+                          <i class="bi-calculator text-xl text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <span
+                          class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                        >
+                          Tax Regulation
+                        </span>
+                      </div>
+                      <h4
+                        class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        x-text="doc.name"
+                      ></h4>
+                      <p
+                        class="mb-4 text-sm text-gray-600 dark:text-gray-400"
+                        x-text="doc.description"
+                      ></p>
+                      <div class="mb-4 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-2">
+                          <i class="bi-calendar"></i>
+                          <span x-text="formatDate(doc.date)"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <i class="bi-file-earmark-text"></i>
+                          <span x-text="doc.pages + ' pages'"></span>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                          <span x-text="doc.size"></span> â€¢ <span x-text="doc.version"></span>
+                        </div>
+                        <button
+                          @click="downloadDocument(doc)"
+                          class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+                        >
+                          <i class="bi-download"></i>
+                          Download
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </template>
+
+                <!-- CRM Guides Section -->
+                <template x-if="showCategory('crm-guide')">
+                  <template x-for="doc in filteredCRMGuides" :key="doc.id">
+                    <div
+                      class="rounded-xl border border-gray-200 bg-white p-6 transition-all hover:border-purple-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="mb-4 flex items-start justify-between">
+                        <div
+                          class="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30"
+                        >
+                          <i class="bi-book text-xl text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <span
+                          class="rounded-full bg-purple-50 px-2.5 py-1 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
+                        >
+                          CRM Guide
+                        </span>
+                      </div>
+                      <h4
+                        class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        x-text="doc.name"
+                      ></h4>
+                      <p
+                        class="mb-4 text-sm text-gray-600 dark:text-gray-400"
+                        x-text="doc.description"
+                      ></p>
+                      <div class="mb-4 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-2">
+                          <i class="bi-calendar"></i>
+                          <span x-text="formatDate(doc.date)"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <i class="bi-file-earmark-text"></i>
+                          <span x-text="doc.pages + ' pages'"></span>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                          <span x-text="doc.size"></span> â€¢ <span x-text="doc.version"></span>
+                        </div>
+                        <button
+                          @click="downloadDocument(doc)"
+                          class="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
+                        >
+                          <i class="bi-download"></i>
+                          Download
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </template>
+
+                <!-- Compliance Guides Section -->
+                <template x-if="showCategory('compliance')">
+                  <template x-for="doc in filteredComplianceGuides" :key="doc.id">
+                    <div
+                      class="rounded-xl border border-gray-200 bg-white p-6 transition-all hover:border-orange-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="mb-4 flex items-start justify-between">
+                        <div
+                          class="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/30"
+                        >
+                          <i class="bi-clipboard-check text-xl text-orange-600 dark:text-orange-400"></i>
+                        </div>
+                        <span
+                          class="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
+                        >
+                          Compliance Guide
+                        </span>
+                      </div>
+                      <h4
+                        class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        x-text="doc.name"
+                      ></h4>
+                      <p
+                        class="mb-4 text-sm text-gray-600 dark:text-gray-400"
+                        x-text="doc.description"
+                      ></p>
+                      <div class="mb-4 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center gap-2">
+                          <i class="bi-calendar"></i>
+                          <span x-text="formatDate(doc.date)"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <i class="bi-file-earmark-text"></i>
+                          <span x-text="doc.pages + ' pages'"></span>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                          <span x-text="doc.size"></span> â€¢ <span x-text="doc.version"></span>
+                        </div>
+                        <button
+                          @click="downloadDocument(doc)"
+                          class="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
+                        >
+                          <i class="bi-download"></i>
+                          Download
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </template>
+              </div>
+
+              <!-- Empty State -->
+              <div
+                x-show="totalFilteredDocuments === 0"
+                class="mt-12 text-center"
+              >
+                <div class="mx-auto max-w-md">
+                  <div class="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+                    <i class="bi-search text-2xl text-gray-400"></i>
+                  </div>
+                  <h3 class="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
+                    No documents found
+                  </h3>
+                  <p class="text-gray-600 dark:text-gray-400">
+                    Try adjusting your search or filter criteria
+                  </p>
+                </div>
+              </div>
+
+              <!-- Quick Links -->
+              <div
+                class="mt-8 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
+              >
+                <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  Quick Links
+                </h3>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <a
+                    href="#"
+                    class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 hover:border-blue-300 hover:bg-blue-50 dark:border-gray-700 dark:hover:border-blue-600 dark:hover:bg-blue-900/20"
+                  >
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                      <i class="bi-question-circle text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-800 dark:text-white/90">FAQ</div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400">Common questions</div>
+                    </div>
+                  </a>
+                  <a
+                    href="#"
+                    class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 hover:border-green-300 hover:bg-green-50 dark:border-gray-700 dark:hover:border-green-600 dark:hover:bg-green-900/20"
+                  >
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
+                      <i class="bi-play-circle text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-800 dark:text-white/90">Tutorials</div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400">Video guides</div>
+                    </div>
+                  </a>
+                  <a
+                    href="#"
+                    class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 hover:border-purple-300 hover:bg-purple-50 dark:border-gray-700 dark:hover:border-purple-600 dark:hover:bg-purple-900/20"
+                  >
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                      <i class="bi-calendar-check text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-800 dark:text-white/90">Updates</div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400">Recent changes</div>
+                    </div>
+                  </a>
+                  <a
+                    href="#"
+                    class="flex items-center gap-3 rounded-lg border border-gray-200 p-4 hover:border-orange-300 hover:bg-orange-50 dark:border-gray-700 dark:hover:border-orange-600 dark:hover:bg-orange-900/20"
+                  >
+                    <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/30">
+                      <i class="bi-envelope text-orange-600 dark:text-orange-400"></i>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-800 dark:text-white/90">Contact</div>
+                      <div class="text-sm text-gray-500 dark:text-gray-400">Get support</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== Main Content End ===== -->
+      </div>
+      <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <!-- JavaScript Application -->
+    <script>
+      // Auth guard loaded via auth-guard.js
+
+      function complianceDocumentation() {
+        return {
+          searchQuery: '',
+          docCategory: 'all',
+          sortBy: 'date',
+          
+          // Document data
+          laborLaws: [
+            { 
+              id: 'LL001', 
+              name: 'Basic Conditions of Employment Act Guide', 
+              description: 'Comprehensive guide to working hours, leave, and employment conditions as per BCEA',
+              category: 'labor-law',
+              date: '2024-01-15',
+              size: '2.1 MB',
+              version: 'v2.3',
+              pages: 45
+            },
+            { 
+              id: 'LL002', 
+              name: 'Employment Equity Act Compliance', 
+              description: 'Step-by-step guide to implementing employment equity in your organization',
+              category: 'labor-law',
+              date: '2024-02-01',
+              size: '3.4 MB',
+              version: 'v1.8',
+              pages: 67
+            },
+            { 
+              id: 'LL003', 
+              name: 'Labour Relations Act Handbook', 
+              description: 'Understanding unfair dismissals, strikes, and workplace dispute resolution',
+              category: 'labor-law',
+              date: '2024-01-28',
+              size: '4.2 MB',
+              version: 'v3.1',
+              pages: 89
+            },
+            { 
+              id: 'LL004', 
+              name: 'Occupational Health & Safety Act', 
+              description: 'Workplace safety requirements and compliance checklist for South African businesses',
+              category: 'labor-law',
+              date: '2024-02-10',
+              size: '2.8 MB',
+              version: 'v2.5',
+              pages: 56
+            }
+          ],
+          taxLaws: [
+            { 
+              id: 'TL001', 
+              name: 'PAYE Tax Guide 2024', 
+              description: 'Complete guide to employee tax deductions, calculations, and submissions',
+              category: 'tax-law',
+              date: '2024-01-20',
+              size: '1.8 MB',
+              version: 'v4.2',
+              pages: 38
+            },
+            { 
+              id: 'TL002', 
+              name: 'UIF Contributions Guide', 
+              description: 'Understanding UIF calculations, submissions, and employee benefits',
+              category: 'tax-law',
+              date: '2024-02-05',
+              size: '2.3 MB',
+              version: 'v2.1',
+              pages: 42
+            },
+            { 
+              id: 'TL003', 
+              name: 'Skills Development Levies', 
+              description: 'SDL compliance, calculations, and submission requirements for 2024',
+              category: 'tax-law',
+              date: '2024-01-30',
+              size: '1.5 MB',
+              version: 'v1.9',
+              pages: 29
+            }
+          ],
+          crmGuides: [
+            { 
+              id: 'CG001', 
+              name: 'Kago HC CRM User Manual', 
+              description: 'Complete user guide for navigating and using the Kago HC CRM system',
+              category: 'crm-guide',
+              date: '2024-02-15',
+              size: '5.2 MB',
+              version: 'v3.4',
+              pages: 124
+            },
+            { 
+              id: 'CG002', 
+              name: 'Employee Management Module Guide', 
+              description: 'Step-by-step instructions for managing employee records and data',
+              category: 'crm-guide',
+              date: '2024-02-08',
+              size: '3.7 MB',
+              version: 'v2.8',
+              pages: 78
+            },
+            { 
+              id: 'CG003', 
+              name: 'Payroll Processing Guide', 
+              description: 'How to process payroll, generate payslips, and handle tax calculations',
+              category: 'crm-guide',
+              date: '2024-02-12',
+              size: '4.1 MB',
+              version: 'v3.0',
+              pages: 92
+            },
+            { 
+              id: 'CG004', 
+              name: 'Reporting & Analytics Guide', 
+              description: 'Creating custom reports and analyzing HR data within the CRM',
+              category: 'crm-guide',
+              date: '2024-02-18',
+              size: '2.9 MB',
+              version: 'v2.2',
+              pages: 65
+            }
+          ],
+          complianceGuides: [
+            { 
+              id: 'CP001', 
+              name: 'POPIA Compliance Checklist', 
+              description: 'Complete checklist for ensuring POPIA compliance in HR processes',
+              category: 'compliance',
+              date: '2024-02-01',
+              size: '1.2 MB',
+              version: 'v2.0',
+              pages: 23
+            },
+            { 
+              id: 'CP002', 
+              name: 'BBBEE Compliance Guide', 
+              description: 'Understanding BBBEE requirements and scoring for HR departments',
+              category: 'compliance',
+              date: '2024-01-25',
+              size: '3.1 MB',
+              version: 'v1.5',
+              pages: 58
+            },
+            { 
+              id: 'CP003', 
+              name: 'Workplace Compliance Audit Template', 
+              description: 'Template for conducting internal workplace compliance audits',
+              category: 'compliance',
+              date: '2024-02-14',
+              size: '2.4 MB',
+              version: 'v3.2',
+              pages: 47
+            }
+          ],
+
+          init() {
+            console.log('Compliance documentation initialized');
+          },
+
+          // Computed properties
+          get totalDocuments() {
+            return this.laborLaws.length + this.taxLaws.length + this.crmGuides.length + this.complianceGuides.length;
+          },
+
+          get filteredLaborLaws() {
+            return this.filterDocumentsByCategory(this.laborLaws);
+          },
+
+          get filteredTaxLaws() {
+            return this.filterDocumentsByCategory(this.taxLaws);
+          },
+
+          get filteredCRMGuides() {
+            return this.filterDocumentsByCategory(this.crmGuides);
+          },
+
+          get filteredComplianceGuides() {
+            return this.filterDocumentsByCategory(this.complianceGuides);
+          },
+
+          get totalFilteredDocuments() {
+            return this.filteredLaborLaws.length + 
+                   this.filteredTaxLaws.length + 
+                   this.filteredCRMGuides.length + 
+                   this.filteredComplianceGuides.length;
+          },
+
+          // Methods
+          filterDocuments() {
+            // Filtering happens automatically through computed properties
+          },
+
+          filterDocumentsByCategory(documents) {
+            let filtered = documents;
+            
+            // Apply search filter
+            if (this.searchQuery) {
+              const query = this.searchQuery.toLowerCase();
+              filtered = filtered.filter(doc => 
+                doc.name.toLowerCase().includes(query) || 
+                doc.description.toLowerCase().includes(query)
+              );
+            }
+            
+            // Apply category filter
+            if (this.docCategory !== 'all') {
+              filtered = filtered.filter(doc => doc.category === this.docCategory);
+            }
+            
+            // Apply sorting
+            filtered = [...filtered].sort((a, b) => {
+              if (this.sortBy === 'date') {
+                return new Date(b.date) - new Date(a.date);
+              } else if (this.sortBy === 'name') {
+                return a.name.localeCompare(b.name);
+              } else if (this.sortBy === 'size') {
+                const sizeA = this.parseSize(a.size);
+                const sizeB = this.parseSize(b.size);
+                return sizeB - sizeA;
+              }
+              return 0;
+            });
+            
+            return filtered;
+          },
+
+          parseSize(sizeString) {
+            const match = sizeString.match(/(\d+(?:\.\d+)?)\s*(MB|KB|GB)/i);
+            if (!match) return 0;
+            
+            const value = parseFloat(match[1]);
+            const unit = match[2].toUpperCase();
+            
+            switch (unit) {
+              case 'KB': return value * 1024;
+              case 'MB': return value * 1024 * 1024;
+              case 'GB': return value * 1024 * 1024 * 1024;
+              default: return value;
+            }
+          },
+
+          showCategory(category) {
+            return this.docCategory === 'all' || this.docCategory === category;
+          },
+
+          formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric'
+            });
+          },
+
+          downloadDocument(doc) {
+            // Simulate download
+            console.log(`Downloading: ${doc.name}`);
+            alert(`Download started for: ${doc.name}`);
+            // In real implementation, this would trigger actual file download
+          }
+        };
+      }
+    </script>
+
+    <!-- External scripts if needed -->
+    <!-- <script src="../Js/auth.js"></script> -->
+     <script defer src="../../bundle.js"></script>
+     <script src="support.js"></script> 
+    <!-- <script src="../Js/search.js"></script> -->
+    <!-- <script src="../Js/notification.js"></script> -->
+    <!-- <script src="../Js/logout.js"></script> -->
+      <script src="../notifications.js"></script>
+  </body>
+</html>

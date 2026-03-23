@@ -1,0 +1,626 @@
+-- Enhanced Employees table with comprehensive South African employment and POPIA compliance
+CREATE TABLE IF NOT EXISTS employees (
+  -- ===== IDENTIFICATION =====
+  employee_id INT AUTO_INCREMENT PRIMARY KEY,
+  employee_code VARCHAR(20) UNIQUE NOT NULL COMMENT 'Company employee ID (e.g., EMP001)',
+  full_name VARCHAR(150) NOT NULL,
+  known_as VARCHAR(100) COMMENT 'Preferred name/nickname',
+  title ENUM('Mr','Mrs','Ms','Miss','Dr','Prof','Adv') DEFAULT 'Mr',
+  
+  -- ===== CONTACT INFORMATION =====
+  email VARCHAR(150) NOT NULL UNIQUE,
+  work_email VARCHAR(150) COMMENT 'Company email',
+  personal_email VARCHAR(150) COMMENT 'Personal email for urgent matters',
+  phone VARCHAR(20),
+  work_phone VARCHAR(20),
+  mobile_phone VARCHAR(20),
+  whatsapp_number VARCHAR(20),
+  
+  -- ===== SOUTH AFRICAN LEGAL IDENTIFICATION =====
+  id_number VARCHAR(13) UNIQUE NOT NULL COMMENT 'South African ID number (13 digits)',
+  passport_number VARCHAR(50) COMMENT 'For non-SA citizens',
+  work_permit_number VARCHAR(50) COMMENT 'Work permit/visa number',
+  work_permit_expiry DATE,
+  
+  -- ===== DEMOGRAPHIC INFORMATION =====
+  date_of_birth DATE NOT NULL,
+  place_of_birth VARCHAR(100),
+  gender ENUM('male','female','other','prefer_not_to_say') DEFAULT 'prefer_not_to_say',
+  marital_status ENUM('single','married','divorced','widowed','separated','cohabiting') DEFAULT 'single',
+  
+  -- ===== NATIONALITY & CITIZENSHIP =====
+  nationality VARCHAR(50) DEFAULT 'South African',
+  citizenship_status ENUM('citizen','permanent_resident','work_visa','temporary_resident','asylum_seeker') DEFAULT 'citizen',
+  country_of_birth VARCHAR(50) DEFAULT 'South Africa',
+  home_language VARCHAR(50) DEFAULT 'English',
+  other_languages VARCHAR(500) COMMENT 'Other languages spoken (comma-separated)',
+  race_demographic ENUM('african','coloured','indian','white','other','prefer_not_to_say') DEFAULT 'prefer_not_to_say' COMMENT 'EEA reporting',
+  
+  -- ===== EMPLOYMENT DETAILS =====
+  position VARCHAR(100) NOT NULL,
+  job_title VARCHAR(100) COMMENT 'Official job title',
+  department VARCHAR(100) NOT NULL,
+  sub_department VARCHAR(100),
+  team VARCHAR(100),
+  employment_type ENUM('full-time','part-time','contract','intern','probation','temporary','casual') DEFAULT 'full-time',
+  employment_status ENUM('active','inactive','on_leave','terminated','suspended','probation','notice_period','retired') DEFAULT 'active',
+  
+  -- ===== EMPLOYMENT DATES =====
+  start_date DATE NOT NULL COMMENT 'Employment start date',
+  probation_end_date DATE,
+  confirmation_date DATE COMMENT 'Date employment confirmed after probation',
+  end_date DATE COMMENT 'Employment termination date',
+  termination_reason ENUM('resignation','dismissal','retrenchment','retirement','end_of_contract','mutual_agreement','other') COMMENT 'If terminated',
+  notice_period_days INT DEFAULT 30 COMMENT 'Contractual notice period',
+  last_working_date DATE COMMENT 'Last physical working day',
+  
+  -- ===== WORK ARRANGEMENTS =====
+  work_location VARCHAR(200) COMMENT 'Office/remote location',
+  work_location_type ENUM('office','remote','hybrid','field','client_site') DEFAULT 'office',
+  normal_working_hours VARCHAR(50) DEFAULT '08:00-17:00',
+  weekly_hours DECIMAL(5,2) DEFAULT 40.00,
+  shift_worker BOOLEAN DEFAULT FALSE,
+  shift_details VARCHAR(200),
+  
+  -- ===== REPORTING STRUCTURE =====
+  reporting_manager INT COMMENT 'Direct line manager employee_id',
+  second_line_manager INT COMMENT 'Department head',
+  dotted_line_manager INT COMMENT 'Matrix reporting',
+  hr_business_partner VARCHAR(100),
+  
+  -- ===== SOUTH AFRICAN TAX & FINANCIAL =====
+  tax_number VARCHAR(50) COMMENT 'SARS tax number',
+  tax_status ENUM('registered','non_registered','exempt','pending') DEFAULT 'pending',
+  tax_certificate_date DATE COMMENT 'Date of latest tax certificate',
+  uif_number VARCHAR(50) COMMENT 'UIF registration number',
+  sdl_number VARCHAR(50) COMMENT 'Skills Development Levy number',
+  pension_fund_number VARCHAR(50),
+  medical_aid_number VARCHAR(50),
+  medical_aid_scheme VARCHAR(100),
+  provident_fund_number VARCHAR(50),
+  union_membership VARCHAR(100) COMMENT 'Trade union membership',
+  union_number VARCHAR(50),
+  
+  -- ===== BANKING DETAILS =====
+  bank_name VARCHAR(100),
+  bank_account_number VARCHAR(50),
+  account_holder_name VARCHAR(150),
+  branch_code VARCHAR(20),
+  branch_name VARCHAR(100),
+  account_type ENUM('savings','cheque','transmission','current','fixed_deposit') DEFAULT 'cheque',
+  bank_verification_date DATE,
+  
+  -- ===== EDUCATION & QUALIFICATIONS =====
+  highest_qualification VARCHAR(100) COMMENT 'e.g., Matric, Diploma, Degree, Masters, PhD',
+  qualification_field VARCHAR(200) COMMENT 'Field of study',
+  institution_name VARCHAR(200),
+  year_completed YEAR,
+  additional_qualifications TEXT COMMENT 'JSON or comma-separated list',
+  professional_memberships TEXT COMMENT 'e.g., SAICA, ECSA, HPCSA',
+  skills TEXT COMMENT 'Key skills and competencies',
+  
+  -- ===== ADDRESS DETAILS =====
+  residential_address TEXT,
+  residential_suburb VARCHAR(100),
+  residential_city VARCHAR(100),
+  residential_province ENUM('Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','North West','Northern Cape','Western Cape') DEFAULT 'Gauteng',
+  residential_postal_code VARCHAR(10),
+  
+  postal_address TEXT,
+  postal_suburb VARCHAR(100),
+  postal_city VARCHAR(100),
+  postal_province ENUM('Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','North West','Northern Cape','Western Cape') DEFAULT 'Gauteng',
+  postal_postal_code VARCHAR(10),
+  same_as_residential BOOLEAN DEFAULT TRUE,
+  
+  -- ===== EMERGENCY CONTACTS =====
+  emergency_contact_name VARCHAR(150),
+  emergency_contact_relationship VARCHAR(50),
+  emergency_contact_phone VARCHAR(20),
+  emergency_contact_phone2 VARCHAR(20),
+  emergency_contact_email VARCHAR(150),
+  emergency_contact_address TEXT,
+  
+  emergency_contact2_name VARCHAR(150),
+  emergency_contact2_relationship VARCHAR(50),
+  emergency_contact2_phone VARCHAR(20),
+  emergency_contact2_email VARCHAR(150),
+  
+  -- ===== NEXT OF KIN (SA Legal Requirement) =====
+  next_of_kin_name VARCHAR(150),
+  next_of_kin_relationship VARCHAR(50),
+  next_of_kin_phone VARCHAR(20),
+  next_of_kin_id_number VARCHAR(13),
+  next_of_kin_address TEXT,
+  
+  -- ===== HEALTH & SAFETY =====
+  blood_type ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-','unknown') DEFAULT 'unknown',
+  allergies TEXT,
+  chronic_conditions TEXT,
+  dietary_restrictions TEXT,
+  doctor_name VARCHAR(150),
+  doctor_phone VARCHAR(20),
+  medical_aid_name VARCHAR(100),
+  medical_aid_membership_number VARCHAR(50),
+  medical_aid_dependant_code VARCHAR(20),
+  
+  -- ===== PAYROLL & REMUNERATION =====
+  salary_grade VARCHAR(20),
+  salary_band VARCHAR(50),
+  basic_salary DECIMAL(12,2),
+  housing_allowance DECIMAL(10,2) DEFAULT 0.00,
+  transport_allowance DECIMAL(10,2) DEFAULT 0.00,
+  communication_allowance DECIMAL(10,2) DEFAULT 0.00,
+  other_allowances DECIMAL(10,2) DEFAULT 0.00,
+  total_guaranteed_package DECIMAL(12,2),
+  payment_frequency ENUM('monthly','weekly','biweekly','fortnightly') DEFAULT 'monthly',
+  payment_method ENUM('bank_transfer','cash','cheque') DEFAULT 'bank_transfer',
+  
+  -- ===== PERFORMANCE & DEVELOPMENT =====
+  last_performance_review DATE,
+  next_performance_review DATE,
+  performance_rating VARCHAR(20),
+  career_aspirations TEXT,
+  training_needs TEXT,
+  development_plan TEXT,
+  
+  -- ===== DOCUMENTS & CERTIFICATES =====
+  id_document_verified BOOLEAN DEFAULT FALSE,
+  id_document_verified_by INT,
+  id_document_verified_date DATE,
+  qualifications_verified BOOLEAN DEFAULT FALSE,
+  criminal_record_verified BOOLEAN DEFAULT FALSE,
+  criminal_record_expiry DATE,
+  driver_license_number VARCHAR(50),
+  driver_license_category VARCHAR(50),
+  driver_license_expiry DATE,
+  passport_expiry DATE,
+  
+  -- ===== SOCIAL MEDIA & PROFESSIONAL =====
+  linkedin_url VARCHAR(255),
+  twitter_url VARCHAR(255),
+  facebook_url VARCHAR(255),
+  github_url VARCHAR(255),
+  portfolio_url VARCHAR(255),
+  bio TEXT,
+  
+  -- ===== PHOTOS & MEDIA =====
+  profile_picture VARCHAR(500) COMMENT 'Profile image URL',
+  id_document_front VARCHAR(500),
+  id_document_back VARCHAR(500),
+  proof_of_address VARCHAR(500),
+  qualification_certificates TEXT COMMENT 'JSON array of certificate URLs',
+  
+  -- ===== POPIA COMPLIANCE & CONSENTS =====
+  popia_consent_date DATE COMMENT 'Date POPIA consent given',
+  popia_consent_method ENUM('electronic','paper','verbal') COMMENT 'How consent was obtained',
+  data_sharing_consent BOOLEAN DEFAULT FALSE,
+  data_sharing_consent_date DATE,
+  marketing_consent BOOLEAN DEFAULT FALSE,
+  third_party_sharing_consent BOOLEAN DEFAULT FALSE,
+  biometric_data_consent BOOLEAN DEFAULT FALSE COMMENT 'Consent for fingerprint/facial recognition',
+  special_personal_info_consent BOOLEAN DEFAULT FALSE COMMENT 'Consent for processing special personal information',
+  terms_accepted BOOLEAN DEFAULT FALSE,
+  terms_accepted_date DATE,
+  privacy_policy_version VARCHAR(20),
+  
+  -- ===== SECURITY & ACCESS =====
+  password_hash VARCHAR(255) NOT NULL,
+  password_changed_date DATE,
+  password_expiry_date DATE,
+  last_login DATETIME,
+  last_password_reset DATETIME,
+  failed_login_attempts INT DEFAULT 0,
+  account_locked_until DATETIME NULL,
+  password_reset_token VARCHAR(100) NULL,
+  password_reset_expires DATETIME NULL,
+  two_factor_enabled BOOLEAN DEFAULT FALSE,
+  two_factor_method ENUM('sms','email','authenticator','none') DEFAULT 'none',
+  access_level ENUM('employee','manager','admin','super_admin') DEFAULT 'employee',
+  system_access_roles TEXT COMMENT 'JSON array of system roles/permissions',
+  
+  -- ===== AUDIT & SYSTEM FIELDS =====
+  created_by INT COMMENT 'Admin who created this record',
+  updated_by INT COMMENT 'Admin who last updated',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  version INT DEFAULT 1 COMMENT 'Record version for optimistic locking',
+  archive_reason VARCHAR(500) COMMENT 'Reason for archiving if applicable',
+  archived_at DATETIME,
+  archived_by INT,
+  
+  -- ===== FOREIGN KEYS =====
+  FOREIGN KEY (reporting_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (second_line_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (dotted_line_manager) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (updated_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (id_document_verified_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  FOREIGN KEY (archived_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+  
+  -- ===== INDEXES FOR PERFORMANCE =====
+  INDEX idx_email (email),
+  INDEX idx_employee_code (employee_code),
+  INDEX idx_id_number (id_number),
+  INDEX idx_status (employment_status),
+  INDEX idx_department (department),
+  INDEX idx_position (position),
+  INDEX idx_start_date (start_date),
+  INDEX idx_reporting_manager (reporting_manager),
+  INDEX idx_employment_type (employment_type),
+  INDEX idx_created_at (created_at),
+  INDEX idx_last_login (last_login),
+  INDEX idx_password_reset_token (password_reset_token),
+  INDEX idx_nationality (nationality),
+  INDEX idx_tax_number (tax_number),
+  INDEX idx_bank_account (bank_account_number),
+  INDEX idx_mobile_phone (mobile_phone),
+  INDEX idx_date_of_birth (date_of_birth),
+  INDEX idx_province_res (residential_province),
+  INDEX idx_province_post (postal_province),
+  INDEX idx_salary_grade (salary_grade),
+  INDEX idx_work_location_type (work_location_type),
+  
+  -- ===== CONSTRAINTS =====
+  CONSTRAINT chk_id_number_length CHECK (LENGTH(id_number) = 13 OR id_number IS NULL),
+  CONSTRAINT chk_birth_date CHECK (date_of_birth <= CURDATE()),
+  CONSTRAINT chk_start_date CHECK (start_date <= CURDATE()),
+  CONSTRAINT chk_email_format CHECK (email REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
+  CONSTRAINT chk_salary CHECK (basic_salary >= 0),
+  CONSTRAINT chk_age CHECK (TIMESTAMPDIFF(YEAR, date_of_birth, CURDATE()) >= 16)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci 
+COMMENT='Comprehensive employee master data with South African employment requirements and POPIA compliance';
+
+-- ============================================
+-- MEETINGS MASTER TABLE
+-- ============================================
+-- Stores all meeting information including scheduling, settings, and status
+CREATE TABLE IF NOT EXISTS meetings_meetings (
+  meeting_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_uid VARCHAR(50) UNIQUE NOT NULL COMMENT 'Unique meeting identifier for URLs',
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  meeting_type ENUM('instant','scheduled','recurring') DEFAULT 'scheduled',
+  start_time DATETIME NOT NULL,
+  duration_minutes INT DEFAULT 60,
+  end_time DATETIME,
+  host_id INT NOT NULL COMMENT 'Employee who created/started meeting',
+  jitsi_room_name VARCHAR(100) NOT NULL,
+  meeting_password VARCHAR(100) COMMENT 'Optional password for private meetings',
+  status ENUM('scheduled','live','ended','cancelled') DEFAULT 'scheduled',
+  max_participants INT DEFAULT 50,
+  is_private BOOLEAN DEFAULT FALSE,
+  auto_record BOOLEAN DEFAULT FALSE,
+  allow_screen_share BOOLEAN DEFAULT TRUE,
+  allow_chat BOOLEAN DEFAULT TRUE,
+  allow_raise_hand BOOLEAN DEFAULT TRUE,
+  
+  -- Recording info
+  recording_path VARCHAR(500),
+  recording_start_time DATETIME,
+  recording_end_time DATETIME,
+  recording_size BIGINT,
+  
+  -- Transcript info
+  transcript_path VARCHAR(500),
+  transcript_generated BOOLEAN DEFAULT FALSE,
+  transcript_summary TEXT,
+  
+  -- Recurring meeting info
+  recurrence_pattern ENUM('none','daily','weekly','monthly','custom') DEFAULT 'none',
+  recurrence_days VARCHAR(50) COMMENT 'e.g., "1,3,5" for Mon,Wed,Fri',
+  recurrence_end_date DATE,
+  parent_meeting_id INT COMMENT 'For recurring series',
+  
+  -- Calendar integration
+  calendar_event_id VARCHAR(255),
+  outlook_event_id VARCHAR(255),
+  google_event_id VARCHAR(255),
+  
+  -- Audit fields
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (host_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  FOREIGN KEY (parent_meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE SET NULL,
+  
+  INDEX idx_meeting_uid (meeting_uid),
+  INDEX idx_host_id (host_id),
+  INDEX idx_start_time (start_time),
+  INDEX idx_status (status),
+  INDEX idx_jitsi_room (jitsi_room_name),
+  INDEX idx_created_at (created_at),
+  INDEX idx_parent_meeting (parent_meeting_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Main meetings table - stores all meeting information and settings';
+
+-- ============================================
+-- MEETING PARTICIPANTS TABLE
+-- ============================================
+-- Tracks all participants for each meeting including status and attendance
+CREATE TABLE IF NOT EXISTS meetings_participants (
+  participant_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT NOT NULL,
+  employee_id INT NOT NULL,
+  participant_type ENUM('invited','joined','declined','tentative') DEFAULT 'invited',
+  invite_status ENUM('pending','sent','failed','read') DEFAULT 'pending',
+  joined_at DATETIME,
+  left_at DATETIME,
+  duration_attended INT DEFAULT 0 COMMENT 'in minutes',
+  is_moderator BOOLEAN DEFAULT FALSE,
+  video_enabled BOOLEAN DEFAULT TRUE,
+  audio_enabled BOOLEAN DEFAULT TRUE,
+  
+  -- Invitation tracking
+  invite_sent_at DATETIME,
+  invite_read_at DATETIME,
+  response_at DATETIME,
+  response_note TEXT,
+  
+  -- Ratings/feedback
+  meeting_rating INT CHECK (meeting_rating BETWEEN 1 AND 5),
+  feedback TEXT,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  UNIQUE KEY unique_meeting_employee (meeting_id, employee_id),
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE CASCADE,
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_participant_type (participant_type),
+  INDEX idx_invite_status (invite_status),
+  INDEX idx_joined_at (joined_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting participants tracking - manages invitations, attendance, and feedback';
+
+-- ============================================
+-- MEETING CHAT MESSAGES TABLE
+-- ============================================
+-- Stores all chat messages exchanged during meetings
+CREATE TABLE IF NOT EXISTS meetings_chat_messages (
+  message_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT NOT NULL,
+  employee_id INT NOT NULL,
+  message_type ENUM('text','file','link','system') DEFAULT 'text',
+  message TEXT NOT NULL,
+  file_path VARCHAR(500),
+  file_name VARCHAR(255),
+  file_size INT,
+  file_type VARCHAR(50),
+  is_private BOOLEAN DEFAULT FALSE,
+  recipient_id INT COMMENT 'For private messages',
+  is_pinned BOOLEAN DEFAULT FALSE,
+  pinned_by INT,
+  pinned_at DATETIME,
+  
+  deleted BOOLEAN DEFAULT FALSE,
+  deleted_at DATETIME,
+  deleted_by INT,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE CASCADE,
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  FOREIGN KEY (recipient_id) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (pinned_by) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (deleted_by) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_created_at (created_at),
+  INDEX idx_message_type (message_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting chat messages - stores all text, file, and link messages exchanged during meetings';
+
+-- ============================================
+-- MEETING TRANSCRIPTS TABLE
+-- ============================================
+-- Stores transcribed speech segments from meeting recordings
+CREATE TABLE IF NOT EXISTS meetings_transcripts (
+  transcript_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT NOT NULL,
+  speaker_id INT,
+  speaker_name VARCHAR(150) NOT NULL,
+  timestamp_seconds INT NOT NULL COMMENT 'Seconds from meeting start',
+  transcript_text TEXT NOT NULL,
+  confidence_score DECIMAL(5,4) COMMENT 'Speech recognition confidence',
+  is_edited BOOLEAN DEFAULT FALSE,
+  edited_by INT,
+  edited_at DATETIME,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE CASCADE,
+  FOREIGN KEY (speaker_id) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  FOREIGN KEY (edited_by) REFERENCES employees(employee_id) ON DELETE SET NULL,
+  
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_speaker_id (speaker_id),
+  INDEX idx_timestamp (timestamp_seconds)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting transcription records - stores speech-to-text segments with timestamps and speaker identification';
+
+-- ============================================
+-- MEETING RECORDINGS TABLE
+-- ============================================
+-- Manages meeting recording files and metadata
+CREATE TABLE IF NOT EXISTS meetings_recordings (
+  recording_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT NOT NULL,
+  recording_type ENUM('video','audio','screen','composite') DEFAULT 'video',
+  file_path VARCHAR(500) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  file_size BIGINT,
+  duration_seconds INT,
+  format VARCHAR(20) DEFAULT 'mp4',
+  resolution VARCHAR(20) COMMENT 'e.g., 1920x1080',
+  bitrate INT,
+  storage_location ENUM('local','s3','azure','google') DEFAULT 'local',
+  storage_path VARCHAR(500),
+  is_processed BOOLEAN DEFAULT FALSE,
+  processing_status ENUM('pending','processing','completed','failed') DEFAULT 'pending',
+  processing_log TEXT,
+  
+  -- Access control
+  is_public BOOLEAN DEFAULT FALSE,
+  download_count INT DEFAULT 0,
+  last_downloaded_at DATETIME,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE CASCADE,
+  
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_created_at (created_at),
+  INDEX idx_processing_status (processing_status),
+  INDEX idx_is_public (is_public)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting recordings management - stores recording files, metadata, and processing status';
+
+-- ============================================
+-- MEETING ACTIONS TABLE
+-- ============================================
+-- Logs participant actions during meetings (mute, raise hand, etc.)
+CREATE TABLE IF NOT EXISTS meetings_actions (
+  action_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT NOT NULL,
+  employee_id INT NOT NULL,
+  action_type ENUM('mute','unmute','video_on','video_off','raise_hand','lower_hand','screen_share_start','screen_share_stop','pin','unpin','emoji') NOT NULL,
+  target_employee_id INT COMMENT 'For actions affecting others (muting someone)',
+  metadata JSON COMMENT 'Additional action details',
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE CASCADE,
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  FOREIGN KEY (target_employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_action_type (action_type),
+  INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting participant actions log - tracks all interactions during meetings';
+
+-- ============================================
+-- SMS NOTIFICATIONS TABLE
+-- ============================================
+-- Logs all SMS notifications sent for meeting-related communications
+CREATE TABLE IF NOT EXISTS meetings_sms_notifications (
+  sms_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT,
+  employee_id INT NOT NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  message_type ENUM('invite','reminder','update','cancellation','emergency') DEFAULT 'invite',
+  message TEXT NOT NULL,
+  message_hash VARCHAR(64) COMMENT 'For deduplication',
+  provider VARCHAR(50) DEFAULT 'twilio',
+  provider_message_id VARCHAR(100),
+  status ENUM('pending','sent','delivered','failed','queued') DEFAULT 'pending',
+  status_details TEXT,
+  delivery_timestamp DATETIME,
+  cost DECIMAL(8,4) COMMENT 'Cost in currency',
+  credits_used INT DEFAULT 1,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE SET NULL,
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at),
+  INDEX idx_message_hash (message_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SMS notifications log - tracks all SMS messages sent for meeting invitations and updates';
+
+-- ============================================
+-- EMAIL NOTIFICATIONS TABLE
+-- ============================================
+-- Logs all email notifications sent for meeting-related communications
+CREATE TABLE IF NOT EXISTS meetings_email_notifications (
+  email_id INT AUTO_INCREMENT PRIMARY KEY,
+  meeting_id INT,
+  employee_id INT NOT NULL,
+  recipient_email VARCHAR(150) NOT NULL,
+  email_type ENUM('invite','reminder','update','cancellation','summary','recording_ready') DEFAULT 'invite',
+  subject VARCHAR(255) NOT NULL,
+  body_html TEXT,
+  body_text TEXT,
+  template_name VARCHAR(100),
+  provider VARCHAR(50) DEFAULT 'sendgrid',
+  provider_message_id VARCHAR(100),
+  status ENUM('pending','sent','delivered','opened','clicked','bounced','failed') DEFAULT 'pending',
+  status_details TEXT,
+  opened_at DATETIME,
+  clicked_at DATETIME,
+  bounce_reason TEXT,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (meeting_id) REFERENCES meetings_meetings(meeting_id) ON DELETE SET NULL,
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_meeting_id (meeting_id),
+  INDEX idx_status (status),
+  INDEX idx_created_at (created_at),
+  INDEX idx_recipient_email (recipient_email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Email notifications log - tracks all email communications for meeting invitations and updates';
+
+-- ============================================
+-- CALENDAR SYNC TABLE
+-- ============================================
+-- Manages calendar integration tokens and synchronization status
+CREATE TABLE IF NOT EXISTS meetings_calendar_sync (
+  sync_id INT AUTO_INCREMENT PRIMARY KEY,
+  employee_id INT NOT NULL,
+  calendar_type ENUM('google','outlook','apple','other') NOT NULL,
+  access_token TEXT NOT NULL,
+  refresh_token TEXT,
+  token_expires_at DATETIME,
+  calendar_id VARCHAR(255),
+  sync_enabled BOOLEAN DEFAULT TRUE,
+  last_sync_at DATETIME,
+  sync_status ENUM('success','failed','pending') DEFAULT 'pending',
+  sync_error TEXT,
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (employee_id) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  UNIQUE KEY unique_employee_calendar (employee_id, calendar_type),
+  INDEX idx_employee_id (employee_id),
+  INDEX idx_calendar_type (calendar_type),
+  INDEX idx_sync_enabled (sync_enabled)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Calendar synchronization management - stores OAuth tokens and sync status for calendar integrations';
+
+-- ============================================
+-- MEETING TEMPLATES TABLE
+-- ============================================
+-- Stores reusable meeting templates for common meeting types
+CREATE TABLE IF NOT EXISTS meetings_templates (
+  template_id INT AUTO_INCREMENT PRIMARY KEY,
+  template_name VARCHAR(100) NOT NULL,
+  template_description TEXT,
+  title_template VARCHAR(255),
+  description_template TEXT,
+  duration_minutes INT DEFAULT 60,
+  default_participants JSON COMMENT 'Array of department/role filters',
+  auto_invite_rules JSON,
+  reminder_settings JSON,
+  recording_settings JSON,
+  created_by INT NOT NULL,
+  is_public BOOLEAN DEFAULT FALSE,
+  department VARCHAR(100) COMMENT 'Department this template belongs to',
+  
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  
+  FOREIGN KEY (created_by) REFERENCES employees(employee_id) ON DELETE CASCADE,
+  
+  INDEX idx_created_by (created_by),
+  INDEX idx_department (department),
+  INDEX idx_is_public (is_public)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Meeting templates - stores reusable meeting configurations for standard meeting types';

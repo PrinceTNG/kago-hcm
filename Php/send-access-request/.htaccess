@@ -1,0 +1,17 @@
+# Prevent direct access to PHP files
+
+<Files "send-access-request.php">
+Order Allow,Deny
+Allow from all
+</Files>
+
+# Prevent directory listing
+
+Options -Indexes
+
+# Protect log file
+
+<Files "access_requests.log">
+Order Allow,Deny
+Deny from all
+</Files>

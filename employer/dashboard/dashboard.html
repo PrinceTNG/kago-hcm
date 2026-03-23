@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+    <!-- Add Alpine.js if not already included -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <!-- Add this after Alpine.js script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Profile',
+      page: 'profile',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Admin dashboard component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader , Sidebar  ===== -->
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <!-- SIDEBAR REMOVED -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <!-- 
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        -->
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <!-- HEADER REMOVED -->
+      <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <!-- =============================== -->
+        <!-- ADMIN DASHBOARD MAIN CONTENT -->
+        <!-- =============================== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+        <!-- ===== Main Content Start ===== -->
+
+        <!-- ===== Content Area Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="dashboardApp()"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div
+                class="mb-6 flex flex-wrap items-center justify-between gap-3"
+              >
+                <h2
+                  class="text-xl font-semibold text-gray-800 dark:text-white/90"
+                >
+                  Admin Dashboard
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        href="../index.html"
+                      >
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Dashboard
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Alert Messages -->
+              <div x-show="alert.message" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+          'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+          'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+          'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+        }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+              }"
+                      ></i>
+                      <span
+                        x-text="alert.message"
+                        class="text-sm font-medium"
+                      ></span>
+                    </div>
+                    <button
+                      @click="alert.message = ''"
+                      class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300"
+                    >
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Cards -->
+              <div
+                class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+              >
+                <!-- Total Employees -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Employees
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.total_employees"
+                      >
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30"
+                    >
+                      <i
+                        class="bi-people text-xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-green-600 dark:text-green-400"
+                          x-text="stats.employees_change_pct >= 0 ? '+' + stats.employees_change_pct + '%' : stats.employees_change_pct + '%'"
+                        ></span>
+                        from last month
+                      </p>
+                      <a
+                        href="../manage-employees/manage-employees.html"
+                        class="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        See details
+                        <i class="bi-arrow-right ml-1"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Leave Requests -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Leave Requests
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.leave_total"
+                      >
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30"
+                    >
+                      <i
+                        class="bi-calendar-check text-xl text-purple-600 dark:text-purple-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div class="mt-3 space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-gray-500 dark:text-gray-400"
+                        >Pending</span
+                      >
+                      <span
+                        class="rounded-full bg-yellow-100 px-2 py-0.5 font-medium text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
+                        x-text="stats.leave_pending"
+                      ></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-gray-500 dark:text-gray-400"
+                        >Approved</span
+                      >
+                      <span
+                        class="rounded-full bg-green-100 px-2 py-0.5 font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                        x-text="stats.leave_approved"
+                      ></span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-gray-500 dark:text-gray-400"
+                        >Rejected</span
+                      >
+                      <span
+                        class="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                        x-text="stats.leave_rejected"
+                      ></span>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <a
+                      href="../leave/leave.html"
+                      class="flex items-center justify-center text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      Manage requests
+                      <i class="bi-arrow-right ml-1"></i>
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Total Payroll -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Payroll
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.payroll_formatted"
+                      >
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-green-100 p-3 dark:bg-green-900/30"
+                    >
+                      <i
+                        class="bi-cash-stack text-xl text-green-600 dark:text-green-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        This month's payroll
+                      </p>
+                      <a
+                        href="../payroll/payroll.html"
+                        class="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        View payroll
+                        <i class="bi-arrow-right ml-1"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Company Assets -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Company Assets
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.assets_total"
+                      >
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-orange-100 p-3 dark:bg-orange-900/30"
+                    >
+                      <i
+                        class="bi-pc-display text-xl text-orange-600 dark:text-orange-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="font-medium text-gray-700 dark:text-gray-300"
+                          x-text="stats.assets_assigned_this_week"
+                        ></span>
+                        assigned this week
+                      </p>
+                      <a
+                        href="../assets/assets.html"
+                        class="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        Manage assets
+                        <i class="bi-arrow-right ml-1"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Total Admins -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Total Admins
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.admins_total"
+                      >
+                      </p>
+                    </div>
+                    <div class="rounded-full bg-red-100 p-3 dark:bg-red-900/30">
+                      <i
+                        class="bi-shield-check text-xl text-red-600 dark:text-red-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        System administrators
+                      </p>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        View admins
+                        <i class="bi-arrow-right ml-1"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Upcoming Birthdays -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Upcoming Birthdays
+                      </p>
+                      <p
+                        class="mt-1 text-2xl font-bold text-gray-900 dark:text-white"
+                        x-text="stats.birthdays_count"
+                      >
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-full bg-pink-100 p-3 dark:bg-pink-900/30"
+                    >
+                      <i
+                        class="bi-balloon text-xl text-pink-600 dark:text-pink-400"
+                      ></i>
+                    </div>
+                  </div>
+                  <div
+                    class="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700"
+                  >
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Next 30 days
+                      </p>
+                      <button
+                        @click="showBirthdaysModal()"
+                        class="text-xs text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        View
+                        <i class="bi-arrow-right ml-1"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Company News and Upcoming Birthdays -->
+              <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <!-- Company News Carousel -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="mb-6 flex items-center justify-between">
+                    <h3
+                      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+                    >
+                      Company News & Updates
+                    </h3>
+                    <a
+                      href="#"
+                      class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      See all news
+                      <i class="bi-arrow-right ml-1"></i>
+                    </a>
+                  </div>
+
+                  <!-- News Carousel -->
+                  <div
+                    x-data="{ 
+                      currentSlide: 0, 
+                      news: [
+                        {
+                          id: 1,
+                          title: 'New Office Opening in Cape Town',
+                          date: 'Dec 15, 2024',
+                          category: 'Company News',
+                          excerpt: 'We are excited to announce the opening of our new regional office in Cape Town next month.',
+                          image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400'
+                        },
+                        {
+                          id: 2,
+                          title: 'Employee Wellness Program Launch',
+                          date: 'Dec 10, 2024',
+                          category: 'HR Updates',
+                          excerpt: 'Starting January, we will be implementing a comprehensive employee wellness program.',
+                          image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400'
+                        },
+                        {
+                          id: 3,
+                          title: 'Q4 Performance Review Schedule',
+                          date: 'Dec 5, 2024',
+                          category: 'Announcement',
+                          excerpt: 'Q4 performance reviews will begin on January 10th. Managers please prepare your reports.',
+                          image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400'
+                        }
+                      ]
+                    }"
+                    class="relative"
+                  >
+                    <!-- Carousel Container -->
+                    <div class="overflow-hidden">
+                      <div
+                        class="flex transition-transform duration-300 ease-out"
+                        :style="`transform: translateX(-${currentSlide * 100}%)`"
+                      >
+                        <template x-for="(item, index) in news" :key="item.id">
+                          <div class="w-full flex-shrink-0">
+                            <div
+                              class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700"
+                            >
+                              <div class="flex flex-col md:flex-row">
+                                <!-- Image Section -->
+                                <div class="md:w-2/5">
+                                  <img
+                                    :src="item.image"
+                                    :alt="item.title"
+                                    class="h-48 w-full object-cover md:h-64 lg:h-72"
+                                  />
+                                </div>
+
+                                <!-- Content Section -->
+                                <div class="p-5 md:w-3/5 md:p-6">
+                                  <div class="mb-3 flex items-center space-x-2">
+                                    <span
+                                      class="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                                      x-text="item.category"
+                                    ></span>
+                                    <span
+                                      class="text-sm text-gray-500 dark:text-gray-400"
+                                      x-text="item.date"
+                                    ></span>
+                                  </div>
+
+                                  <h3
+                                    class="mb-3 text-lg font-semibold text-gray-800 dark:text-white md:text-xl"
+                                    x-text="item.title"
+                                  ></h3>
+
+                                  <p
+                                    class="mb-5 text-gray-600 dark:text-gray-300 md:text-base"
+                                    x-text="item.excerpt"
+                                  ></p>
+
+                                  <button
+                                    class="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                                  >
+                                    Read full story
+                                    <i class="bi-arrow-right ml-2 text-sm"></i>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <button
+                      @click="currentSlide = currentSlide > 0 ? currentSlide - 1 : news.length - 1"
+                      class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-lg hover:bg-white dark:bg-gray-800/90 dark:hover:bg-gray-800 md:left-4"
+                      aria-label="Previous slide"
+                    >
+                      <i class="bi-chevron-left text-lg"></i>
+                    </button>
+
+                    <button
+                      @click="currentSlide = currentSlide < news.length - 1 ? currentSlide + 1 : 0"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-lg hover:bg-white dark:bg-gray-800/90 dark:hover:bg-gray-800 md:right-4"
+                      aria-label="Next slide"
+                    >
+                      <i class="bi-chevron-right text-lg"></i>
+                    </button>
+
+                    <!-- Slide Indicators -->
+                    <div
+                      class="mt-6 flex items-center justify-center space-x-2"
+                    >
+                      <template x-for="(item, index) in news" :key="item.id">
+                        <button
+                          @click="currentSlide = index"
+                          class="h-2 rounded-full transition-all duration-300"
+                          :class="currentSlide === index ? 'w-8 bg-blue-600 dark:bg-blue-500' : 'w-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600'"
+                          :aria-label="`Go to slide ${index + 1}`"
+                        ></button>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Upcoming Birthdays List -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="mb-6 flex items-center justify-between">
+                    <h3
+                      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+                    >
+                      Upcoming Birthdays
+                    </h3>
+                    <button
+                      @click="showBirthdaysModal()"
+                      class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      View all
+                      <i class="bi-arrow-right ml-1"></i>
+                    </button>
+                  </div>
+
+                  <div class="space-y-4">
+                    <!-- Birthday Items (preview first 5; View all opens modal with full list) -->
+                    <template x-for="birthday in birthdays.slice(0, 5)" :key="birthday.id">
+                      <div
+                        class="flex items-center rounded-lg border border-gray-200 p-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800/50"
+                      >
+                        <div class="mr-4">
+                          <div
+                            class="flex h-12 w-12 items-center justify-center rounded-full text-white"
+                            :class="birthday.color"
+                          >
+                            <span class="font-semibold" x-text="birthday.initials"></span>
+                          </div>
+                        </div>
+                        <div class="flex-1">
+                          <h4 class="font-medium text-gray-800 dark:text-white" x-text="birthday.name"></h4>
+                          <p class="text-sm text-gray-500 dark:text-gray-400" x-text="birthday.position"></p>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-sm font-medium text-gray-800 dark:text-white" x-text="birthday.date"></div>
+                          <div class="text-xs text-gray-500 dark:text-gray-400" x-text="birthday.days_until"></div>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- Birthday Reminder -->
+                  <div
+                    class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20"
+                  >
+                    <div class="flex items-center">
+                      <i
+                        class="bi-gift mr-3 text-xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                      <div>
+                        <p
+                          class="text-sm font-medium text-blue-800 dark:text-blue-300"
+                        >
+                          Don't forget to send birthday wishes!
+                        </p>
+                        <p
+                          class="text-xs text-blue-600/80 dark:text-blue-400/80"
+                        >
+                          Consider organizing a small celebration for team
+                          members.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Stats Row -->
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                <!-- Recent Leave Requests -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="mb-4 flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-800 dark:text-white">
+                      Recent Leave Requests
+                    </h3>
+                    <a
+                      href="../leave/leave.html"
+                      class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      See all
+                    </a>
+                  </div>
+                  <div class="space-y-3">
+                    <template x-for="request in recentLeaveRequests" :key="request.id">
+                      <div
+                        class="flex items-center justify-between rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                      >
+                        <div class="flex items-center">
+                          <div
+                            class="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                          >
+                            <span x-text="request.initials"></span>
+                          </div>
+                          <div>
+                            <p class="text-sm font-medium text-gray-800 dark:text-white" x-text="request.name"></p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400" x-text="request.type"></p>
+                          </div>
+                        </div>
+                        <span
+                          class="rounded-full px-2 py-1 text-xs font-medium"
+                          :class="{
+                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300': request.status === 'pending',
+                            'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300': request.status === 'approved',
+                            'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300': request.status === 'rejected'
+                          }"
+                          x-text="request.status.charAt(0).toUpperCase() + request.status.slice(1)"
+                        ></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- System Admins -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="mb-4 flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-800 dark:text-white">
+                      System Admins
+                    </h3>
+                    <a
+                      href="../add-admin/add-admin.html"
+                      class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      Manage
+                    </a>
+                  </div>
+                  <div class="space-y-3">
+                    <template x-for="admin in systemAdmins" :key="admin.id">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                          <div
+                            class="mr-3 flex h-8 w-8 items-center justify-center rounded-full text-white"
+                            :class="admin.color"
+                          >
+                            <span x-text="admin.initials"></span>
+                          </div>
+                          <div>
+                            <p class="text-sm font-medium text-gray-800 dark:text-white" x-text="admin.name"></p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400" x-text="admin.role"></p>
+                          </div>
+                        </div>
+                        <span
+                          class="text-xs font-medium"
+                          :class="{
+                            'text-green-600 dark:text-green-400': admin.status === 'online',
+                            'text-yellow-600 dark:text-yellow-400': admin.status === 'away',
+                            'text-gray-500 dark:text-gray-400': admin.status === 'offline'
+                          }"
+                          x-text="admin.status.charAt(0).toUpperCase() + admin.status.slice(1)"
+                        ></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- Asset Status -->
+                <div
+                  class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800"
+                >
+                  <div class="mb-4 flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-800 dark:text-white">
+                      Asset Status
+                    </h3>
+                    <a
+                      href="../assets/assets.html"
+                      class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                    >
+                      View all
+                    </a>
+                  </div>
+                  <div class="space-y-4">
+                    <div>
+                      <div class="mb-1 flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-400">Assigned</span>
+                        <span class="font-medium text-gray-800 dark:text-white" x-text="stats.asset_assigned"></span>
+                      </div>
+                      <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                        <div class="h-full rounded-full bg-green-500" :style="'width:' + (stats.assets_total ? Math.round((stats.asset_assigned / stats.assets_total) * 100) : 0) + '%'"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="mb-1 flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-400">Available</span>
+                        <span class="font-medium text-gray-800 dark:text-white" x-text="stats.asset_available"></span>
+                      </div>
+                      <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                        <div class="h-full rounded-full bg-blue-500" :style="'width:' + (stats.assets_total ? Math.round((stats.asset_available / stats.assets_total) * 100) : 0) + '%'"></div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="mb-1 flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-400">Under Repair</span>
+                        <span class="font-medium text-gray-800 dark:text-white" x-text="stats.asset_under_repair"></span>
+                      </div>
+                      <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                        <div class="h-full rounded-full bg-yellow-500" :style="'width:' + (stats.assets_total ? Math.round((stats.asset_under_repair / stats.assets_total) * 100) : 0) + '%'"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Birthdays Modal (inside dashboardApp so allBirthdays is in scope) -->
+          <div
+            x-show="showBirthdaysModalFlag"
+            x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm"
+              @click="showBirthdaysModalFlag = false"
+            ></div>
+            <div
+              class="relative flex max-h-[90vh] w-full max-w-md flex-col rounded-none border-4 border-blue-600 bg-white shadow-xl dark:bg-gray-800 dark:border-blue-500"
+            >
+              <div
+                class="flex shrink-0 items-center justify-between border-b-2 border-blue-600 bg-blue-50 px-6 py-4 dark:border-blue-500 dark:bg-blue-900/20"
+              >
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  Upcoming Birthdays (next 60 days)
+                  <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400" x-text="'( ' + allBirthdays.length + ' )'"></span>
+                </h3>
+                <button
+                  @click="showBirthdaysModalFlag = false"
+                  class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
+                >
+                  <i class="bi-x-lg"></i>
+                </button>
+              </div>
+              <div class="min-h-0 flex-1 overflow-y-auto p-6">
+                <div class="grid grid-cols-1 gap-3" x-show="allBirthdays.length > 0">
+                  <template x-for="birthday in allBirthdays" :key="birthday.id">
+                    <div
+                      class="rounded-lg border border-gray-200 p-4 dark:border-gray-700"
+                    >
+                      <div class="flex items-center">
+                        <div class="mr-4">
+                          <div
+                            class="flex h-12 w-12 items-center justify-center rounded-full text-white"
+                            :class="birthday.color"
+                          >
+                            <span class="font-semibold" x-text="birthday.initials"></span>
+                          </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <h4 class="font-medium text-gray-800 dark:text-white truncate" x-text="birthday.name"></h4>
+                          <p class="text-sm text-gray-500 dark:text-gray-400 truncate" x-text="birthday.position || '—'"></p>
+                        </div>
+                        <div class="text-right shrink-0 ml-2">
+                          <div class="text-sm font-medium text-gray-800 dark:text-white" x-text="birthday.full_date || birthday.date"></div>
+                          <div class="text-xs text-gray-500 dark:text-gray-400" x-text="birthday.days_until_text || birthday.days_until"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+                <p x-show="allBirthdays.length === 0" class="text-center text-gray-500 dark:text-gray-400 py-8">No upcoming birthdays in the next 30 days.</p>
+              </div>
+              <div class="shrink-0 border-t-2 border-blue-600 px-6 py-4 dark:border-blue-500 flex justify-end">
+                <button
+                  @click="showBirthdaysModalFlag = false"
+                  class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ===== Main Content End ===== -->
+
+        <!-- =============================== -->
+        <!-- END OF MAIN CONTENT AREA -->
+        <!-- =============================== -->
+      </div>
+    </div>
+
+    <!-- JavaScript Application -->
+    <script>
+      // Check auth - redirect to login if not authenticated
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!localStorage.getItem("user_name") || !localStorage.getItem("user_type")) {
+          window.location.href = '../../index.html';
+        }
+      });
+
+      // Dashboard Alpine.js Component
+      function dashboardApp() {
+        return {
+          loading: false,
+          alert: {
+            message: "",
+            type: "info",
+          },
+          showBirthdaysModalFlag: false,
+          stats: {
+            total_employees: 0,
+            employees_change_pct: 0,
+            leave_total: 0,
+            leave_pending: 0,
+            leave_approved: 0,
+            leave_rejected: 0,
+            payroll_formatted: "R 0",
+            assets_total: 0,
+            assets_assigned_this_week: 0,
+            asset_assigned: 0,
+            asset_available: 0,
+            asset_under_repair: 0,
+            admins_total: 0,
+            birthdays_count: 0,
+          },
+          birthdays: [
+            {
+              id: 1,
+              initials: "JS",
+              name: "John Smith",
+              position: "Sales Manager",
+              date: "Dec 24",
+              days_until: "2 days",
+              color: "bg-gradient-to-r from-pink-500 to-purple-600",
+            },
+            {
+              id: 2,
+              initials: "SA",
+              name: "Sarah Adams",
+              position: "Marketing Lead",
+              date: "Dec 28",
+              days_until: "6 days",
+              color: "bg-gradient-to-r from-blue-500 to-cyan-600",
+            },
+            {
+              id: 3,
+              initials: "MB",
+              name: "Michael Brown",
+              position: "HR Director",
+              date: "Jan 5",
+              days_until: "14 days",
+              color: "bg-gradient-to-r from-green-500 to-emerald-600",
+            },
+            {
+              id: 4,
+              initials: "LR",
+              name: "Lisa Roberts",
+              position: "IT Support",
+              date: "Jan 8",
+              days_until: "17 days",
+              color: "bg-gradient-to-r from-orange-500 to-amber-600",
+            },
+            {
+              id: 5,
+              initials: "DW",
+              name: "David Wilson",
+              position: "Finance Analyst",
+              date: "Jan 12",
+              days_until: "21 days",
+              color: "bg-gradient-to-r from-purple-500 to-violet-600",
+            },
+          ],
+          allBirthdays: [
+            {
+              id: 1,
+              initials: "JS",
+              name: "John Smith",
+              position: "Sales Manager",
+              full_date: "December 24",
+              days_until_text: "Birthday in 2 days",
+              color: "bg-gradient-to-r from-pink-500 to-purple-600",
+            },
+            {
+              id: 2,
+              initials: "SA",
+              name: "Sarah Adams",
+              position: "Marketing Lead",
+              full_date: "December 28",
+              days_until_text: "Birthday in 6 days",
+              color: "bg-gradient-to-r from-blue-500 to-cyan-600",
+            },
+            {
+              id: 3,
+              initials: "MB",
+              name: "Michael Brown",
+              position: "HR Director",
+              full_date: "January 5",
+              days_until_text: "Birthday in 14 days",
+              color: "bg-gradient-to-r from-green-500 to-emerald-600",
+            },
+            {
+              id: 4,
+              initials: "LR",
+              name: "Lisa Roberts",
+              position: "IT Support",
+              full_date: "January 8",
+              days_until_text: "Birthday in 17 days",
+              color: "bg-gradient-to-r from-orange-500 to-amber-600",
+            },
+            {
+              id: 5,
+              initials: "DW",
+              name: "David Wilson",
+              position: "Finance Analyst",
+              full_date: "January 12",
+              days_until_text: "Birthday in 21 days",
+              color: "bg-gradient-to-r from-purple-500 to-violet-600",
+            },
+            {
+              id: 6,
+              initials: "EC",
+              name: "Emily Carter",
+              position: "Operations Manager",
+              full_date: "January 15",
+              days_until_text: "Birthday in 24 days",
+              color: "bg-gradient-to-r from-red-500 to-pink-600",
+            },
+            {
+              id: 7,
+              initials: "RJ",
+              name: "Robert Johnson",
+              position: "Software Engineer",
+              full_date: "January 18",
+              days_until_text: "Birthday in 27 days",
+              color: "bg-gradient-to-r from-teal-500 to-cyan-600",
+            },
+          ],
+          recentLeaveRequests: [
+            {
+              id: "LR001",
+              initials: "JS",
+              name: "John Smith",
+              type: "Annual Leave",
+              status: "pending",
+            },
+            {
+              id: "LR002",
+              initials: "SJ",
+              name: "Sarah Johnson",
+              type: "Sick Leave",
+              status: "approved",
+            },
+            {
+              id: "LR003",
+              initials: "MB",
+              name: "Michael Brown",
+              type: "Maternity Leave",
+              status: "pending",
+            },
+          ],
+          systemAdmins: [
+            {
+              id: 1,
+              initials: "AU",
+              name: "Admin User",
+              role: "Super Admin",
+              status: "online",
+              color: "bg-gradient-to-r from-blue-500 to-purple-600",
+            },
+            {
+              id: 2,
+              initials: "HA",
+              name: "HR Admin",
+              role: "HR Department",
+              status: "away",
+              color: "bg-gradient-to-r from-green-500 to-emerald-600",
+            },
+            {
+              id: 3,
+              initials: "FA",
+              name: "Finance Admin",
+              role: "Finance Department",
+              status: "offline",
+              color: "bg-gradient-to-r from-orange-500 to-amber-600",
+            },
+          ],
+
+          init() {
+            console.log("Dashboard app initialized");
+            this.loadDashboardStats();
+          },
+          async loadDashboardStats() {
+            try {
+              const r = await fetch("../../Php/dashboard/get_dashboard_stats.php", { credentials: "include" });
+              const j = await r.json();
+              if (j.status === "success" && j.data) {
+                const d = j.data;
+                this.stats = {
+                  total_employees: d.total_employees ?? 0,
+                  employees_change_pct: d.employees_change_pct ?? 0,
+                  leave_total: d.leave_total ?? 0,
+                  leave_pending: d.leave_pending ?? 0,
+                  leave_approved: d.leave_approved ?? 0,
+                  leave_rejected: d.leave_rejected ?? 0,
+                  payroll_formatted: d.payroll_formatted ?? "R 0",
+                  assets_total: d.assets_total ?? 0,
+                  assets_assigned_this_week: d.assets_assigned_this_week ?? 0,
+                  asset_assigned: d.asset_assigned ?? 0,
+                  asset_available: d.asset_available ?? 0,
+                  asset_under_repair: d.asset_under_repair ?? 0,
+                  admins_total: d.admins_total ?? 0,
+                  birthdays_count: d.birthdays_count ?? 0,
+                };
+                if (Array.isArray(d.birthdays) && d.birthdays.length) {
+                  this.birthdays = d.birthdays;
+                  this.allBirthdays = d.birthdays.map((b) => ({
+                    ...b,
+                    full_date: b.full_date || b.date,
+                    days_until_text: b.days_until_text || "Birthday in " + (b.days_until || ""),
+                  }));
+                }
+                if (Array.isArray(d.recent_leave_requests) && d.recent_leave_requests.length) {
+                  this.recentLeaveRequests = d.recent_leave_requests;
+                }
+                if (Array.isArray(d.system_admins) && d.system_admins.length) {
+                  this.systemAdmins = d.system_admins;
+                }
+              }
+            } catch (e) {
+              console.error("Dashboard stats load failed:", e);
+            }
+          },
+
+          showBirthdaysModal() {
+            this.showBirthdaysModalFlag = true;
+          },
+
+          showAlert(message, type = "info") {
+            this.alert = { message, type };
+            setTimeout(() => {
+              this.alert.message = "";
+            }, 5000);
+          },
+        };
+      }
+    </script>
+    <script>
+      // Fix API endpoint paths - bundle.js scripts use ../Php/ but from
+      // employer/dashboard/ we need ../../Php/ to reach the root Php directory
+      window.AUTH_ENDPOINT_OVERRIDE = '../../Php/auth.php';
+      window.NOTIFICATION_ENDPOINT_OVERRIDE = '../../Php/front-page/notification.php';
+    </script>
+    <script src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

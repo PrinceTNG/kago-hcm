@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Journey Timeline | Kago HC - Employee Management System</title>
+    <script src="../../Js/dark-mode-init.js"></script>
+    <script src="../../Js/user-store.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    <link rel="stylesheet" href="../../style.css" />
+    <link rel="stylesheet" href="../../Css/responsive.css" />
+    <link rel="stylesheet" href="../Css/employee-profile.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="apple-touch-icon" href="../../images/favicon.ico" />
+    <link rel="stylesheet" href="path.css">
+  </head>
+  <body
+    x-data="{
+      // Initialize Alpine.js component
+      darkMode: false,
+      sidebarToggle: false,
+      loaded: true,
+      selected: 'Journey',
+      page: 'journey',
+      notificationCount: 0,
+      
+      init() {
+        // Initialize component
+        console.log('Employee Journey component initialized');
+        
+        // Check for dark mode preference
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!('darkMode' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          this.darkMode = true;
+          document.documentElement.classList.add('dark');
+        } else {
+          this.darkMode = false;
+          document.documentElement.classList.remove('dark');
+        }
+        this.$watch('darkMode', (v) => {
+          document.documentElement.classList.toggle('dark', !!v);
+          localStorage.setItem('darkMode', v);
+        });
+        
+        // Hide preloader after page loads
+        setTimeout(() => {
+          this.loaded = false;
+        }, 500);
+      },
+      
+      toggleDarkMode() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('darkMode', this.darkMode);
+        if (this.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+      
+      logoutUser() {
+        if (confirm('Are you sure you want to sign out?')) {
+          fetch('../../Php/logout.php', { credentials: 'include' }).catch(() => {});
+          localStorage.clear();
+          sessionStorage.clear();
+          window.location.href = '../../index.html';
+        }
+      }
+    }"
+    :class="{'dark bg-gray-900': darkMode === true}"
+    class="min-h-screen bg-gray-50"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-transition.opacity
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+<!-- ===== Sidebar Start ===== -->
+<aside
+  x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Updated Map to reflect your actual routes and link logic
+      const pageMap = {
+        'assets': 'manage-assets',
+        'dashboard': 'employer-dashboard',
+        'attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'documents': 'documents',
+        'manage-employees': 'manage-employees',
+        'employees': 'employees',
+        'leave': 'manage-leave',
+        'conduct': 'employee-conduct',
+        'compliance': 'compliance-reports',
+        'evaluation': 'employee-evaluation',
+        'Termination': 'employee-termination',
+        'documentation': 'documentation',
+        'path': 'guide-pathway',
+        'payroll': 'manage-payroll'  // Added payroll mapping
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+  :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+  class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+>
+  <!-- SIDEBAR HEADER -->
+  <div
+    :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+    class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+  >
+    <!-- Logo and toggle button -->
+  </div>
+  <!-- SIDEBAR HEADER -->
+
+  <div
+    class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+  >
+    <!-- Sidebar Menu -->
+    <nav>
+      <!-- Menu Group -->
+      <div>
+        <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+          <span
+            class="menu-group-title"
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+          >
+            MENU
+          </span>
+          <i
+            :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+            class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+          ></i>
+        </h3>
+
+        <ul class="mb-6 flex flex-col gap-4">
+          <!-- Menu Item Dashboard -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+              class="menu-item group"
+              :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Dashboard
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow text-sm"
+                :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../dashboard/dashboard.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Overview
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Dashboard -->
+
+          <!-- Guide & Pathway -->
+          <li>
+            <a
+              href="../path/path.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'guide-pathway') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'guide-pathway') ? 'bi bi-compass-fill text-blue-600' : 'bi bi-compass text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Guide & Pathway
+              </span>
+            </a>
+          </li>
+          <!-- Guide & Pathway -->
+
+          <!-- Menu Item Employees Management -->
+          <li>
+            <a
+              href="#"
+              @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+              class="menu-item group"
+              :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'employees') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Employees
+              </span>
+              <i
+                class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+              ></i>
+            </a>
+
+            <!-- Dropdown Menu Start -->
+            <div
+              class="translate transform overflow-hidden"
+              :class="(selected === 'Employees') ? 'block' : 'hidden'"
+            >
+              <ul
+                :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+              >
+                <li>
+                  <a
+                    href="../manage-employees/employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    View All Employees
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="../manage-employees/manage-employees.html"
+                    class="menu-dropdown-item group"
+                    :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                  >
+                    Add/Edit Employee
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <!-- Dropdown Menu End -->
+          </li>
+          <!-- Menu Item Employees Management -->
+
+          <!-- Employee Profile -->
+          <li>
+            <a
+              href="../employee-profile/employee-profile.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Profile
+              </span>
+            </a>
+          </li>
+          <!-- Employee Profile -->
+
+          <!-- Menu Item Documents -->
+          <li>
+            <a
+              href="../documents/documents.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documents') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Documents
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documents -->
+
+          <!-- Menu Item Manage Leave -->
+          <li>
+            <a
+              href="../leave/leave.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-leave') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-leave') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Leave
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Leave -->
+
+          <!-- Menu Item Manage Payroll -->
+          <li>
+            <a
+              href="../payroll/payroll.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-payroll') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-payroll') ? 'bi bi-cash-stack-fill text-blue-600' : 'bi bi-cash-stack text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Payroll
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Payroll -->
+
+          <!-- Menu Item Employee Conduct -->
+          <li>
+            <a
+              href="../conduct/conduct.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-conduct') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-conduct') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Conduct
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Conduct -->
+
+          <!-- Menu Item Attendance -->
+          <li>
+            <a
+              href="../attandance/attandance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Attendance Tracker
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Attendance -->
+
+          <!-- Menu Item Manage Assets -->
+          <li>
+            <a
+              href="../assets/assets.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Manage Assets
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Manage Assets -->
+
+          <!-- Menu Item Compliance & Reports -->
+          <li>
+            <a
+              href="../compliance/compliance.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'compliance-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'compliance-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Compliance & Reports
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Compliance & Reports -->
+
+          <!-- Menu Item Employee Evaluation -->
+          <li>
+            <a
+              href="../../Php/Evaluation/admin/dashboard.php"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Evaluation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Evaluation -->
+
+          <!-- Menu Item Employee Termination -->
+          <li>
+            <a
+              href="../Termination/Termination.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'employee-termination') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'employee-termination') ? 'bi bi-person-x-fill text-blue-600' : 'bi bi-person-x text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Employee Termination
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Employee Termination -->
+
+<!-- Menu Item Employee Meet -->
+<li>
+  <a
+    href="../meet/meet.html"
+    @click="selected = ''"
+    class="menu-item group"
+    :class="(currentPage === 'employee-meet') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(currentPage === 'employee-meet') ? 'bi bi-camera-video-fill text-blue-600' : 'bi bi-camera-video text-gray-500'"
+      class="text-lg"
+    ></i>
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Online Meetings
+    </span>
+  </a>
+</li>
+<!-- Menu Item Employee Meet -->
+
+          <!-- Menu Item Documentation -->
+          <li>
+            <a
+              href="../documentation/documentation.html"
+              @click="selected = ''"
+              class="menu-item group"
+              :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+            >
+              <i
+                :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                class="text-lg"
+              ></i>
+              <span
+                class="menu-item-text"
+                :class="sidebarToggle ? 'lg:hidden' : ''"
+              >
+                Documentation
+              </span>
+            </a>
+          </li>
+          <!-- Menu Item Documentation -->
+        </ul>
+      </div>
+    </nav>
+    <!-- Sidebar Menu -->
+
+    <!-- Promo Box -->
+    <div
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+      class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+    >
+      <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+        Custom Kago HC Solution
+      </h3>
+      <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+        Get your own custom Kago HC software tailored specifically to your
+        company's needs and workflows.
+      </p>
+      <a
+        href="https://kago.digital/"
+        target="_blank"
+        rel="nofollow"
+        class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+      >
+        Get Custom Quote
+      </a>
+    </div>
+    <!-- Promo Box -->
+  </div>
+</aside>
+<!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <!-- 
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      -->
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <!-- 
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        -->
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <!-- HEADER REMOVED -->
+      <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+
+            <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> âŒ˜ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || '';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || ''"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="window.AuthGuard ? AuthGuard.getUserRoleDisplay() : ''"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || ''"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+<!-- Admin logs -->
+<li>
+  <a
+    href="../admin-logs/admin-logs.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Admin Logs
+  </a>
+</li>
+
+<!-- Admin settings -->
+<li>
+  <a
+    href="../settings/settings.html"
+    @click="selected = ''"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-gear text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Settings
+  </a>
+</li>
+
+<!-- Help & Support -->
+<li>
+  <a
+    href="../support/support.html"
+    class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+  >
+    <i
+      class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+    ></i>
+    Help & Support
+  </a>
+</li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          x-data="journeyApp()"
+          x-init="init()"
+        >
+          <main class="flex-1 overflow-y-auto">
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
+                  Employee Journey Timeline
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400" href="../../index.html">
+                        Home
+                        <i class="bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Employee Journey
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Alert Messages -->
+              <div x-show="alert.message" x-transition class="mb-4">
+                <div
+                  class="rounded-lg border px-4 py-3"
+                  :class="{
+                    'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400': alert.type === 'success',
+                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400': alert.type === 'error',
+                    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400': alert.type === 'info'
+                  }"
+                >
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                      <i
+                        class="mr-2"
+                        :class="{
+                          'bi-check-circle text-green-600 dark:text-green-400': alert.type === 'success',
+                          'bi-exclamation-circle text-red-600 dark:text-red-400': alert.type === 'error',
+                          'bi-info-circle text-blue-600 dark:text-blue-400': alert.type === 'info'
+                        }"
+                      ></i>
+                      <span x-text="alert.message" class="text-sm font-medium"></span>
+                    </div>
+                    <button @click="alert.message = ''" class="text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300">
+                      <i class="bi-x"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Search Section -->
+              <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Select Employee</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Search employee to view their complete journey timeline</p>
+                  </div>
+                  
+                  <div class="flex-1 max-w-2xl">
+                    <div class="relative">
+                      <input
+                        type="text"
+                        x-model="searchQuery"
+                        @input.debounce.500ms="searchEmployees()"
+                        placeholder="Search employees (ID, name, department)..."
+                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 pl-10 text-sm text-gray-800 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-600 dark:bg-gray-700 dark:text-white/90 dark:placeholder:text-gray-400"
+                      />
+                      <i class="bi-search absolute top-3 left-3 text-gray-400"></i>
+                    </div>
+                    
+                    <!-- Search Results Dropdown -->
+                    <div x-show="searchResults.length > 0 && searchQuery" class="absolute z-10 mt-1 w-full max-w-2xl rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                      <div class="max-h-60 overflow-y-auto">
+                        <template x-for="employee in searchResults" :key="employee.id">
+                          <div
+                            @click="selectEmployee(employee)"
+                            class="cursor-pointer border-b border-gray-100 px-4 py-3 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700"
+                          >
+                            <div class="flex items-center justify-between">
+                              <div class="flex items-center gap-3">
+                                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
+                                  <span class="text-xs font-bold text-gray-700 dark:text-gray-300" x-text="getInitials(employee.name)"></span>
+                                </div>
+                                <div>
+                                  <div class="font-medium text-gray-800 dark:text-white/90" x-text="employee.name"></div>
+                                  <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.department"></div>
+                                </div>
+                              </div>
+                              <div class="text-xs text-gray-500 dark:text-gray-400" x-text="employee.employee_id"></div>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Selected Employee Summary -->
+              <div x-show="selectedEmployee" class="mb-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Employee Summary</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Complete journey overview from onboarding to current status</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium"
+                      :class="{
+                        'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400': selectedEmployee.status === 'active',
+                        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400': selectedEmployee.status === 'probation',
+                        'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400': selectedEmployee.status === 'onboarding',
+                        'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400': selectedEmployee.status === 'terminated'
+                      }"
+                      x-text="selectedEmployee.status.charAt(0).toUpperCase() + selectedEmployee.status.slice(1)"
+                    ></span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400" x-text="'Tenure: ' + selectedEmployee.tenure"></span>
+                  </div>
+                </div>
+                
+                <!-- Employee Information Cards -->
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-4">
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
+                        <span class="text-lg font-bold text-blue-600 dark:text-blue-400" x-text="getInitials(selectedEmployee.name)"></span>
+                      </div>
+                      <div>
+                        <h4 class="font-semibold text-gray-800 dark:text-white/90" x-text="selectedEmployee.name"></h4>
+                        <p class="text-sm text-gray-500 dark:text-gray-400" x-text="selectedEmployee.position"></p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="space-y-2">
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Employee ID</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.employee_id"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Department</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.department"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Hire Date</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="formatDate(selectedEmployee.hire_date)"></span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="space-y-2">
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Manager</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.manager"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Location</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.location"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Employment Type</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.employment_type"></span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="space-y-2">
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Current Stage</span>
+                        <span class="text-sm font-medium text-blue-600 dark:text-blue-400" x-text="selectedEmployee.current_stage"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Next Review</span>
+                        <span class="text-sm font-medium text-gray-800 dark:text-white/90" x-text="formatDate(selectedEmployee.next_review)"></span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Compliance</span>
+                        <span class="text-sm font-medium text-green-600 dark:text-green-400" x-text="selectedEmployee.compliance"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Employee Journey Timeline -->
+              <div x-show="selectedEmployee" class="mb-6">
+                <div class="mb-4 flex items-center justify-between">
+                  <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">Employee Journey Timeline</h3>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Click on any stage to manage that part of the employee journey
+                  </p>
+                </div>
+                
+                <!-- Timeline -->
+                <div class="relative">
+                  <!-- Timeline Line -->
+                  <div class="absolute left-0 right-0 top-6 h-0.5 bg-gray-200 dark:bg-gray-700 lg:left-1/2 lg:right-1/2"></div>
+                  
+                  <!-- Timeline Items -->
+                  <div class="space-y-8 lg:space-y-0">
+                    <!-- Stage 1: Onboarding -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-2 lg:w-1/2 lg:pl-8">
+                        <div
+                          @click="navigateToStage('onboarding')"
+                          class="group cursor-pointer rounded-xl border border-blue-200 bg-blue-50 p-5 transition-all hover:scale-105 hover:border-blue-300 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-900/20 dark:hover:bg-blue-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-blue-100 p-2 dark:bg-blue-900/30">
+                                <i class="bi-door-open text-blue-600 dark:text-blue-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-blue-800 dark:text-blue-300">Onboarding</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                              <span class="h-2 w-2 rounded-full bg-blue-500"></span>
+                              Stage 1
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-blue-700/80 dark:text-blue-400/80">
+                            Initial setup, documentation, orientation, and training
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-blue-600 dark:text-blue-400">
+                              <i class="bi-calendar mr-1"></i>
+                              <span x-text="selectedEmployee.onboarding_date ? formatDate(selectedEmployee.onboarding_date) : 'Pending'"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.onboarding_status === 'completed',
+                                'text-yellow-600 dark:text-yellow-400': selectedEmployee.onboarding_status === 'in-progress',
+                                'text-gray-600 dark:text-gray-400': selectedEmployee.onboarding_status === 'pending'
+                              }"
+                            >
+                              <i class="bi"
+                                :class="{
+                                  'bi-check-circle': selectedEmployee.onboarding_status === 'completed',
+                                  'bi-clock': selectedEmployee.onboarding_status === 'in-progress',
+                                  'bi-circle': selectedEmployee.onboarding_status === 'pending'
+                                }"
+                              ></i>
+                              <span x-text="selectedEmployee.onboarding_status.charAt(0).toUpperCase() + selectedEmployee.onboarding_status.slice(1)"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3 flex items-center justify-between">
+                            <span class="text-xs text-blue-600 dark:text-blue-400">
+                              <i class="bi-files mr-1"></i>
+                              <span x-text="selectedEmployee.onboarding_tasks + ' tasks'"></span>
+                            </span>
+                            <button @click="navigateToStage('onboarding')" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                              Manage <i class="bi-arrow-right"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-blue-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-1 lg:mt-0 lg:w-1/2 lg:pr-8 lg:text-right">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Typically 1-4 weeks</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 2: Employee Profile -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-1 lg:w-1/2 lg:pr-8">
+                        <div
+                          @click="navigateToStage('profile')"
+                          class="group cursor-pointer rounded-xl border border-green-200 bg-green-50 p-5 transition-all hover:scale-105 hover:border-green-300 hover:bg-green-100 dark:border-green-800 dark:bg-green-900/20 dark:hover:bg-green-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-green-100 p-2 dark:bg-green-900/30">
+                                <i class="bi-person-circle text-green-600 dark:text-green-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-green-800 dark:text-green-300">Employee Profile</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                              <span class="h-2 w-2 rounded-full bg-green-500"></span>
+                              Stage 2
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-green-700/80 dark:text-green-400/80">
+                            Personal information, contact details, emergency contacts, and qualifications
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-green-600 dark:text-green-400">
+                              <i class="bi-calendar-check mr-1"></i>
+                              Last updated: <span x-text="formatDate(selectedEmployee.profile_updated)"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.profile_completion >= 90,
+                                'text-yellow-600 dark:text-yellow-400': selectedEmployee.profile_completion >= 50,
+                                'text-red-600 dark:text-red-400': selectedEmployee.profile_completion < 50
+                              }"
+                            >
+                              <i class="bi-percent"></i>
+                              <span x-text="selectedEmployee.profile_completion + '%'"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3">
+                            <div class="mb-1 flex justify-between text-xs">
+                              <span class="text-green-600 dark:text-green-400">Profile Completion</span>
+                              <span x-text="selectedEmployee.profile_completion + '%'"></span>
+                            </div>
+                            <div class="h-1.5 w-full rounded-full bg-green-200 dark:bg-green-900/30">
+                              <div class="h-full rounded-full bg-green-500 transition-all duration-500"
+                                :style="'width: ' + selectedEmployee.profile_completion + '%'"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-green-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-2 lg:mt-0 lg:w-1/2 lg:pl-8">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Ongoing maintenance</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 3: Employee Documents -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-2 lg:w-1/2 lg:pl-8">
+                        <div
+                          @click="navigateToStage('documents')"
+                          class="group cursor-pointer rounded-xl border border-purple-200 bg-purple-50 p-5 transition-all hover:scale-105 hover:border-purple-300 hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-900/20 dark:hover:bg-purple-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-purple-100 p-2 dark:bg-purple-900/30">
+                                <i class="bi-folder text-purple-600 dark:text-purple-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-purple-800 dark:text-purple-300">Employee Documents</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                              <span class="h-2 w-2 rounded-full bg-purple-500"></span>
+                              Stage 3
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-purple-700/80 dark:text-purple-400/80">
+                            Contracts, certifications, performance reviews, and compliance documents
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-purple-600 dark:text-purple-400">
+                              <i class="bi-file-text mr-1"></i>
+                              <span x-text="selectedEmployee.document_count + ' documents'"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.documents_up_to_date,
+                                'text-red-600 dark:text-red-400': !selectedEmployee.documents_up_to_date
+                              }"
+                            >
+                              <i class="bi"
+                                :class="selectedEmployee.documents_up_to_date ? 'bi-check-circle' : 'bi-exclamation-circle'"
+                              ></i>
+                              <span x-text="selectedEmployee.documents_up_to_date ? 'Up to date' : 'Review needed'"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                            <div class="rounded bg-purple-100 px-2 py-1 text-center dark:bg-purple-900/30">
+                              <span class="font-medium text-purple-800 dark:text-purple-300" x-text="selectedEmployee.contracts"></span>
+                              <div class="text-purple-600 dark:text-purple-400">Contracts</div>
+                            </div>
+                            <div class="rounded bg-purple-100 px-2 py-1 text-center dark:bg-purple-900/30">
+                              <span class="font-medium text-purple-800 dark:text-purple-300" x-text="selectedEmployee.certifications"></span>
+                              <div class="text-purple-600 dark:text-purple-400">Certifications</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-purple-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-1 lg:mt-0 lg:w-1/2 lg:pr-8 lg:text-right">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Regular updates required</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 4: Payroll Management -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-1 lg:w-1/2 lg:pr-8">
+                        <div
+                          @click="navigateToStage('payroll')"
+                          class="group cursor-pointer rounded-xl border border-amber-200 bg-amber-50 p-5 transition-all hover:scale-105 hover:border-amber-300 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/20 dark:hover:bg-amber-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-amber-100 p-2 dark:bg-amber-900/30">
+                                <i class="bi-cash-coin text-amber-600 dark:text-amber-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-amber-800 dark:text-amber-300">Payroll Management</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                              <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                              Stage 4
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-amber-700/80 dark:text-amber-400/80">
+                            Salary processing, benefits administration, tax deductions, and bonuses
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-amber-600 dark:text-amber-400">
+                              <i class="bi-calendar-month mr-1"></i>
+                              Next payroll: <span x-text="formatDate(selectedEmployee.next_payroll)"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium text-green-600 dark:text-green-400">
+                              <i class="bi-check-circle"></i>
+                              Current
+                            </span>
+                          </div>
+                          <div class="mt-3 space-y-2 text-xs">
+                            <div class="flex justify-between">
+                              <span class="text-amber-600 dark:text-amber-400">Salary</span>
+                              <span class="font-medium text-amber-800 dark:text-amber-300" x-text="'R ' + selectedEmployee.salary.toLocaleString()"></span>
+                            </div>
+                            <div class="flex justify-between">
+                              <span class="text-amber-600 dark:text-amber-400">Last Payment</span>
+                              <span class="font-medium text-amber-800 dark:text-amber-300" x-text="formatDate(selectedEmployee.last_payment)"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-amber-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-2 lg:mt-0 lg:w-1/2 lg:pl-8">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Monthly processing</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 5: Conduct Management -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-2 lg:w-1/2 lg:pl-8">
+                        <div
+                          @click="navigateToStage('conduct')"
+                          class="group cursor-pointer rounded-xl border border-red-200 bg-red-50 p-5 transition-all hover:scale-105 hover:border-red-300 hover:bg-red-100 dark:border-red-800 dark:bg-red-900/20 dark:hover:bg-red-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-red-100 p-2 dark:bg-red-900/30">
+                                <i class="bi-shield-check text-red-600 dark:text-red-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-red-800 dark:text-red-300">Conduct Management</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                              <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                              Stage 5
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-red-700/80 dark:text-red-400/80">
+                            Performance reviews, disciplinary actions, warnings, and improvement plans
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-red-600 dark:text-red-400">
+                              <i class="bi-clipboard-data mr-1"></i>
+                              <span x-text="selectedEmployee.conduct_incidents + ' incidents'"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.conduct_status === 'good',
+                                'text-yellow-600 dark:text-yellow-400': selectedEmployee.conduct_status === 'warning',
+                                'text-red-600 dark:text-red-400': selectedEmployee.conduct_status === 'final'
+                              }"
+                            >
+                              <i class="bi"
+                                :class="{
+                                  'bi-check-circle': selectedEmployee.conduct_status === 'good',
+                                  'bi-exclamation-triangle': selectedEmployee.conduct_status === 'warning',
+                                  'bi-x-circle': selectedEmployee.conduct_status === 'final'
+                                }"
+                              ></i>
+                              <span x-text="selectedEmployee.conduct_status.charAt(0).toUpperCase() + selectedEmployee.conduct_status.slice(1)"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                            <div class="rounded bg-red-100 px-2 py-1 text-center dark:bg-red-900/30">
+                              <span class="font-medium text-red-800 dark:text-red-300" x-text="selectedEmployee.active_warnings"></span>
+                              <div class="text-red-600 dark:text-red-400">Warnings</div>
+                            </div>
+                            <div class="rounded bg-red-100 px-2 py-1 text-center dark:bg-red-900/30">
+                              <span class="font-medium text-red-800 dark:text-red-300" x-text="selectedEmployee.performance_reviews"></span>
+                              <div class="text-red-600 dark:text-red-400">Reviews</div>
+                            </div>
+                            <div class="rounded bg-red-100 px-2 py-1 text-center dark:bg-red-900/30">
+                              <span class="font-medium text-red-800 dark:text-red-300" x-text="selectedEmployee.last_review"></span>
+                              <div class="text-red-600 dark:text-red-400">Months ago</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-red-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-1 lg:mt-0 lg:w-1/2 lg:pr-8 lg:text-right">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Quarterly reviews</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 6: Leave Management -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-1 lg:w-1/2 lg:pr-8">
+                        <div
+                          @click="navigateToStage('leave')"
+                          class="group cursor-pointer rounded-xl border border-teal-200 bg-teal-50 p-5 transition-all hover:scale-105 hover:border-teal-300 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-900/20 dark:hover:bg-teal-900/30"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-teal-100 p-2 dark:bg-teal-900/30">
+                                <i class="bi-calendar-event text-teal-600 dark:text-teal-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-teal-800 dark:text-teal-300">Leave Management</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800 dark:bg-teal-900/30 dark:text-teal-400">
+                              <span class="h-2 w-2 rounded-full bg-teal-500"></span>
+                              Stage 6
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-teal-700/80 dark:text-teal-400/80">
+                            Vacation requests, sick leave, maternity/paternity leave, and leave balances
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-teal-600 dark:text-teal-400">
+                              <i class="bi-calendar-week mr-1"></i>
+                              Current balance: <span x-text="selectedEmployee.leave_balance + ' days'"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.leave_balance > 10,
+                                'text-yellow-600 dark:text-yellow-400': selectedEmployee.leave_balance > 0,
+                                'text-red-600 dark:text-red-400': selectedEmployee.leave_balance <= 0
+                              }"
+                            >
+                              <i class="bi"
+                                :class="{
+                                  'bi-check-circle': selectedEmployee.leave_balance > 10,
+                                  'bi-clock': selectedEmployee.leave_balance > 0,
+                                  'bi-exclamation-circle': selectedEmployee.leave_balance <= 0
+                                }"
+                              ></i>
+                              <span x-text="selectedEmployee.leave_balance > 0 ? 'Available' : 'Exhausted'"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                            <div class="rounded bg-teal-100 px-2 py-1 text-center dark:bg-teal-900/30">
+                              <span class="font-medium text-teal-800 dark:text-teal-300" x-text="selectedEmployee.leave_taken"></span>
+                              <div class="text-teal-600 dark:text-teal-400">Taken</div>
+                            </div>
+                            <div class="rounded bg-teal-100 px-2 py-1 text-center dark:bg-teal-900/30">
+                              <span class="font-medium text-teal-800 dark:text-teal-300" x-text="selectedEmployee.leave_balance"></span>
+                              <div class="text-teal-600 dark:text-teal-400">Balance</div>
+                            </div>
+                            <div class="rounded bg-teal-100 px-2 py-1 text-center dark:bg-teal-900/30">
+                              <span class="font-medium text-teal-800 dark:text-teal-300" x-text="selectedEmployee.leave_pending"></span>
+                              <div class="text-teal-600 dark:text-teal-400">Pending</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-teal-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-2 lg:mt-0 lg:w-1/2 lg:pl-8">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Annual allocation</span>
+                      </div>
+                    </div>
+
+                    <!-- Stage 7: Termination -->
+                    <div class="relative flex flex-col items-center lg:flex-row">
+                      <div class="lg:order-2 lg:w-1/2 lg:pl-8">
+                        <div
+                          @click="navigateToStage('termination')"
+                          class="group cursor-pointer rounded-xl border border-gray-200 bg-gray-50 p-5 transition-all hover:scale-105 hover:border-gray-300 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+                        >
+                          <div class="mb-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                              <div class="rounded-full bg-gray-100 p-2 dark:bg-gray-700">
+                                <i class="bi-door-closed text-gray-600 dark:text-gray-400"></i>
+                              </div>
+                              <h4 class="font-semibold text-gray-800 dark:text-white/90">Termination</h4>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                              <span class="h-2 w-2 rounded-full bg-gray-500"></span>
+                              Stage 7
+                            </span>
+                          </div>
+                          <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">
+                            Exit interviews, asset return, final settlement, and documentation
+                          </p>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-gray-600 dark:text-gray-400">
+                              <i class="bi-calendar-x mr-1"></i>
+                              Status: <span x-text="selectedEmployee.status === 'terminated' ? 'Terminated' : 'Active'"></span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-medium"
+                              :class="{
+                                'text-green-600 dark:text-green-400': selectedEmployee.status !== 'terminated',
+                                'text-red-600 dark:text-red-400': selectedEmployee.status === 'terminated'
+                              }"
+                            >
+                              <i class="bi"
+                                :class="selectedEmployee.status === 'terminated' ? 'bi-x-circle' : 'bi-check-circle'"
+                              ></i>
+                              <span x-text="selectedEmployee.status === 'terminated' ? 'Terminated' : 'Active'"></span>
+                            </span>
+                          </div>
+                          <div class="mt-3 space-y-2 text-xs" x-show="selectedEmployee.status === 'terminated'">
+                            <div class="flex justify-between">
+                              <span class="text-gray-600 dark:text-gray-400">Termination Date</span>
+                              <span class="font-medium text-gray-800 dark:text-white/90" x-text="formatDate(selectedEmployee.termination_date)"></span>
+                            </div>
+                            <div class="flex justify-between">
+                              <span class="text-gray-600 dark:text-gray-400">Exit Status</span>
+                              <span class="font-medium text-gray-800 dark:text-white/90" x-text="selectedEmployee.exit_status"></span>
+                            </div>
+                          </div>
+                          <div class="mt-3" x-show="selectedEmployee.status !== 'terminated'">
+                            <button @click="initiateTermination()" class="w-full rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-700 dark:bg-gray-700 dark:text-red-400 dark:hover:bg-red-900/20">
+                              Initiate Termination Process
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="absolute left-0 top-6 -ml-2 h-4 w-4 rounded-full border-4 border-white bg-gray-500 dark:border-gray-800 lg:left-1/2 lg:-ml-2"></div>
+                      <div class="mt-4 lg:order-1 lg:mt-0 lg:w-1/2 lg:pr-8 lg:text-right">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">End of employment</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Journey Progress Summary -->
+              <div x-show="selectedEmployee" class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">Journey Progress Summary</h3>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Overall Completion</p>
+                        <p class="mt-1 text-2xl font-bold text-blue-600 dark:text-blue-400">
+                          <span x-text="calculateOverallCompletion()"></span>%
+                        </p>
+                      </div>
+                      <div class="h-12 w-12">
+                        <svg class="h-full w-full" viewBox="0 0 36 36">
+                          <path class="stroke-gray-200 dark:stroke-gray-700" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3"/>
+                          <path class="stroke-blue-600 dark:stroke-blue-400" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3" :stroke-dasharray="`${calculateOverallCompletion()}, 100`"/>
+                          <text x="18" y="20.35" class="text-[0.4em] fill-gray-800 dark:fill-white/90" text-anchor="middle">
+                            <tspan x="18" dy="0.2em" x-text="calculateOverallCompletion() + '%'"></tspan>
+                          </text>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Completed Stages</p>
+                        <p class="mt-1 text-2xl font-bold text-green-600 dark:text-green-400">
+                          <span x-text="getCompletedStages()"></span>/7
+                        </p>
+                      </div>
+                      <div class="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
+                        <i class="bi-check-circle text-xl text-green-600 dark:text-green-400"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      <span x-text="getPendingStages()"></span> stages pending
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Current Stage</p>
+                        <p class="mt-1 text-xl font-bold text-purple-600 dark:text-purple-400" x-text="selectedEmployee.current_stage"></p>
+                      </div>
+                      <div class="rounded-full bg-purple-100 p-3 dark:bg-purple-900/30">
+                        <i class="bi-arrow-right-circle text-xl text-purple-600 dark:text-purple-400"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      Next: <span x-text="getNextStage()"></span>
+                    </div>
+                  </div>
+                  
+                  <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Days in Journey</p>
+                        <p class="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400" x-text="getDaysInJourney()"></p>
+                      </div>
+                      <div class="rounded-full bg-amber-100 p-3 dark:bg-amber-900/30">
+                        <i class="bi-calendar-date text-xl text-amber-600 dark:text-amber-400"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      Started <span x-text="formatDate(selectedEmployee.hire_date)"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Navigation -->
+              <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20">
+                <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-blue-800 dark:text-blue-300">
+                  <i class="bi-compass"></i> Quick Navigation
+                </h3>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+                  <button @click="navigateToStage('onboarding')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-blue-50 dark:bg-gray-800 dark:hover:bg-blue-900/20">
+                    <div class="mb-2 rounded-full bg-blue-100 p-2 dark:bg-blue-900/30">
+                      <i class="bi-door-open text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-blue-800 dark:text-blue-300">Onboarding</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('profile')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-green-50 dark:bg-gray-800 dark:hover:bg-green-900/20">
+                    <div class="mb-2 rounded-full bg-green-100 p-2 dark:bg-green-900/30">
+                      <i class="bi-person-circle text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-green-800 dark:text-green-300">Profile</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('documents')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-purple-50 dark:bg-gray-800 dark:hover:bg-purple-900/20">
+                    <div class="mb-2 rounded-full bg-purple-100 p-2 dark:bg-purple-900/30">
+                      <i class="bi-folder text-purple-600 dark:text-purple-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-purple-800 dark:text-purple-300">Documents</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('payroll')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-amber-50 dark:bg-gray-800 dark:hover:bg-amber-900/20">
+                    <div class="mb-2 rounded-full bg-amber-100 p-2 dark:bg-amber-900/30">
+                      <i class="bi-cash-coin text-amber-600 dark:text-amber-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-amber-800 dark:text-amber-300">Payroll</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('conduct')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-red-50 dark:bg-gray-800 dark:hover:bg-red-900/20">
+                    <div class="mb-2 rounded-full bg-red-100 p-2 dark:bg-red-900/30">
+                      <i class="bi-shield-check text-red-600 dark:text-red-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-red-800 dark:text-red-300">Conduct</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('leave')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-teal-50 dark:bg-gray-800 dark:hover:bg-teal-900/20">
+                    <div class="mb-2 rounded-full bg-teal-100 p-2 dark:bg-teal-900/30">
+                      <i class="bi-calendar-event text-teal-600 dark:text-teal-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-teal-800 dark:text-teal-300">Leave</span>
+                  </button>
+                  
+                  <button @click="navigateToStage('termination')" class="flex flex-col items-center justify-center rounded-lg bg-white p-4 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700">
+                    <div class="mb-2 rounded-full bg-gray-100 p-2 dark:bg-gray-700">
+                      <i class="bi-door-closed text-gray-600 dark:text-gray-400"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-800 dark:text-white/90">Termination</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== Main Content End ===== -->
+      </div>
+      <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+
+    <!-- JavaScript Application -->
+    <script>
+      // Auth guard loaded via auth-guard.js
+
+      // Employee Journey Alpine.js Component
+      function journeyApp() {
+        return {
+          loading: false,
+          selectedEmployee: null,
+          searchQuery: "",
+          searchResults: [],
+          alert: {
+            message: "",
+            type: "info",
+          },
+          sampleEmployees: [
+            {
+              id: "EMP001",
+              employee_id: "EMP001",
+              name: "John Smith",
+              department: "Engineering",
+              position: "Senior Developer",
+              manager: "Sarah Johnson",
+              location: "Johannesburg HQ",
+              employment_type: "Full-time",
+              status: "active",
+              tenure: "1 year, 8 months",
+              hire_date: "2023-04-15",
+              onboarding_date: "2023-04-15",
+              next_review: "2024-12-15",
+              current_stage: "Leave Management",
+              compliance: "98%",
+              
+              // Onboarding
+              onboarding_status: "completed",
+              onboarding_tasks: 15,
+              
+              // Profile
+              profile_updated: "2024-10-20",
+              profile_completion: 95,
+              
+              // Documents
+              document_count: 24,
+              documents_up_to_date: true,
+              contracts: 3,
+              certifications: 5,
+              
+              // Payroll
+              next_payroll: "2024-11-30",
+              last_payment: "2024-10-31",
+              salary: 85000,
+              
+              // Conduct
+              conduct_incidents: 2,
+              conduct_status: "good",
+              active_warnings: 0,
+              performance_reviews: 4,
+              last_review: 3,
+              
+              // Leave
+              leave_taken: 12,
+              leave_balance: 18,
+              leave_pending: 2,
+              
+              // Termination
+              termination_date: null,
+              exit_status: "N/A"
+            },
+            {
+              id: "EMP002",
+              employee_id: "EMP002",
+              name: "Sarah Johnson",
+              department: "Marketing",
+              position: "Marketing Manager",
+              manager: "CEO Office",
+              location: "Cape Town",
+              employment_type: "Full-time",
+              status: "active",
+              tenure: "2 years, 3 months",
+              hire_date: "2022-08-22",
+              onboarding_date: "2022-08-22",
+              next_review: "2024-11-30",
+              current_stage: "Conduct Management",
+              compliance: "100%",
+              
+              onboarding_status: "completed",
+              onboarding_tasks: 18,
+              
+              profile_updated: "2024-11-01",
+              profile_completion: 100,
+              
+              document_count: 32,
+              documents_up_to_date: true,
+              contracts: 4,
+              certifications: 8,
+              
+              next_payroll: "2024-11-30",
+              last_payment: "2024-10-31",
+              salary: 120000,
+              
+              conduct_incidents: 0,
+              conduct_status: "good",
+              active_warnings: 0,
+              performance_reviews: 8,
+              last_review: 1,
+              
+              leave_taken: 20,
+              leave_balance: 10,
+              leave_pending: 0,
+              
+              termination_date: null,
+              exit_status: "N/A"
+            },
+            {
+              id: "EMP003",
+              employee_id: "EMP003",
+              name: "Michael Brown",
+              department: "Sales",
+              position: "Sales Executive",
+              manager: "David Wilson",
+              location: "Durban",
+              employment_type: "Contract",
+              status: "probation",
+              tenure: "2 months",
+              hire_date: "2024-09-10",
+              onboarding_date: "2024-09-10",
+              next_review: "2025-01-10",
+              current_stage: "Onboarding",
+              compliance: "75%",
+              
+              onboarding_status: "in-progress",
+              onboarding_tasks: 8,
+              
+              profile_updated: "2024-10-15",
+              profile_completion: 85,
+              
+              document_count: 12,
+              documents_up_to_date: false,
+              contracts: 1,
+              certifications: 2,
+              
+              next_payroll: "2024-11-30",
+              last_payment: "2024-10-31",
+              salary: 65000,
+              
+              conduct_incidents: 0,
+              conduct_status: "good",
+              active_warnings: 0,
+              performance_reviews: 0,
+              last_review: 0,
+              
+              leave_taken: 0,
+              leave_balance: 15,
+              leave_pending: 0,
+              
+              termination_date: null,
+              exit_status: "N/A"
+            },
+          ],
+
+          init() {
+            console.log("Employee journey app initialized");
+          },
+
+          async searchEmployees() {
+            if (!this.searchQuery.trim()) {
+              this.searchResults = [];
+              return;
+            }
+            
+            const query = this.searchQuery.toLowerCase();
+            this.searchResults = this.sampleEmployees.filter(employee =>
+              employee.name.toLowerCase().includes(query) ||
+              employee.employee_id.toLowerCase().includes(query) ||
+              employee.department.toLowerCase().includes(query)
+            ).slice(0, 5);
+          },
+
+          selectEmployee(employee) {
+            this.selectedEmployee = employee;
+            this.searchQuery = "";
+            this.searchResults = [];
+          },
+
+          navigateToStage(stage) {
+            const base = '../';
+            const empId = this.selectedEmployee ? (this.selectedEmployee.employee_id || this.selectedEmployee.id || '') : '';
+            const q = empId ? '?id=' + encodeURIComponent(empId) : '';
+            
+            const stageRoutes = {
+              'onboarding': base + 'documents/documents.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : ''),
+              'profile': base + 'employee-profile/employee-profile.html' + q,
+              'documents': base + 'documents/documents.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : ''),
+              'payroll': base + 'payroll/payroll.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : ''),
+              'conduct': base + 'conduct/conduct.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : ''),
+              'leave': base + 'leave/leave.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : ''),
+              'termination': base + 'Termination/Termination.html' + (empId ? '?employee_id=' + encodeURIComponent(empId) : '')
+            };
+            
+            const url = stageRoutes[stage];
+            if (url) {
+              if (!this.selectedEmployee && (stage === 'profile' || stage === 'onboarding' || stage === 'documents' || stage === 'payroll' || stage === 'conduct' || stage === 'leave' || stage === 'termination')) {
+                this.showAlert('Select an employee first to open their journey, or opening general page.', 'info');
+              }
+              window.location.href = url;
+            }
+          },
+
+          initiateTermination() {
+            if (!this.selectedEmployee || this.selectedEmployee.status === 'terminated') return;
+            
+            if (confirm(`Are you sure you want to initiate termination process for ${this.selectedEmployee.name}?`)) {
+              this.showAlert(`Termination process initiated for ${this.selectedEmployee.name}. HR will be notified.`, "info");
+            }
+          },
+
+          calculateOverallCompletion() {
+            if (!this.selectedEmployee) return 0;
+            
+            const weights = {
+              onboarding: this.selectedEmployee.onboarding_status === 'completed' ? 15 : 
+                         this.selectedEmployee.onboarding_status === 'in-progress' ? 10 : 5,
+              profile: Math.min(this.selectedEmployee.profile_completion / 100 * 15, 15),
+              documents: this.selectedEmployee.documents_up_to_date ? 15 : 10,
+              payroll: 15, // Assuming payroll is always active
+              conduct: this.selectedEmployee.conduct_status === 'good' ? 15 : 
+                      this.selectedEmployee.conduct_status === 'warning' ? 10 : 5,
+              leave: Math.min(this.selectedEmployee.leave_balance / 30 * 15, 15),
+              termination: this.selectedEmployee.status === 'terminated' ? 10 : 5
+            };
+            
+            return Math.round(Object.values(weights).reduce((a, b) => a + b, 0));
+          },
+
+          getCompletedStages() {
+            if (!this.selectedEmployee) return 0;
+            
+            let completed = 0;
+            if (this.selectedEmployee.onboarding_status === 'completed') completed++;
+            if (this.selectedEmployee.profile_completion >= 80) completed++;
+            if (this.selectedEmployee.documents_up_to_date) completed++;
+            if (this.selectedEmployee.salary > 0) completed++; // Payroll stage
+            if (this.selectedEmployee.performance_reviews > 0) completed++;
+            if (this.selectedEmployee.leave_taken >= 0) completed++;
+            
+            return completed;
+          },
+
+          getPendingStages() {
+            if (!this.selectedEmployee) return 7;
+            return 7 - this.getCompletedStages();
+          },
+
+          getNextStage() {
+            if (!this.selectedEmployee) return "Select employee";
+            
+            const stages = ['Onboarding', 'Employee Profile', 'Documents', 'Payroll', 'Conduct', 'Leave', 'Termination'];
+            const currentIndex = stages.indexOf(this.selectedEmployee.current_stage);
+            
+            if (currentIndex < stages.length - 1) {
+              return stages[currentIndex + 1];
+            }
+            return "Journey complete";
+          },
+
+          getDaysInJourney() {
+            if (!this.selectedEmployee) return 0;
+            
+            const hireDate = new Date(this.selectedEmployee.hire_date);
+            const today = new Date();
+            const diffTime = Math.abs(today - hireDate);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          },
+
+          formatDate(dateString) {
+            if (!dateString) return "Not set";
+            const date = new Date(dateString);
+            return date.toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+          },
+
+          getInitials(name) {
+            return name
+              .split(" ")
+              .map(part => part[0])
+              .join("")
+              .toUpperCase();
+          },
+
+          showAlert(message, type = "info") {
+            this.alert = { message, type };
+            setTimeout(() => {
+              this.alert.message = "";
+            }, 5000);
+          },
+        };
+      }
+    </script>
+    <script src="../../bundle.js"></script>
+    <script src="../notifications.js"></script>
+  </body>
+</html>

@@ -1,0 +1,419 @@
+-- ============================================
+-- COMPANY SETTINGS SCHEMA
+-- ============================================
+
+-- Main company settings table
+CREATE TABLE IF NOT EXISTS company_settings (
+    company_id INT AUTO_INCREMENT PRIMARY KEY,
+    
+    -- ===== COMPANY PROFILE =====
+    company_name VARCHAR(255) NOT NULL,
+    trading_name VARCHAR(255),
+    industry VARCHAR(100),
+    company_size VARCHAR(50),
+    company_description TEXT,
+    website VARCHAR(255),
+    email VARCHAR(150) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    fax VARCHAR(20),
+    logo_url VARCHAR(500),
+    status ENUM('active','inactive','pending','suspended') DEFAULT 'active',
+    compliance_status ENUM('compliant','non_compliant','warning','pending') DEFAULT 'pending',
+    
+    -- ===== ADDRESS INFORMATION =====
+    physical_street TEXT,
+    physical_suburb VARCHAR(100),
+    physical_city VARCHAR(100),
+    physical_province ENUM('GP','WC','KZN','EC','FS','MP','NW','LP','NC') DEFAULT 'GP',
+    physical_postal_code VARCHAR(10),
+    
+    postal_street TEXT,
+    postal_suburb VARCHAR(100),
+    postal_city VARCHAR(100),
+    postal_province ENUM('GP','WC','KZN','EC','FS','MP','NW','LP','NC') DEFAULT 'GP',
+    postal_postal_code VARCHAR(10),
+    same_as_physical BOOLEAN DEFAULT TRUE,
+    
+    -- ===== SARS REGISTRATION =====
+    sars_income_tax_number VARCHAR(50),
+    sars_paye_reference VARCHAR(50),
+    sars_vat_number VARCHAR(50),
+    sars_uif_reference VARCHAR(50),
+    sars_sdl_reference VARCHAR(50),
+    sars_eti_reference VARCHAR(50),
+    sars_branch_code VARCHAR(20),
+    
+    -- ===== TAX SETTINGS =====
+    tax_year YEAR DEFAULT YEAR(CURRENT_DATE),
+    tax_table_type ENUM('annual','monthly','weekly','daily') DEFAULT 'annual',
+    uif_employee_rate DECIMAL(5,2) DEFAULT 1.00,
+    uif_employer_rate DECIMAL(5,2) DEFAULT 1.00,
+    sdl_rate DECIMAL(5,2) DEFAULT 1.00,
+    sdl_min_amount DECIMAL(10,2) DEFAULT 500.00,
+    primary_rebate DECIMAL(10,2),
+    secondary_rebate DECIMAL(10,2),
+    tertiary_rebate DECIMAL(10,2),
+    
+    -- Tax certificate settings
+    generate_irp5 BOOLEAN DEFAULT TRUE,
+    auto_submit_sars BOOLEAN DEFAULT FALSE,
+    
+    -- ===== BANKING DETAILS =====
+    bank_name ENUM('absa','fnb','standard','nedbank','capitec','bidvest','investec','other') DEFAULT 'absa',
+    other_bank_name VARCHAR(100),
+    account_holder_name VARCHAR(255) NOT NULL,
+    account_type ENUM('cheque','savings','transmission','business') DEFAULT 'cheque',
+    account_number VARCHAR(50) NOT NULL,
+    branch_code VARCHAR(20) NOT NULL,
+    swift_code VARCHAR(20),
+    iban VARCHAR(50),
+    
+    -- Payment gateway settings
+    payment_gateway ENUM('paygate','paysharp','peach','yoco','ozow','sureswipe') DEFAULT 'paygate',
+    merchant_id VARCHAR(100),
+    api_key VARCHAR(255),
+    secret_key VARCHAR(255),
+    
+    -- Payment settings
+    auto_process_payments BOOLEAN DEFAULT FALSE,
+    send_notifications BOOLEAN DEFAULT TRUE,
+    batch_size_limit INT DEFAULT 100,
+    cutoff_time TIME DEFAULT '16:00:00',
+    
+    -- Bank verification
+    bank_account_verified BOOLEAN DEFAULT FALSE,
+    verification_method ENUM('instant','micro_deposit','manual') DEFAULT 'instant',
+    verified_date DATE,
+    bank_statement_url VARCHAR(500),
+    
+    -- ===== COMPANY REGISTRATION =====
+    company_number VARCHAR(50) NOT NULL,
+    company_type ENUM('pty_ltd','public','close_corp','sole_proprietor','partnership','trust','non_profit') DEFAULT 'pty_ltd',
+    registration_date DATE NOT NULL,
+    financial_year_end DATE,
+    
+    -- ===== B-BBEE CERTIFICATE =====
+    bee_level ENUM('1','2','3','4','5','6','7','8','non-compliant','exempt') DEFAULT 'non-compliant',
+    bee_certificate_number VARCHAR(50),
+    bee_issued_date DATE,
+    bee_expiry_date DATE,
+    bee_certificate_url VARCHAR(500),
+    annual_turnover DECIMAL(15,2),
+    sector ENUM('generic','qse','eme','startup') DEFAULT 'generic',
+    
+    -- ===== OTHER REGISTRATIONS =====
+    coida_registered BOOLEAN DEFAULT FALSE,
+    coida_number VARCHAR(50),
+    coida_rate DECIMAL(5,2),
+    
+    seta_registered BOOLEAN DEFAULT FALSE,
+    seta_name ENUM('bank','ceta','fasset','mict','services','wrseta','other') DEFAULT 'other',
+    seta_number VARCHAR(50),
+    other_seta_name VARCHAR(100),
+    
+    nhif_registered BOOLEAN DEFAULT FALSE,
+    nhif_number VARCHAR(50),
+    nhif_rate DECIMAL(5,2),
+    
+    -- ===== EMPLOYEE BENEFITS =====
+    medical_aid_rate DECIMAL(5,2) DEFAULT 50.00,
+    pension_rate DECIMAL(5,2) DEFAULT 15.00,
+    annual_bonus_rate DECIMAL(5,2) DEFAULT 13.00,
+    leave_days_per_year INT DEFAULT 21,
+    
+    -- ===== PAYROLL SETTINGS =====
+    payroll_frequency ENUM('weekly','biweekly','semimonthly','monthly','4weekly') DEFAULT 'monthly',
+    payment_day VARCHAR(20) DEFAULT 'last',
+    cutoff_day INT DEFAULT 25,
+    next_payroll_date DATE,
+    
+    auto_run_payroll BOOLEAN DEFAULT FALSE,
+    auto_approve_payroll BOOLEAN DEFAULT FALSE,
+    auto_send_payslips BOOLEAN DEFAULT TRUE,
+    require_approval BOOLEAN DEFAULT TRUE,
+    
+    overtime_normal_rate DECIMAL(5,2) DEFAULT 150.00,
+    overtime_weekend_rate DECIMAL(5,2) DEFAULT 200.00,
+    overtime_holiday_rate DECIMAL(5,2) DEFAULT 250.00,
+    
+    minimum_wage_category ENUM('general','domestic','farm','hospitality','retail','security','wholesale') DEFAULT 'general',
+    minimum_wage_amount DECIMAL(10,2) DEFAULT 4500.00,
+    
+    -- ===== AUDIT FIELDS =====
+    created_by INT,
+    updated_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version INT DEFAULT 1,
+    
+    -- ===== FOREIGN KEYS =====
+    FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    FOREIGN KEY (updated_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    
+    -- ===== INDEXES =====
+    INDEX idx_company_name (company_name),
+    INDEX idx_company_number (company_number),
+    INDEX idx_status (status),
+    INDEX idx_compliance_status (compliance_status),
+    INDEX idx_bee_level (bee_level),
+    INDEX idx_payroll_frequency (payroll_frequency),
+    INDEX idx_created_at (created_at),
+    
+    -- ===== CONSTRAINTS =====
+    CONSTRAINT chk_company_email CHECK (email LIKE '%_@__%.__%'),
+    CONSTRAINT chk_phone CHECK (phone REGEXP '^[0-9\\+\\-\\(\\)\\s]+$'),
+    CONSTRAINT chk_account_number CHECK (LENGTH(account_number) >= 5),
+    CONSTRAINT chk_tax_year CHECK (tax_year >= 2000 AND tax_year <= 2100),
+    CONSTRAINT chk_uif_rate CHECK (uif_employee_rate BETWEEN 0 AND 100 AND uif_employer_rate BETWEEN 0 AND 100),
+    CONSTRAINT chk_sdl_rate CHECK (sdl_rate BETWEEN 0 AND 100),
+    CONSTRAINT chk_overtime_rate CHECK (overtime_normal_rate >= 100 AND overtime_weekend_rate >= 100 AND overtime_holiday_rate >= 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Company master settings with South African compliance';
+
+-- ============================================
+-- COMPANY DIRECTORS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS company_directors (
+    director_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    id_number VARCHAR(13),
+    position VARCHAR(100),
+    appointment_date DATE,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    INDEX idx_company_id (company_id),
+    INDEX idx_id_number (id_number),
+    
+    CONSTRAINT chk_id_number CHECK (LENGTH(id_number) = 13 OR id_number IS NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Company directors information';
+
+-- ============================================
+-- COMPANY DOCUMENTS TABLE
+-- ============================================
+CREATE TABLE IF NOT EXISTS company_documents (
+    document_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    document_type ENUM('cm1','cm22','cm27','bee_certificate','bank_statement','coida','seta','nhif','other') NOT NULL,
+    document_name VARCHAR(255) NOT NULL,
+    document_url VARCHAR(500) NOT NULL,
+    file_size BIGINT,
+    file_type VARCHAR(50),
+    uploaded_by INT,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at DATE,
+    is_verified BOOLEAN DEFAULT FALSE,
+    verified_by INT,
+    verified_at DATETIME,
+    notes TEXT,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    FOREIGN KEY (uploaded_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    FOREIGN KEY (verified_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    
+    INDEX idx_company_id (company_id),
+    INDEX idx_document_type (document_type),
+    INDEX idx_is_verified (is_verified),
+    INDEX idx_expires_at (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Company documents storage';
+
+-- ============================================
+-- OPTIONAL BENEFITS CONFIGURATION
+-- ============================================
+CREATE TABLE IF NOT EXISTS optional_benefits (
+    benefit_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    benefit_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    benefit_type ENUM('percentage','fixed','custom') DEFAULT 'percentage',
+    rate DECIMAL(5,2),
+    amount DECIMAL(10,2),
+    who_pays ENUM('employee','employer','shared') DEFAULT 'employee',
+    is_enabled BOOLEAN DEFAULT TRUE,
+    is_mandatory BOOLEAN DEFAULT FALSE,
+    applicable_to ENUM('all','permanent','contract','probation','management') DEFAULT 'all',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    
+    INDEX idx_company_id (company_id),
+    INDEX idx_is_enabled (is_enabled),
+    INDEX idx_applicable_to (applicable_to),
+    
+    CONSTRAINT chk_rate CHECK (rate IS NULL OR (rate >= 0 AND rate <= 100)),
+    CONSTRAINT chk_amount CHECK (amount IS NULL OR amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Optional employee benefits configuration';
+
+-- ============================================
+-- COMPANY COMPLIANCE AUDIT LOG
+-- ============================================
+CREATE TABLE IF NOT EXISTS compliance_audit_log (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    audit_type ENUM('sars','bbbee','coida','seta','payroll','general') DEFAULT 'general',
+    status ENUM('passed','failed','warning','pending') DEFAULT 'pending',
+    details JSON,
+    checked_by INT,
+    checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    next_check_date DATE,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    FOREIGN KEY (checked_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    
+    INDEX idx_company_id (company_id),
+    INDEX idx_audit_type (audit_type),
+    INDEX idx_status (status),
+    INDEX idx_checked_at (checked_at),
+    INDEX idx_next_check_date (next_check_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Company compliance audit history';
+
+-- ============================================
+-- PAYMENT GATEWAY LOG
+-- ============================================
+CREATE TABLE IF NOT EXISTS payment_gateway_log (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    gateway_name VARCHAR(50),
+    transaction_type ENUM('payroll','refund','verification','test') DEFAULT 'payroll',
+    status ENUM('success','failed','pending','processing') DEFAULT 'pending',
+    amount DECIMAL(12,2),
+    reference_number VARCHAR(100),
+    response_data JSON,
+    processed_by INT,
+    processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    FOREIGN KEY (processed_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    
+    INDEX idx_company_id (company_id),
+    INDEX idx_gateway_name (gateway_name),
+    INDEX idx_status (status),
+    INDEX idx_processed_at (processed_at),
+    INDEX idx_reference_number (reference_number)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Payment gateway transaction log';
+
+-- ============================================
+-- SETTINGS BACKUP HISTORY
+-- ============================================
+CREATE TABLE IF NOT EXISTS settings_backup_history (
+    backup_id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT NOT NULL,
+    backup_type ENUM('full','partial','automatic','manual') DEFAULT 'manual',
+    backup_data JSON,
+    file_url VARCHAR(500),
+    backup_size BIGINT,
+    created_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    restored_at DATETIME,
+    restored_by INT,
+    notes TEXT,
+    
+    FOREIGN KEY (company_id) REFERENCES company_settings(company_id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    FOREIGN KEY (restored_by) REFERENCES admin(admin_id) ON DELETE SET NULL,
+    
+    INDEX idx_company_id (company_id),
+    INDEX idx_backup_type (backup_type),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+COMMENT='Company settings backup history';
+
+-- ============================================
+-- DEFAULT COMPANY SETTINGS INSERT
+-- ============================================
+INSERT INTO company_settings (
+    company_name,
+    trading_name,
+    industry,
+    company_size,
+    company_description,
+    website,
+    email,
+    phone,
+    company_number,
+    company_type,
+    registration_date,
+    financial_year_end,
+    status,
+    compliance_status,
+    created_by,
+    updated_by,
+    created_at,
+    updated_at
+) VALUES (
+    'Beyond Vitiligo',
+    'Beyond Vitiligo',
+    'non_profit',
+    '1-10',
+    'Organization dedicated to supporting individuals with vitiligo',
+    'https://beyondvitiligo.org',
+    'info@beyondvitiligo.org',
+    '0662642512',
+    '2023/123456/07',
+    'non_profit',
+    '2023-01-01',
+    '2023-12-31',
+    'active',
+    'compliant',
+    1,
+    1,
+    NOW(),
+    NOW()
+);
+
+-- Insert default directors
+INSERT INTO company_directors (
+    company_id,
+    full_name,
+    id_number,
+    position,
+    appointment_date,
+    is_active
+) VALUES 
+(1, 'Alvin Matewa', '8801015000089', 'CEO', '2023-01-01', TRUE),
+(1, 'Gaone Matewa', '8901015000089', 'Director', '2023-01-01', TRUE);
+
+-- Insert default optional benefits
+INSERT INTO optional_benefits (
+    company_id,
+    benefit_name,
+    description,
+    benefit_type,
+    rate,
+    who_pays,
+    is_enabled,
+    is_mandatory,
+    applicable_to
+) VALUES 
+(1, 'Medical Aid', 'Company medical aid contribution', 'percentage', 50.00, 'employer', TRUE, FALSE, 'all'),
+(1, 'Pension Fund', 'Retirement fund contribution', 'percentage', 15.00, 'shared', TRUE, FALSE, 'permanent'),
+(1, 'Study Assistance', 'Educational support program', 'fixed', 5000.00, 'employer', FALSE, FALSE, 'permanent'),
+(1, 'Gym Membership', 'Fitness center subscription', 'fixed', 300.00, 'employer', FALSE, FALSE, 'all');
+
+-- Insert default compliance check
+INSERT INTO compliance_audit_log (
+    company_id,
+    audit_type,
+    status,
+    details,
+    checked_by,
+    checked_at,
+    next_check_date
+) VALUES (
+    1,
+    'general',
+    'passed',
+    '{"notes": "Initial setup completed", "requirements_met": ["registration", "tax", "banking"]}',
+    1,
+    NOW(),
+    DATE_ADD(CURRENT_DATE, INTERVAL 6 MONTH)
+);

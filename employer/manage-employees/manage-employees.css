@@ -1,0 +1,62 @@
+  /* Modal dimensions */
+    .modal-fixed-size {
+      max-width: 800px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    .modal-alert-size {
+      max-width: 500px !important;
+      max-height: 90vh !important;
+      width: 100%;
+    }
+
+    /* Make modal content scrollable */
+    .modal-content-scrollable {
+      max-height: calc(
+        90vh - 12rem
+      ); /* Account for header, footer, and padding */
+      overflow-y: auto;
+    }
+
+    /* Responsive Modal Styles */
+    @media (max-width: 768px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 1rem;
+        max-height: 85vh !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(85vh - 10rem);
+      }
+
+      .p-6 {
+        padding: 1rem !important;
+      }
+
+      .lg\:p-8 {
+        padding: 1.5rem !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .modal-fixed-size,
+      .modal-alert-size {
+        margin: 0.5rem;
+        max-height: 80vh !important;
+        border-radius: 1rem !important;
+      }
+
+      .modal-content-scrollable {
+        max-height: calc(80vh - 8rem);
+      }
+
+      .grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+
+      .lg\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+      }
+    }

@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Compliance Reports | Kago HC Management System</title>
+    <!-- Must load before auth-guard: user-store.js makes localStorage read user keys from sessionStorage (where login stores them) -->
+    <script src="../../Js/user-store.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    />
+
+    <!-- Alpine.js CDN (CRITICAL ADDITION) -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+
+    <!-- html2pdf.js for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" 
+            integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" 
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- CSS Styles -->
+    <style>
+      /* Documentation Section Styles */
+      .doc-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .doc-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* Compliance Report Specific Styles */
+      .compliance-score {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #059669;
+        line-height: 1;
+      }
+
+      .score-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+      }
+
+      .progress-bar {
+        height: 8px;
+        background-color: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 1rem 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background-color: #059669;
+        transition: width 0.3s ease;
+      }
+
+      .compliance-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+
+      .compliance-table th {
+        background-color: #f8fafc;
+        padding: 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .compliance-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: top;
+      }
+
+      .compliance-table tr:hover {
+        background-color: #f9fafb;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .status-compliant {
+        background-color: #d1fae5;
+        color: #065f46;
+      }
+
+      .status-non-compliant {
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+
+      .status-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-review {
+        background-color: #e0e7ff;
+        color: #3730a3;
+      }
+
+      /* Risk Level Indicators */
+      .risk-low {
+        color: #059669;
+      }
+
+      .risk-medium {
+        color: #d97706;
+      }
+
+      .risk-high {
+        color: #dc2626;
+      }
+
+      .risk-critical {
+        color: #7c2d12;
+      }
+
+      /* Chart Container */
+      .chart-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      /* Dark mode styles */
+      .dark .doc-section {
+        background: #1f2937;
+        border-color: #374151;
+      }
+
+      .dark .doc-title {
+        color: #f9fafb;
+      }
+
+      .dark .compliance-table th {
+        background-color: #374151;
+        color: #f9fafb;
+        border-color: #4b5563;
+      }
+
+      .dark .compliance-table td {
+        border-color: #4b5563;
+      }
+
+      .dark .compliance-table tr:hover {
+        background-color: #374151;
+      }
+
+      .dark .progress-bar {
+        background-color: #4b5563;
+      }
+
+      .dark .chart-container {
+        background: #1f2937;
+        border-color: #374151;
+      }
+    </style>
+    <link href="../../Css/style.css" rel="stylesheet" />
+  </head>
+  <body
+    x-data="{ 
+      page: 'compliance-reports', 
+      loaded: true, 
+      darkMode: false, 
+      stickyMenu: false, 
+      sidebarToggle: false, 
+      scrollTop: false,
+      selected: '',
+      activeTab: '',
+      // Compliance Report Data
+      loading: false,
+      reportType: 'all reports',
+      timeFrame: 'last 7 days',
+      currentPage: 1,
+      pageSize: 10,
+      // Statistics
+      overallCompliance: 85.5,
+      highRiskItems: 3,
+      pendingReviews: 12,
+      compliantAreas: 8,
+      // Compliance reports table (loaded from PHP)
+      complianceReports: [],
+      reportsLoadError: null,
+      loadComplianceReports() {
+        const base = window.location.pathname.includes('/employer/') ? '../../Php' : 'Php';
+        fetch(base + '/reports/get_compliance_reports_list.php')
+          .then(r => r.json())
+          .then(data => {
+            this.reportsLoadError = null;
+            if (data.reports && Array.isArray(data.reports)) this.complianceReports = data.reports;
+          })
+          .catch(e => { this.reportsLoadError = e.message || 'Failed to load reports'; });
+      },
+      // Filter options
+      reportTypes: [
+        'All Reports',
+        'Labor Law Compliance',
+        'Tax Compliance',
+        'Data Privacy (POPIA)',
+        'Workplace Safety',
+        'Employment Equity',
+        'BBBEE Compliance',
+        'Skills Development'
+      ],
+      timeFrames: [
+        'Last 7 days',
+        'Last 30 days',
+        'Last quarter',
+        'Last 6 months',
+        'Last year',
+        'Custom range'
+      ],
+      generateReport() { if (typeof window.executiveReports !== 'undefined') window.executiveReports.generateCustomReport(); },
+      exportReports() { if (typeof window.executiveReports !== 'undefined') window.executiveReports.exportAllReports(); },
+      viewReport(report) { if (report && report.id && typeof window.executiveReports !== 'undefined') window.executiveReports.previewReport(report.id); },
+      downloadReport(report) { if (report && report.id && report.name && typeof window.executiveReports !== 'undefined') window.executiveReports.downloadReport(report.id, report.name); },
+      formatDate(d) { return typeof window.formatDate === 'function' ? window.formatDate(d) : (d ? new Date(d).toLocaleDateString() : ''); },
+      daysAgo(d) { return typeof window.daysAgo === 'function' ? window.daysAgo(d) : (d ? Math.floor((Date.now() - new Date(d)) / 86400000) : 0); },
+      trendData: [],
+      upcomingDeadlines: [],
+      recentUpdates: [],
+      dashboardLoadError: null,
+      loadComplianceDashboard() {
+        const base = window.location.pathname.includes('/employer/') ? '../../Php' : 'Php';
+        fetch(base + '/reports/get_compliance_dashboard.php')
+          .then(r => r.json())
+          .then(data => {
+            this.dashboardLoadError = null;
+            if (data.trendData && data.trendData.length) this.trendData = data.trendData;
+            if (data.upcomingDeadlines && data.upcomingDeadlines.length) this.upcomingDeadlines = data.upcomingDeadlines;
+            if (data.recentUpdates && data.recentUpdates.length) this.recentUpdates = data.recentUpdates;
+          })
+          .catch(e => { this.dashboardLoadError = e.message || 'Failed to load'; });
+      },
+      runComplianceAudit() { if (typeof window.executiveReports !== 'undefined') window.executiveReports.runComplianceAudit(); },
+      scheduleReview() { if (typeof window.executiveReports !== 'undefined') window.executiveReports.scheduleReview(); }
+    }"
+    x-init="
+      darkMode = JSON.parse(localStorage.getItem('darkMode')) || false;
+      $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)));
+      loadComplianceDashboard();
+      loadComplianceReports();
+    "
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <div
+      x-show="loaded"
+      x-init="window.addEventListener('DOMContentLoaded', () => {setTimeout(() => loaded = false, 500)})"
+      class="fixed top-0 left-0 z-999999 flex h-screen w-screen items-center justify-center bg-white dark:bg-black"
+    >
+      <div
+        class="border-brand-500 h-16 w-16 animate-spin rounded-full border-4 border-solid border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <aside
+        x-data="{
+    currentPage: '',
+    selected: '',
+    init() {
+      // Auto-detect current page from URL
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().replace('.html', '');
+      
+      // Map filenames to page identifiers
+      const pageMap = {
+        'manage-assets': 'manage-assets',
+        'employer-dashboard': 'employer-dashboard',
+        'track-attandance': 'track-attandance',
+        'employee-profile': 'employee-profile',
+        'manage-documents': 'manage-documents',
+        'manage-employees': 'manage-employees',
+        'leave-requests': 'leave-requests',
+        'manage-payroll': 'manage-payroll',
+        
+        'generate-reports': 'generate-reports',
+        'employee-evaluation': 'employee-evaluation',
+        'documentation': 'documentation'
+      };
+      
+      this.currentPage = pageMap[filename] || 'employer-dashboard';
+    }
+  }"
+        :class="sidebarToggle ? 'translate-x-0 lg:w-[90px]' : '-translate-x-full'"
+        class="sidebar fixed top-0 left-0 z-[9999] flex h-screen w-[290px] flex-col overflow-y-hidden border-r border-gray-200 bg-white px-5 transition-transform duration-300 lg:static lg:translate-x-0 dark:border-gray-800 dark:bg-black"
+      >
+        <!-- SIDEBAR HEADER -->
+        <div
+          :class="sidebarToggle ? 'justify-center' : 'justify-between'"
+          class="sidebar-header flex items-center gap-2 pt-8 pb-7"
+        >
+          <a href="../dashboard/dashboard.html">
+            <span class="logo" :class="sidebarToggle ? 'hidden' : ''">
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                <img
+                  width="90px"
+                  src="../../images/Kago HC Logo.png"
+                  alt="Kago HC"
+                />
+              </div>
+            </span>
+          </a>
+        </div>
+        <!-- SIDEBAR HEADER -->
+
+        <div
+          class="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear"
+        >
+          <!-- Sidebar Menu -->
+          <nav>
+            <!-- Menu Group -->
+            <div>
+              <h3 class="mb-4 text-xs leading-[20px] text-gray-400 uppercase">
+                <span
+                  class="menu-group-title"
+                  :class="sidebarToggle ? 'lg:hidden' : ''"
+                >
+                  MENU
+                </span>
+
+                <i
+                  :class="sidebarToggle ? 'lg:block hidden' : 'hidden'"
+                  class="bi bi-three-dots menu-group-icon mx-auto text-lg text-gray-400"
+                ></i>
+              </h3>
+
+              <ul class="mb-6 flex flex-col gap-4">
+                <!-- Menu Item Dashboard -->
+                <li>
+                  <a
+                    href="#"
+                    @click.prevent="selected = (selected === 'Dashboard' ? '' : 'Dashboard')"
+                    class="menu-item group"
+                    :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(selected === 'Dashboard' || currentPage === 'employer-dashboard') ? 'bi bi-grid-fill text-blue-600' : 'bi bi-grid text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Dashboard
+                    </span>
+
+                    <i
+                      class="bi bi-chevron-down menu-item-arrow text-sm"
+                      :class="[(selected === 'Dashboard') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+                    ></i>
+                  </a>
+
+                  <!-- Dropdown Menu Start -->
+                  <div
+                    class="translate transform overflow-hidden"
+                    :class="(selected === 'Dashboard') ? 'block' : 'hidden'"
+                  >
+                    <ul
+                      :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                      class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+                    >
+                      <li>
+                        <a
+                          href="employer-dashboard.html"
+                          class="menu-dropdown-item group"
+                          :class="currentPage === 'employer-dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                        >
+                          Overview
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                  <!-- Dropdown Menu End -->
+                </li>
+                <!-- Menu Item Dashboard -->
+
+                <!-- Menu Item Attendance -->
+                <li>
+                  <a
+                    href="../attandance/attandance.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'track-attandance') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'track-attandance') ? 'bi bi-calendar-check-fill text-blue-600' : 'bi bi-calendar-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Attendance Tracker
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Attendance -->
+
+                <!-- Menu Item Employee Profile -->
+                <li>
+                  <a
+                    href="../employee-profile/employee-profile.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'employee-profile') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'employee-profile') ? 'bi bi-person-badge-fill text-blue-600' : 'bi bi-person-badge text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Employee Profile
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Employee Profile -->
+
+                <!-- Menu Item Employee Documents -->
+                <li>
+                  <a
+                    href="../documents/documents.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'manage-documents') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'manage-documents') ? 'bi bi-folder-fill text-blue-600' : 'bi bi-folder text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Employee Documents
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Employee Documents -->
+
+                <!-- Menu Item Employees Management -->
+                <li>
+                  <a
+                    href="#"
+                    @click.prevent="selected = (selected === 'Employees' ? '' : 'Employees')"
+                    class="menu-item group"
+                    :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'leave-requests') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(selected === 'Employees' || currentPage === 'manage-employees' || currentPage === 'leave-requests') ? 'bi bi-people-fill text-blue-600' : 'bi bi-people text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Employees Management
+                    </span>
+
+                    <i
+                      class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+                      :class="[(selected === 'Employees') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+                    ></i>
+                  </a>
+
+                  <!-- Dropdown Menu Start -->
+                  <div
+                    class="translate transform overflow-hidden"
+                    :class="(selected === 'Employees') ? 'block' : 'hidden'"
+                  >
+                    <ul
+                      :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+                      class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+                    >
+                      <li>
+                        <a
+                          href="../manage-employees/manage-employees.html"
+                          class="menu-dropdown-item group"
+                          :class="currentPage === 'manage-employees' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                        >
+                          Manage Employees
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          href="../leave/leave.html"
+                          class="menu-dropdown-item group"
+                          :class="currentPage === 'leave-requests' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+                        >
+                          Leave Requests
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                  <!-- Dropdown Menu End -->
+                </li>
+                <!-- Menu Item Employees Management -->
+
+                <!-- Menu Item Manage Assets -->
+                <li>
+                  <a
+                    href="../assets/assets.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'manage-assets') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'manage-assets') ? 'bi bi-pc-display-horizontal-fill text-blue-600' : 'bi bi-pc-display-horizontal text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Manage Assets
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Manage Assets -->
+
+                <!-- Menu Item Payroll Management -->
+<li><a
+  
+    href="#"
+    @click.prevent="selected = (selected === 'Payroll' ? '' : 'Payroll')"
+    class="menu-item group"
+    :class="(selected === 'Payroll' || currentPage === 'manage-payroll' || activeTab === 'payslip-generator' || activeTab === 'compliance-reports' || activeTab === 'tax-config' || activeTab === 'company-settings' || activeTab === 'dashboard') ? 'menu-item-active' : 'menu-item-inactive'"
+  >
+    <i
+      :class="(selected === 'Payroll' || currentPage === 'manage-payroll' || activeTab === 'employee-setup' || activeTab === 'payslip-generator' || activeTab === 'compliance-reports' || activeTab === 'tax-config' || activeTab === 'company-settings' || activeTab === 'dashboard') ? 'bi bi-wallet-fill text-blue-600' : 'bi bi-wallet text-gray-500'"
+      class="text-lg"
+    ></i>
+
+    <span
+      class="menu-item-text"
+      :class="sidebarToggle ? 'lg:hidden' : ''"
+    >
+      Payroll Management
+    </span>
+
+    <i
+      class="bi bi-chevron-down menu-item-arrow absolute top-1/2 right-2.5 -translate-y-1/2 text-sm"
+      :class="[(selected === 'Payroll') ? 'text-blue-600' : 'text-gray-400', sidebarToggle ? 'lg:hidden' : '' ]"
+    ></i>
+  </a>
+
+  <!-- Dropdown Menu Start -->
+  <div
+    class="translate transform overflow-hidden"
+    :class="(selected === 'Payroll') ? 'block' : 'hidden'"
+  >
+    <ul
+      :class="sidebarToggle ? 'lg:hidden' : 'flex'"
+      class="menu-dropdown mt-2 flex flex-col gap-1 pl-9"
+    >
+      <li><a
+        
+          href="../payroll/payroll.html"
+          class="menu-dropdown-item group"
+          :class="currentPage === 'manage-payroll' && activeTab === 'dashboard' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+        >
+          Manage Payroll
+        </a>
+      </li>
+      <li><a
+        
+          href="#"
+          @click.prevent="activeTab = 'employee-setup'; window.location.hash = 'employee-setup'"
+          class="menu-dropdown-item group"
+          :class="activeTab === 'employee-setup' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+        >
+          Add Employee
+        </a>
+      </li>
+      <li><a
+        
+          href="#"
+          @click.prevent="activeTab = 'payslip-generator'; window.location.hash = 'payslip-generator'"
+          class="menu-dropdown-item group"
+          :class="activeTab === 'payslip-generator' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+        >
+          Generate Payslip
+        </a>
+      </li>
+      <li><a
+        
+          href="#"
+          @click.prevent="activeTab = 'compliance-reports'; window.location.hash = 'compliance-reports'"
+          class="menu-dropdown-item group"
+          :class="activeTab === 'compliance-reports' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+        >
+          Export Reports
+        </a>
+      </li>
+      <li><a
+        
+          href="#"
+          @click.prevent="activeTab = 'tax-config'; window.location.hash = 'tax-config'"
+          class="menu-dropdown-item group"
+          :class="activeTab === 'tax-config' ? 'menu-dropdown-item-active' : 'menu-dropdown-item-inactive'"
+        >
+          Tax Settings
+        </a>
+      </li>
+    </ul>
+  </div>
+  <!-- Dropdown Menu End -->
+</li>
+<!-- Menu Item Payroll Management -->
+
+                <!-- Menu Item Generate Reports -->
+                <li>
+                  <a
+                    href="../compliance/compliance.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'generate-reports') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'generate-reports') ? 'bi bi-file-earmark-bar-graph-fill text-blue-600' : 'bi bi-file-earmark-bar-graph text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Generate Reports
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Generate Reports -->
+
+                <!-- Menu Item Employee Evaluation -->
+                <li>
+                  <a
+                    href="../../Php/Evaluation/admin/dashboard.php"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'employee-evaluation') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'employee-evaluation') ? 'bi bi-clipboard-check-fill text-blue-600' : 'bi bi-clipboard-check text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Employee Evaluation
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Employee Evaluation -->
+
+                <!-- Menu Item Documentation -->
+                <li>
+                  <a
+                    href="../documentation/documentation.html"
+                    @click="selected = ''"
+                    class="menu-item group"
+                    :class="(currentPage === 'documentation') ? 'menu-item-active' : 'menu-item-inactive'"
+                  >
+                    <i
+                      :class="(currentPage === 'documentation') ? 'bi bi-file-earmark-text-fill text-blue-600' : 'bi bi-file-earmark-text text-gray-500'"
+                      class="text-lg"
+                    ></i>
+
+                    <span
+                      class="menu-item-text"
+                      :class="sidebarToggle ? 'lg:hidden' : ''"
+                    >
+                      Documentation
+                    </span>
+                  </a>
+                </li>
+                <!-- Menu Item Documentation -->
+              </ul>
+            </div>
+          </nav>
+          <!-- Sidebar Menu -->
+
+          <!-- Promo Box -->
+          <div
+            :class="sidebarToggle ? 'lg:hidden' : ''"
+            class="mx-auto mb-10 w-full max-w-60 rounded-2xl bg-gray-50 px-4 py-5 text-center dark:bg-white/[0.03]"
+          >
+            <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">
+              Custom Kago HC Solution
+            </h3>
+            <p class="text-theme-sm mb-4 text-gray-500 dark:text-gray-400">
+              Get your own custom Kago HC software tailored specifically to your
+              company's needs and workflows.
+            </p>
+            <a
+              href="https://kago.digital/"
+              target="_blank"
+              rel="nofollow"
+              class="bg-brand-500 text-theme-sm hover:bg-brand-600 flex items-center justify-center rounded-lg p-3 font-medium text-white transition-colors"
+            >
+              Get Custom Quote
+            </a>
+          </div>
+          <!-- Promo Box -->
+        </div>
+      </aside>
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- Small Device Overlay Start -->
+      <div
+        x-show="sidebarToggle"
+        @click="sidebarToggle = false"
+        class="fixed inset-0 z-9 h-screen w-full bg-gray-900/50 lg:hidden"
+      ></div>
+      <!-- Small Device Overlay End -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <div
+          @click="sidebarToggle = false"
+          :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+          class="fixed z-9 h-screen w-full bg-gray-900/50"
+        ></div>
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <header
+          x-data="{menuToggle: false}"
+          class="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900"
+        >
+          <div
+            class="flex grow flex-col items-center justify-between lg:flex-row lg:px-6"
+          >
+            <div class="flex items-center">
+              <div
+                class="text-2xl font-bold text-blue-600 dark:text-blue-400"
+              ></div>
+            </div>
+
+            <div
+              class="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800"
+            >
+              <!-- Hamburger Toggle BTN - Sidebar toggle for mobile/desktop -->
+              <button
+                style="width: 80px"
+                :class="sidebarToggle ? 'lg:bg-transparent dark:lg:bg-transparent bg-gray-100 dark:bg-gray-800' : ''"
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 transition-colors lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+                @click.stop="sidebarToggle = !sidebarToggle"
+              >
+                <!-- Hamburger menu icons -->
+                <i class="bi bi-list hidden fill-current text-lg lg:block"></i>
+
+                <i
+                  :class="sidebarToggle ? 'hidden' : 'block lg:hidden'"
+                  class="bi bi-list fill-current text-lg lg:hidden"
+                ></i>
+
+                <!-- Cross icon for close menu -->
+                <i
+                  :class="sidebarToggle ? 'block lg:hidden' : 'hidden'"
+                  class="bi bi-x-lg fill-current text-lg"
+                ></i>
+              </button>
+              <!-- Hamburger Toggle BTN -->
+
+              <!-- Logo for mobile -->
+              <a href="../dashboard/dashboard.html" class="lg:hidden">
+                <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+                  <img
+                    width="90px"
+                    src="../../images/kago-auth-logo.svg.svg"
+                    alt="Kago HC"
+                  />
+                </div>
+              </a>
+
+              <!-- Application nav menu button for mobile -->
+              <button
+                class="z-99999 flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+                :class="menuToggle ? 'bg-gray-100 dark:bg-gray-800' : ''"
+                @click.stop="menuToggle = !menuToggle"
+              >
+                <i class="bi bi-three-dots text-lg"></i>
+              </button>
+              <!-- Application nav menu button -->
+
+              <!-- Search bar for desktop -->
+              <div class="hidden lg:block">
+                <form id="search-form" onsubmit="return false;">
+                  <div class="relative">
+                    <span class="absolute top-1/2 left-4 -translate-y-1/2">
+                      <i
+                        class="bi bi-search text-gray-500 dark:text-gray-400"
+                      ></i>
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="Search employees, departments..."
+                      id="search-input"
+                      class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-200 bg-transparent py-2.5 pr-14 pl-12 text-sm text-gray-800 transition-colors placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[430px] dark:border-gray-800 dark:bg-gray-900 dark:bg-white/[0.03] dark:text-white/90 dark:placeholder:text-white/30"
+                      autocomplete="off"
+                    />
+
+                    <button
+                      id="search-button"
+                      type="button"
+                      class="absolute top-1/2 right-2.5 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-gray-500 transition-colors dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400"
+                    >
+                      <span> ⌘ </span>
+                      <span> K </span>
+                    </button>
+
+                    <!-- Search Results Dropdown -->
+                    <div
+                      id="search-results"
+                      class="absolute top-full right-0 left-0 mt-1 hidden max-h-96 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800"
+                    >
+                      <div class="py-2">
+                        <!-- Results will be inserted here -->
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <!-- Search bar for desktop -->
+
+              <!-- Right side navigation menu -->
+              <div
+                :class="menuToggle ? 'flex' : 'hidden'"
+                class="shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none"
+              >
+                <div class="2xsm:gap-3 flex items-center gap-2">
+                  <!-- Dark Mode Toggler -->
+                  <button
+                    class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                    @click.prevent="darkMode = !darkMode"
+                  >
+                    <!-- Dark/Light mode icons -->
+                    <i class="bi bi-sun hidden text-lg dark:block"></i>
+                    <i class="bi bi-moon-stars text-lg dark:hidden"></i>
+                  </button>
+                  <!-- Dark Mode Toggler -->
+
+                  <!-- Notification Menu Area -->
+                  <div
+                    class="relative"
+                    x-data="{ dropdownOpen: false, notifying: true }"
+                    @click.outside="dropdownOpen = false"
+                  >
+                    <!-- Your Notification Button -->
+                    <button
+                      class="hover:text-dark-900 relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+                      @click.prevent="dropdownOpen = !dropdownOpen; notifying = false"
+                    >
+                      <!-- Notification indicator with ping animation -->
+                      <span
+                        :class="!notifying ? 'hidden' : 'flex'"
+                        class="absolute top-0.5 right-0 z-1 h-2 w-2 rounded-full bg-orange-400"
+                      >
+                        <span
+                          class="absolute -z-1 inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"
+                        ></span>
+                      </span>
+
+                      <!-- Notification badge count -->
+                      <span
+                        class="notification-badge absolute -top-1 -right-1 z-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white dark:border-gray-900"
+                        style="display: none"
+                        >0</span
+                      >
+
+                      <!-- Bell icon -->
+                      <i class="bi bi-bell text-lg"></i>
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div
+                      x-show="dropdownOpen"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="opacity-0 scale-95"
+                      x-transition:enter-end="opacity-100 scale-100"
+                      x-transition:leave="transition ease-in duration-150"
+                      x-transition:leave-start="opacity-100 scale-100"
+                      x-transition:leave-end="opacity-0 scale-95"
+                      class="shadow-theme-lg dark:bg-gray-dark absolute -right-[240px] mt-2 flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 sm:w-[361px] lg:right-0 dark:border-gray-800"
+                      style="display: none"
+                    >
+                      <!-- Dropdown Header -->
+                      <div
+                        class="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
+                      >
+                        <h5
+                          class="flex items-center gap-2 text-lg font-semibold text-gray-800 dark:text-white/90"
+                        >
+                          <i class="bi bi-bell text-orange-400"></i>
+                          Notifications
+                          <span
+                            class="notification-count-badge rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+                          >
+                            0
+                          </span>
+                        </h5>
+
+                        <button
+                          @click="dropdownOpen = false"
+                          class="text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+
+                      <!-- Notification List -->
+                      <ul
+                        class="notification-list custom-scrollbar flex h-auto flex-col space-y-1 overflow-y-auto"
+                      >
+                        <!-- Loading State -->
+                        <li class="p-4 text-center">
+                          <div class="text-gray-500 dark:text-gray-400">
+                            <div
+                              class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-orange-500"
+                            ></div>
+                            <p class="mt-2 text-sm">Loading notifications...</p>
+                          </div>
+                        </li>
+                      </ul>
+
+                      <!-- Footer -->
+                    </div>
+                  </div>
+                  <!-- Notification Dropdown End -->
+                </div>
+                <!-- Notification Menu Area -->
+              </div>
+
+              <!-- USER ACCOUNT / PROFILE AREA -->
+              <div
+                class="relative"
+                x-data="{ dropdownOpen: false }"
+                @click.outside="dropdownOpen = false"
+              >
+                <!-- USER BUTTON (Avatar + Name) -->
+                <a
+                  class="flex items-center text-gray-700 dark:text-gray-400"
+                  href="#"
+                  @click.prevent="dropdownOpen = !dropdownOpen"
+                >
+                  <!-- User Avatar -->
+                  <span class="mr-3 h-11 w-11 overflow-hidden rounded-full">
+                    <div
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600"
+                      x-data="{ 
+                        initials: '',
+                        init() {
+                          const userName = localStorage.getItem('user_name') || 'Admin User';
+                          this.initials = this.getInitials(userName);
+                        },
+                        getInitials(name) {
+                          return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                        }
+                      }"
+                      x-text="initials"
+                    ></div>
+                  </span>
+
+                  <!-- Logged-in User Name -->
+                  <span
+                    class="text-theme-sm mr-1 block font-medium"
+                    x-text="localStorage.getItem('user_name') || 'Admin User'"
+                  >
+                  </span>
+
+                  <!-- Dropdown Arrow -->
+                  <svg
+                    :class="dropdownOpen && 'rotate-180'"
+                    class="stroke-gray-500 dark:stroke-gray-400"
+                    width="18"
+                    height="20"
+                    viewBox="0 0 18 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
+                      stroke=""
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+
+                <!-- DROPDOWN MENU -->
+                <div
+                  x-show="dropdownOpen"
+                  class="shadow-theme-lg dark:bg-gray-dark absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800"
+                >
+                  <!-- USER INFO DISPLAY -->
+                  <div>
+                    <span
+                      class="text-theme-sm block font-medium text-gray-700 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_type') === 'admin' ? 'System Administrator' : 'Employee'"
+                    >
+                    </span>
+                    <span
+                      class="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400"
+                      x-text="localStorage.getItem('user_email') || 'admin@kagohc.tng'"
+                    >
+                    </span>
+                  </div>
+
+                  <!-- QUICK ACTION LINKS -->
+                  <ul
+                    class="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800"
+                  >
+                    <!-- My Profile -->
+                    <li>
+                      <a
+                        href="../admin-profile/admin-profile.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        My Profile
+                      </a>
+                    </li>
+
+                    <!-- Add admin -->
+                    <li>
+                      <a
+                        href="../add-admin/add-admin.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-person-plus text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Add Admin
+                      </a>
+                    </li>
+
+                    <!-- Admin logs -->
+                    <li>
+                      <a
+                        href="../admin-logs/admin-logs.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-journal-text text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Admin Logs
+                      </a>
+                    </li>
+
+                    <!-- Help & Support -->
+                    <li>
+                      <a
+                        href="../support/support.html"
+                        class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                      >
+                        <i
+                          class="bi bi-question-circle text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                        ></i>
+                        Help & Support
+                      </a>
+                    </li>
+                  </ul>
+
+                  <!-- SIGN OUT BUTTON -->
+                  <button
+                    @click="logoutUser()"
+                    class="group text-theme-sm mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+                  >
+                    <i
+                      class="bi bi-box-arrow-right text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                    ></i>
+                    Sign out
+                  </button>
+                </div>
+                <!-- END DROPDOWN MENU -->
+              </div>
+              <!-- END USER ACCOUNT / PROFILE AREA -->
+            </div>
+          </div>
+        </header>
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== COMPLIANCE REPORTS MAIN CONTENT START ===== -->
+        <div
+          class="relative flex flex-1 flex-col overflow-x-hidden overflow-y-auto"
+        >
+          <main>
+            <div class="mx-auto max-w-screen-2xl p-4 md:p-6">
+              <!-- Breadcrumb -->
+              <div
+                class="mb-6 flex flex-wrap items-center justify-between gap-3"
+              >
+                <h2
+                  class="text-xl font-semibold text-gray-800 dark:text-white/90"
+                >
+                  Compliance Reports
+                </h2>
+                <nav>
+                  <ol class="flex items-center gap-1.5">
+                    <li>
+                      <a
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
+                        href="../../index.html"
+                      >
+                        Home
+                        <i class="bi bi-chevron-right text-xs"></i>
+                      </a>
+                    </li>
+                    <li class="text-sm text-gray-800 dark:text-white/90">
+                      Compliance Reports
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+              <!-- Compliance Overview Statistics -->
+              <div
+                class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                <!-- Overall Compliance Score -->
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Overall Compliance Score
+                      </p>
+                      <div class="compliance-score">
+                        <span x-text="overallCompliance"></span>%
+                      </div>
+                      <div class="progress-bar">
+                        <div
+                          class="progress-fill"
+                          :style="`width: ${overallCompliance}%`"
+                        ></div>
+                      </div>
+                    </div>
+                    <div
+                      class="rounded-lg bg-green-100 p-3 dark:bg-green-900/30"
+                    >
+                      <i
+                        class="bi bi-shield-check text-2xl text-green-600 dark:text-green-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- High Risk Items -->
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        High Risk Items
+                      </p>
+                      <p
+                        class="mt-2 text-2xl font-bold text-red-600 dark:text-red-400"
+                      >
+                        <span x-text="highRiskItems"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Require immediate attention
+                      </p>
+                    </div>
+                    <div class="rounded-lg bg-red-100 p-3 dark:bg-red-900/30">
+                      <i
+                        class="bi bi-exclamation-triangle text-2xl text-red-600 dark:text-red-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pending Reviews -->
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Pending Reviews
+                      </p>
+                      <p
+                        class="mt-2 text-2xl font-bold text-yellow-600 dark:text-yellow-400"
+                      >
+                        <span x-text="pendingReviews"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Due for review this month
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-lg bg-yellow-100 p-3 dark:bg-yellow-900/30"
+                    >
+                      <i
+                        class="bi bi-clock text-2xl text-yellow-600 dark:text-yellow-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Compliant Areas -->
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Compliant Areas
+                      </p>
+                      <p
+                        class="mt-2 text-2xl font-bold text-green-600 dark:text-green-400"
+                      >
+                        <span x-text="compliantAreas"></span>
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Meeting all requirements
+                      </p>
+                    </div>
+                    <div class="rounded-lg bg-blue-100 p-3 dark:bg-blue-900/30">
+                      <i
+                        class="bi bi-check-circle text-2xl text-blue-600 dark:text-blue-400"
+                      ></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compliance Reports Section -->
+              <div
+                class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/[0.03]"
+              >
+                <div
+                  class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div>
+                    <h3
+                      class="text-lg font-semibold text-gray-800 dark:text-white/90"
+                    >
+                      Compliance Reports
+                    </h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                      Monitor and manage all compliance reports
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <!-- Report Type Filter -->
+                    <div class="relative">
+                      <select
+                        x-model="reportType"
+                        class="appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2.5 pr-8 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      >
+                        <template x-for="type in reportTypes" :key="type">
+                          <option
+                            x-text="type"
+                            :value="type.toLowerCase()"
+                          ></option>
+                        </template>
+                      </select>
+                    </div>
+
+                    <!-- Time Frame Filter -->
+                    <div class="relative">
+                      <select
+                        x-model="timeFrame"
+                        class="appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2.5 pr-8 text-sm text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
+                      >
+                        <template x-for="frame in timeFrames" :key="frame">
+                          <option
+                            x-text="frame"
+                            :value="frame.toLowerCase()"
+                          ></option>
+                        </template>
+                      </select>
+                    </div>
+
+                    <!-- Generate Report Button -->
+                    <button
+                      @click="generateReport()"
+                      class="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                      Generate Report
+                    </button>
+
+                    <!-- Export Button -->
+                    <button
+                      @click="exportReports()"
+                      class="flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      <i class="bi bi-download"></i>
+                      Export
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Compliance Reports Table -->
+                <div class="mt-6 overflow-x-auto">
+                  <p x-show="reportsLoadError" class="mb-2 text-sm text-red-600 dark:text-red-400" x-text="'Error: ' + reportsLoadError"></p>
+                  <table class="compliance-table">
+                    <thead>
+                      <tr>
+                        <th>Report Name</th>
+                        <th>Status</th>
+                        <th>Risk Level</th>
+                        <th>Compliance Score</th>
+                        <th>Last Updated</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template
+                        x-for="report in complianceReports"
+                        :key="report?.id || Math.random()"
+                      >
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-800" x-show="report">
+                          <td>
+                            <div
+                              class="font-medium text-gray-800 dark:text-white/90"
+                              x-text="report?.name || ''"
+                            ></div>
+                            <div
+                              class="text-xs text-gray-500 dark:text-gray-400"
+                              x-text="report?.description || ''"
+                            ></div>
+                          </td>
+                          <td>
+                            <span
+                              class="status-badge"
+                              :class="{
+                                'status-compliant': report?.status === 'compliant',
+                                'status-non-compliant': report?.status === 'non-compliant',
+                                'status-pending': report?.status === 'pending',
+                                'status-review': report?.status === 'review'
+                              }"
+                              x-text="report?.status ? (report.status.charAt(0).toUpperCase() + report.status.slice(1)) : ''"
+                            ></span>
+                          </td>
+                          <td>
+                            <div
+                              class="font-medium"
+                              :class="{
+                              'risk-low': report?.riskLevel === 'low',
+                              'risk-medium': report?.riskLevel === 'medium',
+                              'risk-high': report?.riskLevel === 'high',
+                              'risk-critical': report?.riskLevel === 'critical'
+                            }"
+                            >
+                              <span
+                                x-text="report?.riskLevel ? (report.riskLevel.charAt(0).toUpperCase() + report.riskLevel.slice(1)) : ''"
+                              ></span>
+                            </div>
+                          </td>
+                          <td>
+                            <div class="flex items-center gap-2">
+                              <div
+                                class="text-lg font-bold"
+                                :class="{
+                                'text-green-600': (report?.score || 0) >= 80,
+                                'text-yellow-600': (report?.score || 0) >= 60 && (report?.score || 0) < 80,
+                                'text-red-600': (report?.score || 0) < 60
+                              }"
+                              >
+                                <span x-text="report?.score || 0"></span>%
+                              </div>
+                              <div class="progress-bar" style="width: 100px">
+                                <div
+                                  class="progress-fill"
+                                  :style="`width: ${report?.score || 0}%`"
+                                  :class="{
+                                    'bg-green-500': (report?.score || 0) >= 80,
+                                    'bg-yellow-500': (report?.score || 0) >= 60 && (report?.score || 0) < 80,
+                                    'bg-red-500': (report?.score || 0) < 60
+                                  }"
+                                ></div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div x-text="report?.lastUpdated ? formatDate(report.lastUpdated) : ''"></div>
+                            <div
+                              class="text-xs text-gray-500 dark:text-gray-400"
+                            >
+                              <span x-text="report?.lastUpdated ? daysAgo(report.lastUpdated) : 0"></span>
+                              days ago
+                            </div>
+                          </td>
+                          <td>
+                            <div x-text="report?.department || ''"></div>
+                          </td>
+                          <td>
+                            <div class="flex items-center gap-2">
+                              <button
+                                @click.prevent="report && viewReport(report)"
+                                :disabled="!report"
+                                class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <i class="bi bi-eye"></i>
+                                View
+                              </button>
+                              <button
+                                @click.prevent="report && downloadReport(report)"
+                                :disabled="!report"
+                                class="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <i class="bi bi-download"></i>
+                                Download
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                  <div x-show="complianceReports.length === 0 && !reportsLoadError" class="py-8 text-center text-gray-500 dark:text-gray-400">
+                    Loading reports...
+                  </div>
+                  <div x-show="complianceReports.length === 0 && reportsLoadError" class="py-4 text-center text-gray-500 dark:text-gray-400">
+                    No reports loaded. Check connection and try again.
+                  </div>
+                </div>
+
+                <!-- Compliance Chart -->
+                <div class="chart-container mt-8">
+                  <h4
+                    class="mb-4 font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    Compliance Trends
+                  </h4>
+                  <div
+                    class="flex h-64 items-end justify-center gap-6 rounded-lg border border-gray-200 bg-white px-4 py-6 dark:border-gray-700 dark:bg-white/[0.03]"
+                    x-show="trendData.length > 0"
+                  >
+                    <template x-for="(point, i) in trendData" :key="i">
+                      <div class="flex flex-col items-center gap-1">
+                        <span
+                          class="text-sm font-semibold"
+                          :class="(point.value || 0) >= 80 ? 'text-green-600 dark:text-green-400' : (point.value || 0) >= 60 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'"
+                          x-text="(point.value || 0) + '%'"
+                        ></span>
+                        <div
+                          class="w-10 rounded-t transition-all duration-300"
+                          :class="(point.value || 0) >= 80 ? 'bg-green-500' : (point.value || 0) >= 60 ? 'bg-yellow-500' : 'bg-red-500'"
+                          :style="'height: ' + Math.min(180, Math.max(16, (point.value || 0) * 1.8)) + 'px'"
+                        ></div>
+                        <span class="text-xs text-gray-500 dark:text-gray-400" x-text="point.label || ''"></span>
+                      </div>
+                    </template>
+                  </div>
+                  <div
+                    x-show="trendData.length === 0 && !dashboardLoadError"
+                    class="flex h-64 items-center justify-center rounded-lg border border-dashed border-gray-300 dark:border-gray-700"
+                  >
+                    <div class="text-center text-gray-500 dark:text-gray-400">
+                      <i class="bi bi-bar-chart mb-2 text-4xl"></i>
+                      <p>Loading chart...</p>
+                    </div>
+                  </div>
+                  <p x-show="dashboardLoadError" class="mt-2 text-sm text-red-600 dark:text-red-400" x-text="'Error: ' + dashboardLoadError"></p>
+                </div>
+              </div>
+
+              <!-- Quick Actions -->
+              <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <h4
+                    class="mb-3 font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    Quick Actions
+                  </h4>
+                  <div class="space-y-2">
+                    <button
+                      @click="runComplianceAudit()"
+                      class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                      Run Compliance Audit
+                    </button>
+                    <button
+                      @click="scheduleReview()"
+                      class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      Schedule Review
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <h4
+                    class="mb-3 font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    Upcoming Deadlines
+                  </h4>
+                  <ul class="space-y-2">
+                    <template x-for="(d, i) in upcomingDeadlines" :key="i">
+                      <li
+                        class="flex items-center justify-between border-b border-gray-100 pb-2 last:border-0 dark:border-gray-800"
+                      >
+                        <span class="text-sm" x-text="d.title || ''"></span>
+                        <span
+                          class="text-xs font-medium"
+                          :class="(d.urgency || '').toLowerCase() === 'high' ? 'text-red-600 dark:text-red-400' : (d.urgency || '').toLowerCase() === 'medium' ? 'text-yellow-600 dark:text-yellow-400' : 'text-green-600 dark:text-green-400'"
+                          x-text="d.dueIn || ''"
+                        ></span>
+                      </li>
+                    </template>
+                    <li x-show="upcomingDeadlines.length === 0" class="text-sm text-gray-500 dark:text-gray-400">No upcoming deadlines</li>
+                  </ul>
+                </div>
+
+                <div
+                  class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]"
+                >
+                  <h4
+                    class="mb-3 font-semibold text-gray-800 dark:text-white/90"
+                  >
+                    Recent Updates
+                  </h4>
+                  <ul class="space-y-2">
+                    <template x-for="(u, i) in recentUpdates" :key="i">
+                      <li class="flex items-center gap-2">
+                        <div
+                          class="h-2 w-2 shrink-0 rounded-full"
+                          :class="(u.type || 'info') === 'success' ? 'bg-green-500' : (u.type || '') === 'alert' ? 'bg-red-500' : 'bg-blue-500'"
+                        ></div>
+                        <span class="text-sm" x-text="u.title || ''"></span>
+                      </li>
+                    </template>
+                    <li x-show="recentUpdates.length === 0" class="text-sm text-gray-500 dark:text-gray-400">No recent updates</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- ===== COMPLIANCE REPORTS MAIN CONTENT END ===== -->
+      </div>
+    </div>
+
+    <!-- JavaScript Functions -->
+    <script>
+      // Format date function
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      // Calculate days ago
+      function daysAgo(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now - date);
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      }
+
+      // Generate report function
+      function generateReport() {
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.generateCustomReport();
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      // Export reports function
+      function exportReports() {
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.exportAllReports();
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      // Expose to window so Alpine @click can find them (body x-data does not include these methods)
+      window.generateReport = generateReport;
+      window.exportReports = exportReports;
+
+      // View report function
+      function viewReport(report) {
+        if (!report || !report.id) {
+          console.error('Invalid report object:', report);
+          return;
+        }
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.previewReport(report.id);
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      // Download report function
+      function downloadReport(report) {
+        if (!report || !report.id || !report.name) {
+          console.error('Invalid report object:', report);
+          return;
+        }
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.downloadReport(report.id, report.name);
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      // Run compliance audit
+      function runComplianceAudit() {
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.runComplianceAudit();
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      // Schedule review
+      function scheduleReview() {
+        if (typeof executiveReports !== 'undefined') {
+          executiveReports.scheduleReview();
+        } else {
+          console.error('Report system not loaded');
+        }
+      }
+
+      window.viewReport = viewReport;
+      window.downloadReport = downloadReport;
+      window.runComplianceAudit = runComplianceAudit;
+      window.scheduleReview = scheduleReview;
+      window.formatDate = formatDate;
+      window.daysAgo = daysAgo;
+
+      // Logout function - AUTHENTICATION DISABLED
+      function logoutUser() {
+        console.log("Logout bypassed (local development mode)");
+        if (confirm("Clear local data? (Authentication is disabled)")) {
+          localStorage.clear();
+          sessionStorage.clear();
+          alert("Local data cleared. Page will reload.");
+          location.reload();
+        }
+      }
+
+      // Toggle dark mode function
+      function toggleDarkMode() {
+        const currentMode =
+          JSON.parse(localStorage.getItem("darkMode")) || false;
+        localStorage.setItem("darkMode", JSON.stringify(!currentMode));
+        location.reload();
+      }
+    </script>
+    <!-- Load reports.js and report-actions.js from compliance folder; other scripts from build12 root -->
+    <script src="reports.js"></script>
+    <script src="report-actions.js"></script>
+    <script defer src="../../bundle.js"></script>
+    <script src="../../Js/search.js"></script>
+    <script src="../../Js/notification.js"></script>
+    <script src="../../Js/auth-guard.js"></script>
+    
+    <!-- Ensure executiveReports is available -->
+    <script>
+      // Make sure functions are available to Alpine.js
+      window.addEventListener('DOMContentLoaded', function() {
+        console.log('✅ Reports system loaded:', typeof executiveReports !== 'undefined');
+        if (typeof executiveReports !== 'undefined') {
+          console.log('✅ Report endpoints:', executiveReports.reportEndpoints);
+        }
+      });
+    </script>
+      <script src="../notifications.js"></script>
+  </body>
+</html>
